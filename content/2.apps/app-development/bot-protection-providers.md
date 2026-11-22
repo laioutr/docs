@@ -111,6 +111,20 @@ nuxt.options.runtimeConfig.laioutr = defu({ botProtection: { provider: 'acme' } 
 
 Do not register a verifier that cannot run in the current environment, for example without its secret. frontend-core then rejects every protected action. A verifier that always throws would instead let every request through under the default `open` policy.
 
+## Declaring the provider to the Cockpit
+
+The Cockpit offers bot protection on an environment's Data Providers page only when an installed app declares that it provides it. Add `provides` to your app's `laioutr.manifest.json`, and list the file in the `files` of your `package.json`:
+
+```json [laioutr.manifest.json]
+{
+  "provides": {
+    "botProtection": {}
+  }
+}
+```
+
+The Cockpit reads the file of a version published to npm.laioutr.cloud from its package. A version published to npmjs.org reaches the Cockpit only through `laioutr app release`: run it after each publish, for example as a step of your release workflow with `LAIOUTR_API_KEY` set.
+
 ## What the server does with a verdict
 
 A valid [signed bypass](#the-signed-bypass) skips the verifier, and a missing verifier rejects the request. Otherwise the verifier runs with a 5-second limit, where a throw or a timeout counts as `unavailable`:

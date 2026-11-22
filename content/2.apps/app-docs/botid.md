@@ -49,6 +49,8 @@ List the orchestr action tokens to protect in the `config` block of the project'
 | **`actions`** | `string[]` | The actions to protect. An action that is not listed is never checked. |
 | **`whenUnavailable`** | `'open' \| 'closed'` | What happens when BotID cannot answer, such as during a Vercel outage. `open` runs the action and logs a warning; `closed` answers 503. A missing or failed check is rejected under either value. Default: `open`. |
 
+In the Cockpit, set both on the environment's **Data Providers** page, in the **Actions** tab.
+
 ## Runtime behaviour
 
 In the browser, the app hands the protected paths to BotID. BotID wraps `fetch` and loads nothing on page load. Its challenge script loads on the first request to a protected action, and BotID attaches its headers to that request.

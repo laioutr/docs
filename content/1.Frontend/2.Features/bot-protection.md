@@ -79,7 +79,9 @@ A project installs **one** provider app:
 
 ### List the protected actions
 
-Add `botProtection` to the `config` block of `laioutrrc.json`, as shown above.
+In the Cockpit, a developer sets the list on the environment's **Data Providers** page, in the **Actions** tab. Each action row has a **Bot protection** switch, and the line above the grid sets what happens when the provider cannot answer. A change applies at the next deploy. The switches appear once an installed app provides bot protection, and the Cockpit refuses to remove the last provider while actions are listed.
+
+Without the Cockpit, add `botProtection` to the `config` block of `laioutrrc.json`, as shown above.
 
 ::field-group
   :::field
