@@ -6,13 +6,23 @@ seo:
   description: Changelog for Distributr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/distributr-changelog
-  lastmod: 2026-11-17
+  lastmod: 2026-11-23
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Distributr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-11-23]
+
+### Added
+
+- A new Partner channel exports the product and variant data your shop system provides, one row per variant, with the same columns whether the shop runs on Shopify, Contentr or another system.
+
+### Fixed
+
+- Feeds include products that cost more than €2,000.
 
 ## [2026-11-17]
 

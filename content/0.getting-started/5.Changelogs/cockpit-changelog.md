@@ -6,7 +6,7 @@ seo:
   description: Changelog for Cockpit, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/cockpit-changelog
-  lastmod: 2026-11-20
+  lastmod: 2026-11-23
   changefreq: weekly
   priority: 1.0
 
@@ -15,6 +15,29 @@ sitemap:
 All notable changes to **Cockpit** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Studio and Hosting changes are on the [Laioutr changelog](/getting-started/changelogs/laioutr-changelog).
+
+## [2026-11-23]
+
+### Added
+
+- **Marketplace**: Choose on the Data Providers page which storefront actions your bot protection app guards.
+- **Operations Center**: An Agents page lists every AI agent; Owners may approve its credits automatically.
+- **Operations Center**: Developer agent tasks show the repository, what the agent does and how long it takes.
+- **Operations Center**: Everything your agents find is on one board; a fix in code goes to the Developer agent.
+- **Operations Center**: Manage every agent’s settings and targets from the Operations Center.
+- **Operations Center**: The Developer agent can ask to read your shop's products and pages; you allow each read.
+- **Operations Center**: The info beside an agent's name shows when it runs and what it may do.
+- **Operations Center**: The Operations Center's new Agents tab shows the Developer agent's tasks to answer.
+
+### Changed
+
+- **Operations Center**: AI Developer settings apply from the next task; a running task keeps its own.
+- **Operations Center**: The Developer agent asks with options to choose from; you answer with one click.
+
+### Fixed
+
+- **Operations Center**: The AI Developer's test run now works: it reads your repository and reports what it found without changing anything, so the agent can be activated.
+- **Operations Center**: An AI Developer's test run now passes only when the agent really worked, so an agent the AI provider turned away is not activated.
 
 ## [2026-11-20]
 

@@ -14,6 +14,12 @@ sitemap:
 
 All notable changes to the **Laioutr frontend** (Nuxt based storefront, Frontend Core integration, and built in frontend features) will be documented in this file.
 
+## [0.88.0] - 2026-11-23
+
+### Minor Changes
+
+- An app manifest can declare what the app provides: `provides.botProtection`. `validateAppManifest` reports a broken `provides`, and `provisionOf(manifest, kind)` reads it. `BOT_PROTECTION_WHEN_UNAVAILABLE` lists the values of `config.botProtection.whenUnavailable`.
+
 ## [0.87.0] - 2026-11-18
 
 ### Minor Changes

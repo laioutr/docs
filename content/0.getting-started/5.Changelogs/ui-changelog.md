@@ -14,6 +14,12 @@ sitemap:
 
 All notable changes to **Laioutr UI** (`@laioutr-core/ui`, the commerce-specific organism components built on UI Kit) are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.41.1] - 2026-11-23
+
+### Patch Changes
+
+- The header's search dropdown shows its suggestions again. In 2.41.0 it stayed empty after every answer, and a pick carried no result id. (LAI-MVZBX1)
+
 ## [2.41.0] - 2026-11-19
 
 ### Minor Changes
