@@ -14,6 +14,14 @@ sitemap:
 
 All notable changes to **Orchestr** (`@laioutr-core/orchestr`), the Laioutr data-fetching and query orchestration layer, will be documented in this file.
 
+## [0.89.0] - 2026-11-24
+
+### Minor Changes
+
+- A query handler that cannot answer returns `passOn()`, as it returns `notFound()`. Orchestr then runs the handler that would answer if that app were not there, with the same arguments, and that answer is the query's answer: its links, component resolvers and meta follow the app that answered. `passOn({ filter })` gives the next handler another filter, and `passOn({ filter: undefined })` none. Nothing is cached for a pass-on; the next handler caches under its own key.
+
+- An app's server code can run another app's query with `runQuery(token, input, { event, clientEnv })`, auto-imported on the server. The query runs inside the same request, with its context, middlewares and cache, and answers what its handler answered, so a handler can turn a slug into a product id through whichever commerce app the project has. (DEV-751)
+
 ## [0.87.1] - 2026-11-19
 
 ### Patch Changes

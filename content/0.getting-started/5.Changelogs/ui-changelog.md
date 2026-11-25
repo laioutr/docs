@@ -14,6 +14,22 @@ sitemap:
 
 All notable changes to **Laioutr UI** (`@laioutr-core/ui`, the commerce-specific organism components built on UI Kit) are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.42.0] - 2026-11-24
+
+### Minor Changes
+
+- `SearchAutoSuggest` emits `select(suggestion, index)` for a click and for Enter, and Enter opens the highlighted suggestion's link, as a click does. `HeaderShop` forwards `select`. A `SearchSuggestion` may carry a `type`. The dropdown's loading and empty states start at 3 characters (`SEARCH_SUGGESTIONS_MIN_LENGTH`). (LAI-MVZBX1)
+
+- The header asks for search suggestions from 3 characters and after a short pause in typing, so a word typed asks once, not once per key. A suggestion picked in the dropdown, by click or by Enter, is reported as `select_search_suggestion`, with its position and the answer's result id. (LAI-MVZBX1)
+
+### Patch Changes
+
+- The Load More block counts the products of earlier pages as viewed: on page 2 of a list it shows "48 of 429", not "24 of 429".
+
+- A Product Slider whose query answers with no products renders nothing on the storefront, instead of its heading over an empty row. Inside Studio it stays visible, so an editor can still find and select it, and a slider without a configured query looks as before. (DEV-751)
+
+- A search or listing page reports `view_search_results` and `view_item_list` for every new answer it shows (after a new search, a filter, a sort or another page), not only for the first, and the same answer only once. Positions in these events and in `select_item` count across pages: with 24 products per page, the first product of page 2 is position 25.
+
 ## [2.41.1] - 2026-11-23
 
 ### Patch Changes

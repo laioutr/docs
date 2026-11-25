@@ -14,6 +14,14 @@ sitemap:
 
 All notable changes to the **Laioutr frontend** (Nuxt based storefront, Frontend Core integration, and built in frontend features) will be documented in this file.
 
+## [0.89.0] - 2026-11-24
+
+### Minor Changes
+
+- Apps can register a batched, consent-gated browser destination of their own with `createBatchedDestination`, available from `#imports`. It batches events and flushes them at page exit as frontend-core's own transports do, and its `send` reports a refused batch by throwing `TransportRejection`. (DEV-750)
+
+- A server handler can read which consent purposes the shopper granted with `consentPurposesOf(clientEnv)`, auto-imported on the server. Every orchestr query names them, in the browser and during a server render alike: they mirror the consent store, which a consent app may fill on the server from its cookie. The value is the shopper's own claim, so use it only to decide what that request receives, and give a personal answer only to a request whose answer reaches that one shopper (orchestr's `audience: 'visitor'`), never to one a shared cache may store. (DEV-751)
+
 ## [0.88.0] - 2026-11-23
 
 ### Minor Changes

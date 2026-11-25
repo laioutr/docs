@@ -6,13 +6,19 @@ seo:
   description: Changelog for Distributr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/distributr-changelog
-  lastmod: 2026-11-23
+  lastmod: 2026-11-24
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Distributr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-11-24]
+
+### Fixed
+
+- A feed run waits and tries again when the shop is busy as it starts, instead of publishing only part of the catalogue.
 
 ## [2026-11-23]
 
