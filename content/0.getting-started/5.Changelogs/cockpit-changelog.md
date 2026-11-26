@@ -6,7 +6,7 @@ seo:
   description: Changelog for Cockpit, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/cockpit-changelog
-  lastmod: 2026-11-24
+  lastmod: 2026-11-25
   changefreq: weekly
   priority: 1.0
 
@@ -15,6 +15,12 @@ sitemap:
 All notable changes to **Cockpit** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Studio and Hosting changes are on the [Laioutr changelog](/getting-started/changelogs/laioutr-changelog).
+
+## [2026-11-25]
+
+### Fixed
+
+- **Project Settings**: The Settings group in the project menu now opens on Package Management and on every other page listed under it.
 
 ## [2026-11-24]
 
