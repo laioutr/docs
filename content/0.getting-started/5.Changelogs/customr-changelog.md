@@ -6,13 +6,23 @@ seo:
   description: Changelog for Customr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/customr-changelog
-  lastmod: 2026-11-25
+  lastmod: 2026-11-26
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Customr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-11-26]
+
+### Added
+
+- Clean up inactive customer profiles, and ask Larry to draft customer segments.
+- Customr groups customers into segments you build in the rule editor, counted every day.
+- Customr shows customers' marketing consents and how many can be reached by email and SMS.
+- Customr shows how many active profiles a project used this month against its size.
+- The profile list shows each customer's segments and how they can be reached at a glance.
 
 ## [2026-11-25]
 

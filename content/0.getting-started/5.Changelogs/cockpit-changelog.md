@@ -6,7 +6,7 @@ seo:
   description: Changelog for Cockpit, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/cockpit-changelog
-  lastmod: 2026-11-25
+  lastmod: 2026-11-26
   changefreq: weekly
   priority: 1.0
 
@@ -16,7 +16,45 @@ All notable changes to **Cockpit** are documented here, following [Keep a Change
 
 Studio and Hosting changes are on the [Laioutr changelog](/getting-started/changelogs/laioutr-changelog).
 
+## [2026-11-26]
+
+### Added
+
+- **Operations Center**: The AI Designer turns your prompt and reference pictures into a page design, which the AI Developer builds in Studio.
+- **AI Search & Discovery**: AI Commerce explains what a paused recommendation model means.
+- **AI Search & Discovery**: AI Commerce shows every recommendation model's state and checks it on request.
+- **AI Search & Discovery**: AI Commerce shows how many shopper events it received in the last 30 days.
+- **AI Search & Discovery**: See your catalog exports to AI Commerce, start one, and confirm held deletions.
+- **AI Search & Discovery**: The AI Commerce card shows how many recommendations your storefront served.
+- **AI Search & Discovery**: The AI Commerce usage card shows how many searches were served each day.
+
+### Changed
+
+- **Plans & Onboarding**: After your first deploy, the deploy page shows your storefront’s address, and Studio says that the first deploy prepares it.
+- **Project Settings**: Deploying warns you when an app’s required settings are still empty, and a project on Laioutr Cloud shows its hosting size and address.
+- **Project Settings**: A language a market still needs can’t be deleted, and deleting a market or a language says what happens to its domains.
+- **Project Settings**: A market in Draft on your own domain is pointed out, because search engines don’t index it until you set it Active.
+- **Project Settings**: After you change markets or languages, the page says the change takes effect with the next deploy and offers to deploy.
+- **Project Settings**: When production moves to Laioutr Cloud, its markets move from the generated Laioutr address to the Cloud address.
+- **Project Settings**: An app’s settings open in one place, the Configure panel in Package Management, with a connection test per section and a warning before unsaved changes are lost.
+- **Project Settings**: Slow requests is now called Traces.
+- **Project Settings**: The menu group Deployments & Hosting is now called Hosting, and its Hosting page Provider.
+
+### Fixed
+
+- **Workspace & Access**: A page your licence or the installed apps do not cover now says so, not a failed read.
+- **Plans & Onboarding**: Usage notices for limits that never block now say that nothing stops at the limit.
+- **Operations Center**: The AI Designer now starts in projects whose license includes it, and says so plainly when the license does not.
+
 ## [2026-11-25]
+
+### Added
+
+- **Video Streaming**: A video that plays from your Video CDN library now shows its HLS URL and thumbnail URL in its details, each with a copy button.
+
+### Changed
+
+- **AI Search & Discovery**: AI Commerce now opens from Settings in the project menu.
 
 ### Fixed
 
