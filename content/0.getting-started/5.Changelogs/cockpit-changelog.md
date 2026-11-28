@@ -6,7 +6,7 @@ seo:
   description: Changelog for Cockpit, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/cockpit-changelog
-  lastmod: 2026-11-26
+  lastmod: 2026-11-27
   changefreq: weekly
   priority: 1.0
 
@@ -15,6 +15,21 @@ sitemap:
 All notable changes to **Cockpit** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Studio and Hosting changes are on the [Laioutr changelog](/getting-started/changelogs/laioutr-changelog).
+
+## [2026-11-27]
+
+### Added
+
+- **Marketplace**: Published apps tells an app's publisher when an app is refused because its name passes for a Laioutr product or another app published first gives the same audit address.
+- **Operations Center**: The AI Designer plans a design into tasks per page or section, has each built in Studio by the AI Developer, checks it and starts the next; more AI Developers on the licence build tasks in parallel.
+
+### Changed
+
+- Project settings show the secret of one environment you choose, to roles that may configure hosting (Owners and Developers by default), after you confirm, and record each time it is shown.
+
+### Security
+
+- Larry and the AI tools you connect over MCP never see keys, tokens or passwords: they read them as hidden, and a change that would write a hidden value back is refused.
 
 ## [2026-11-26]
 

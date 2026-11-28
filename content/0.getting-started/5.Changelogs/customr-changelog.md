@@ -6,13 +6,27 @@ seo:
   description: Changelog for Customr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/customr-changelog
-  lastmod: 2026-11-26
+  lastmod: 2026-11-27
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Customr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-11-27]
+
+### Added
+
+- A segment's page shows where it is used, and published segments can show content on the storefront to the customers in them.
+
+### Changed
+
+- When customers confirm it's them before downloading or deleting their data, the sign-in page already holds their email.
+
+### Fixed
+
+- On a project that uses Checkoutr, a customer's timeline shows each started checkout once instead of twice.
 
 ## [2026-11-26]
 
