@@ -8,14 +8,9 @@ sitemap:
   priority: 1
 ---
 
-::since-version{version="0.90.0" packages="@laioutr-core/frontend-core, @laioutr-app/shopify" changelog="frontend"}
-::
-
 ## Who is signed in
 
-A storefront has one visitor session. An installed app brings the login — a **session driver** — and Frontend Core gives every part of the storefront the same answer to "who is signed in?": server code, your own apps, the header, analytics.
-
-[Shopify](/apps/app-docs/shopify#customer-session) is the first driver. With the Shopify app installed, the session works without configuration. A storefront without a driver reports nobody signed in. To bring a login of your own, see [Session Drivers](/apps/app-development/session-drivers).
+A storefront has one visitor session. An installed app brings the login — a **[session driver](/apps/app-development/session-drivers)** — and Frontend Core gives every part of the storefront the same answer to "who is signed in?": server code, your own apps, the header, analytics. Without a driver, nobody is signed in.
 
 A session has one of three states:
 
