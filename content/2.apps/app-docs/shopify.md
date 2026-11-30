@@ -6,7 +6,7 @@ seo:
   description: How to connect your Shopify store to Laioutr and what developers can build on top.
 sitemap:
   loc: /apps/app-docs/shopify
-  lastmod: 2026-04-08
+  lastmod: 2026-11-30
   changefreq: monthly
   priority: 1.0
 
@@ -147,8 +147,28 @@ Use environment variables or a secret manager for all tokens and secrets; never 
   - After login, the package stores tokens in httpOnly cookies:
     - `shopify-access-token`
     - `shopify-refresh-token`
-    - `shopify-id-token`
+    - `shopify-id-token` (as long as the refresh token: it is the hint that ends the session at Shopify on sign-out)
+    - `shopify-session` — the signed-in customer, encrypted so the browser can neither read nor change it
   - Temporary state/nonce cookies (`shopify-oauth-state`, `shopify-oauth-nonce`) are cleared after the callback.
+
+### Customer session
+
+The Shopify customer login is the storefront's [user session](/frontend/features/user-session): `getUserSession(event)` on the server and `useUserSession()` in components report the signed-in customer. There is nothing to configure, and nothing changes in the shop's Shopify settings — the registered callback URLs stay as they are.
+
+- **Signing in.** `useUserSession().login()` — and the header's account button — sends a signed-out shopper to Shopify's login and back to the page they started from. A shopper who is already signed in goes to their Shopify account page.
+- **Who.** `subject.id` is the customer's GID, the same id `ecommerce/customer/get-current` answers; `email` and `displayName` come from the shopper's Shopify account. A change on Shopify's account page reaches the session at the next token refresh.
+- **Signing out.** `useUserSession().logout()` ends the session at Shopify too, also hours after the login, and Shopify then shows its own sign-out page. A shopper who no longer holds the `shopify-id-token` cookie, such as one signed in more than an hour before the upgrade, is signed out on the storefront only, and the page reloads. A B2B shopper's cart is removed from the device, so the next person cannot order from the company's cart.
+- **Customers signed in before the upgrade** stay signed in. Their first page load after the upgrade shows them signed out; from the next page load on they are signed in again, with no new login. The account button takes them to their account throughout.
+- **The auth actions stay.** `ecommerce/auth/login-oauth` now answers the session's login route for a signed-out shopper, `logout-oauth` ends the session, and `oauth-callback` establishes it. Code that calls them keeps working.
+- **A failed login** reports `useUserSession().error` as `login-failed` once. The `?shopify_login=failed` query parameter of earlier versions is gone:
+
+```ts
+// before
+const loginFailed = useRoute().query.shopify_login === 'failed';
+
+// after
+const loginFailed = useUserSession().error.value?.code === 'login-failed';
+```
 
 ---
 
