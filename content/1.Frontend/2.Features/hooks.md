@@ -529,6 +529,123 @@ One destination is exempt: the transport that carries events to the project's ow
 
 A destination author can also shape their own output inside `track()`, since that code owns what it sends.
 
+### User Session
+
+The session hooks report what happens to the visitor's [user session](/frontend/features/user-session). All five are notifications: there is no result slot.
+
+::hook-meta
+---
+name: frontend-core:session:resolved
+title: Session resolved
+surface: client
+register: nuxt-plugin
+dispatch: async
+kind: lifecycle
+payload:
+  - { field: previous, type: UserSession, description: The session before this answer. On a page load, `unknown`. }
+  - { field: current, type: UserSession, description: The session the browser now holds. }
+whenItFires: Every time the browser applies a session answer — when the page load settles the session, and at every refresh.
+related:
+  - { label: User Session, to: /frontend/features/user-session }
+---
+
+React to the session state itself. The first call on a page goes from `unknown` to the settled state, so a handler sees the session of a signed-in visitor on every page load. For "a visitor just signed in", use `frontend-core:session:signed-in`.
+::
+
+::hook-meta
+---
+name: frontend-core:session:signed-in
+title: Visitor signed in
+surface: client
+register: nuxt-plugin
+dispatch: async
+kind: lifecycle
+payload:
+  - { field: subject, type: SessionSubject, description: 'Who signed in: `id`, and `email` and `displayName` where the driver knows them.' }
+  - { field: method, type: string | undefined, description: 'How, as the driver names it — `oauth` for the Shopify login.' }
+whenItFires: Once per real sign-in — after a completed login, or when a session appears within the page. Never for the page load of a visitor who was already signed in.
+related:
+  - { label: User Session, to: /frontend/features/user-session }
+---
+
+Frontend Core emits `web/login` from this hook. A handler that sends its own sign-in event goes here.
+
+#example
+```ts [app/plugins/welcome-back.client.ts]
+export default defineNuxtPlugin((nuxtApp) => {
+  nuxtApp.hook('frontend-core:session:signed-in', ({ subject }) => {
+    console.debug(`[session] welcome, ${subject.displayName ?? 'shopper'}`);
+  });
+});
+```
+::
+
+::hook-meta
+---
+name: frontend-core:session:signed-out
+title: Visitor signed out
+surface: client
+register: nuxt-plugin
+dispatch: async
+kind: lifecycle
+payload:
+  - { field: previousSubject, type: SessionSubject, description: Who was signed in. }
+whenItFires: When `useUserSession().logout()` starts, before the request leaves the page, and when a refresh finds that the session ended.
+related:
+  - { label: User Session, to: /frontend/features/user-session }
+---
+
+Forget what you hold for the signed-in visitor. Frontend Core emits `web/logout` and resets the analytics identity from this hook. It fires before the browser leaves for the login provider's logout page, so the visitor may never come back to this page.
+::
+
+::hook-meta
+---
+name: frontend-core:session:begin
+title: Session began
+surface: server
+register: nitro-plugin
+dispatch: async
+kind: lifecycle
+payload:
+  - { field: event, type: H3Event, description: The callback request that completed the login. }
+  - { field: subject, type: SessionSubject, description: Who signed in. }
+whenItFires: On the login driver's callback route, after a login completed and before the browser is sent back.
+related:
+  - { label: User Session, to: /frontend/features/user-session }
+---
+
+Attach state that follows the visitor into the session, such as a cart. A handler that throws is logged and does not stop the login.
+::
+
+::hook-meta
+---
+name: frontend-core:session:end
+title: Session ended
+surface: server
+register: nitro-plugin
+dispatch: async
+kind: lifecycle
+payload:
+  - { field: event, type: H3Event, description: The request that ended the session. }
+  - { field: subject, type: SessionSubject | undefined, description: Who was signed in, when the ending path knew it. }
+  - { field: reason, type: "'user' | 'expired' | 'revoked'", description: 'The visitor signed out, the login provider refused a refresh, or it rejected a token.' }
+whenItFires: Before the driver removes its session, on every path that ends one.
+related:
+  - { label: User Session, to: /frontend/features/user-session }
+---
+
+Remove the state you keep for the session. Do not delete another app's cookies: each app cleans up its own. A handler that throws is logged and does not stop the logout.
+
+#example
+```ts [server/plugins/session-cleanup.ts]
+export default defineNitroPlugin((nitroApp) => {
+  nitroApp.hooks.hook('frontend-core:session:end', ({ event, reason }) => {
+    if (reason === 'user') deleteManagedCookie(event, 'my-app-wishlist', { path: '/' });
+  });
+});
+```
+::
+
 ### Redirects
 
 ::hook-meta
