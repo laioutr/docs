@@ -233,7 +233,8 @@ For a provider that speaks OpenID Connect, `defineOidcSessionDriver` gives the w
 ```ts [src/runtime/server/session/oidc.ts]
 export const acmeOidc = defineOidcSessionDriver({
   name: '@acme/app-login',
-  // The client for this request's storefront, or null where your app offers no sign-in.
+  // The client for this request's storefront, or null where your app offers no sign-in. Throw while it cannot be learnt
+  // now, so an outage keeps the session.
   client: async () => ({
     issuer: 'https://login.acme.example',
     clientId: 'storefront',
@@ -254,14 +255,23 @@ export const acmeOidc = defineOidcSessionDriver({
   },
   paths: { callback: '/api/app-acme-login/callback', signedOut: '/api/app-acme-login/signed-out' },
   sessionSeconds: 30 * 86_400,
-  identityOf: async ({ idTokenClaims }) => ({ id: String(idTokenClaims?.sub), email: String(idTokenClaims?.email ?? '') }),
+  identityOf: async ({ idTokenClaims, accessToken }) => {
+    // A repair brings no ID token: the provider's userinfo endpoint names the holder of the access token.
+    const claims =
+      idTokenClaims ??
+      (await $fetch<Record<string, unknown>>('https://login.acme.example/userinfo', {
+        headers: { authorization: `Bearer ${accessToken}` },
+      }));
+    if (typeof claims.sub !== 'string' || claims.sub === '') throw new Error('The provider named no subject.');
+    return { id: claims.sub, ...(typeof claims.email === 'string' && { email: claims.email }) };
+  },
 });
 ```
 
 - Default-export `acmeOidc.driver` from the file you register, and mount `acmeOidc.callbackHandler` and `acmeOidc.signedOutHandler` at the two paths. Register both paths with the provider: the callback as the redirect URI, the signed-out route as the post-logout redirect URI.
-- `identityOf` names the visitor: at the callback with the ID token's checked claims, and with `idTokenClaims: null` to repair a session whose sealed identity is missing.
+- `identityOf` names the visitor: at the callback with the ID token's checked claims, and with `idTokenClaims: null` to repair a session whose sealed identity is missing. A repair has no claims, so read the visitor with `accessToken`, as the example does. Throw when the provider names nobody. Never build an `id` from a missing claim: every visitor without one would become the same subject. A throw leaves the session `unknown`, or fails the login at the callback.
 - Your own server code reads the token with `acmeOidc.accessToken(event)`. It refreshes only on a visitor request whose response has not started; elsewhere it answers the token while it is valid and throws `OidcRefreshNotAllowedError` once it has expired.
-- Call `acmeOidc.notePresence(event)` from a `beforeResponse` hook of your Nitro plugin, so a session from before your driver gets its presence cookie.
+- Call `acmeOidc.notePresence(event)` from your app's orchestr initware (`extendRequest`), so a session from before your driver gets its presence cookie. The initware runs before an orchestr answer streams. A `beforeResponse` hook does not run for a streamed answer, so it misses the requests a page makes.
 - The toolkit leaves another driver's session alone by itself: its callback completes no login while it is not the active driver.
 
 ## Sessions from before your driver
