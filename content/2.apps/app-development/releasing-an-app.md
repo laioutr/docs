@@ -29,7 +29,7 @@ npx @laioutr/cli app release  # 2. the Cockpit knows the version and its setting
 
 Publish to the Laioutr registry at `npm.laioutr.cloud` as described in [Publish an organization package](/cockpit/project-settings/npm#publish-an-organization-package). Make sure `laioutr.manifest.json` is listed in `package.json` under `files`.
 
-The settings form comes from this registry: a package published only to npmjs.org gets no form from its manifest.
+The settings form comes from the manifest this registry keeps. A package published only to npmjs.org has no copy here: `laioutr app release` sends its `laioutr.manifest.json`, and the form comes from that file.
 
 At publish, the registry reads `laioutr.manifest.json` from the tarball and stores it with the version. A manifest that is not valid JSON or breaks a [validation rule](/apps/app-development/app-manifest#validation-rules) does not stop the publish; the version simply has no settings form later. A published version cannot be replaced, so a fixed manifest needs a new version.
 
@@ -51,11 +51,11 @@ The command reads `name` and `version` from `package.json` and sends them to the
 - checks that the version is published, and refuses it otherwise;
 - takes the version's peer dependencies from the registry, so the install check describes what was actually published;
 - assigns a channel: a pre-release version such as `1.5.0-beta.1` goes to `testing`, any other to `stable`, unless you pass `--channel`;
-- takes the settings form from the `laioutr.manifest.json` the registry read for this exact version.
+- takes the settings form from the `laioutr.manifest.json` the registry read for this exact version, or, for a package on npmjs.org, from the file the command sends.
 
-When the version has no valid manifest, the release still succeeds and the version keeps whatever form it had before. The CLI falls back to a `configSchema` exported from `src/module.ts`, if your module has one. Check the manifest with [`validateAppManifest`](/apps/app-development/app-manifest#validation-rules) before you publish, because the release does not report manifest problems.
+When the version has no valid manifest, the release still succeeds and the version offers no settings form. A `configSchema` exported from `src/module.ts` is not read: a release that sends one without a manifest that gives a form is refused with `400`, so declare the settings under `configSettings` in `laioutr.manifest.json`. Check the manifest with [`validateAppManifest`](/apps/app-development/app-manifest#validation-rules) before you publish. For a package on npmjs.org the command reports what is wrong with the file it sends; for a package in this registry the release reports nothing.
 
-Releasing does not install anything, start a build or change an environment. Running it again for the same version is safe: it updates the same record.
+Releasing does not install anything, start a build or change an environment. Running it again for the same version is safe: it updates the same record. For a package on npmjs.org, the version's `laioutr.manifest.json` cannot change after its first release: a different file is refused with `409`, so a fixed manifest needs a new version.
 
 ### The API key
 
@@ -72,11 +72,12 @@ When the Cockpit has never listed your package, its first release lists it as a 
 | `401` | The key is missing, unknown, revoked or expired. | Check `LAIOUTR_API_KEY`. |
 | `403` | The key lacks the `app:publish` scope, or the app is listed publicly in the catalogue for an organization you do not publish for. | Add the scope to the key, or use a key of the owning organization or of one it granted publishing to. |
 | `404` | Your organization neither owns this package nor holds a publish grant from its owner. The Cockpit gives the same answer whether the name is unknown or held by someone else. | Check `name` in `package.json`, and use a key of the owning organization, or ask its owner for a publish grant. |
-| `409` | The version is not published in the registry. | Run `npm publish` first, then release again. |
+| `400` | The release sends a `configSchema` but no manifest that gives a settings form, or the manifest is larger than 64 KiB. | Declare the settings under `configSettings` in `laioutr.manifest.json`, then release again. |
+| `409` | The version is not published in the registry, or the release sends a different `laioutr.manifest.json` for a version that already has one. | Run `npm publish` first, then release again. For a changed manifest, publish a new version. |
 
 ### Laioutr's own apps
 
-Apps published by Laioutr (`@laioutr-app/*`) are not released by you. Their settings forms arrive with the next catalogue sync after a version is published.
+Apps published by Laioutr (`@laioutr-app/*`) are not released by you. Their settings form comes from the manifest the registry keeps, as soon as the catalogue lists the app.
 
 ## 3. Deploy
 
