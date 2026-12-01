@@ -27,13 +27,19 @@ frontend-core owns everything around the driver, so the driver stays small:
 
 The driver owns the provider's side: its tokens, its cookies, its login page and its logout page.
 
-A storefront has one session, so it uses one driver. If two installed apps bring one, the storefront uses the app whose module is set up first, and the build log warns.
+A storefront has one session, so it runs one driver:
+
+1. `config.session.driver` in the project's `laioutrrc.json` names the driver's package, and that driver runs, whatever its `order`. `false` runs none: the storefront behaves as with no driver installed. A merchant sets it on the Cockpit's Data providers page, tab **Customer login**.
+2. A named package that brings no driver runs none, and the build log warns.
+3. With nothing named, the driver with the highest `order` runs. Of several with the same `order`, the one whose module is set up first runs, and the build log warns.
+
+Give your driver an `order` below 0 when your app sits in shops whose login is another app's, as Customr does with `-1`.
 
 Scaffold the module from the [App Starter](/apps/app-development/app-starter).
 
 ## The contract
 
-Import the types from `@laioutr-core/frontend-core/runtime`, as types only. `defineSessionDriver`, `completeLogin`, `endSession`, `markVisitorResponse`, `markSessionPresent` and `SESSION_REFRESH_LEAD_MS` are server auto-imports.
+Import the types from `@laioutr-core/frontend-core/runtime`, as types only. `defineSessionDriver`, `completeLogin`, `endSession`, `isActiveSessionDriver`, `markVisitorResponse`, `markSessionPresent` and `SESSION_REFRESH_LEAD_MS` are server auto-imports.
 
 ```ts
 import type { ClientEnv } from '@laioutr-core/orchestr/types';
@@ -65,6 +71,8 @@ export interface StartLoginInput {
   returnTo: string;
   /** The market, language and storefront domain the login started on. Never a preview. */
   clientEnv: ClientEnv;
+  /** `login`: the visitor signs in again, even with a live session at the provider. */
+  prompt?: 'login';
 }
 
 export interface SessionDriver {
@@ -72,7 +80,7 @@ export interface SessionDriver {
   entry: 'redirect';
   resolve(event: H3Event, options: { refresh: boolean }): Promise<ResolvedIdentity | null>;
   startLogin(event: H3Event, input: StartLoginInput): Promise<LoginOutcome>;
-  end(event: H3Event, input: { reason: EndReason }): Promise<LogoutOutcome>;
+  end(event: H3Event, input: { reason: EndReason; returnTo?: string }): Promise<LogoutOutcome>;
 }
 ```
 
@@ -131,6 +139,7 @@ frontend-core calls it from `GET /api/frontend/session/login`. Before the call i
 - Build your callback URL from `clientEnv.domain.host`, so the visitor returns to the domain they started on.
 - Show the provider's login page in `clientEnv.language`. Where the provider brands its login page per market, pass it `clientEnv.market`.
 - Bind the callback to this browser yourself, with a `state` value in a short-lived cookie (login CSRF), and a `nonce` where the provider issues ID tokens (replay).
+- Pass `prompt: 'login'` on to the provider: a privacy request asks with it for a fresh sign-in.
 - Return `{ kind: 'failed', error }`, or throw, when no login can start. frontend-core then sends the visitor back to their page, and `useUserSession().error` reports `login-failed`.
 
 ### `end`
@@ -138,8 +147,7 @@ frontend-core calls it from `GET /api/frontend/session/login`. Before the call i
 frontend-core calls it only through `endSession`, never directly.
 
 - Delete your own cookies, and only those. Another app that keeps state for the session cleans it up in the `frontend-core:session:end` hook.
-- For `reason: 'user'`, return a redirect to the provider's logout page when the provider's session must end too. `useUserSession().logout()` then sends the browser there.
-- Return `{ kind: 'ended' }` when you cannot end the provider's session, for example when your driver no longer holds the token its logout needs. The visitor is then signed out on the storefront only, and the page reloads. Do not send the browser to a provider page that answers with an error.
+- For `reason: 'user'`, return a redirect to the provider's logout page when the provider's session must end too. `useUserSession().logout()` then sends the browser there. `returnTo` is the page of this storefront the visitor returns to afterwards, already checked; send it to the provider where it can bring the visitor back, and ignore it where it cannot.- Return `{ kind: 'ended' }` when you cannot end the provider's session, for example when your driver no longer holds the token its logout needs. The visitor is then signed out on the storefront only, and the page reloads. Do not send the browser to a provider page that answers with an error.
 
 ## The callback route
 
@@ -194,6 +202,7 @@ export default defineNuxtModule({
         name: '@acme/app-login',
         path: resolve('./runtime/server/session/driver'),
         accountUrl: 'https://login.acme.example/account',
+        order: -1,
       });
     });
   },
@@ -201,8 +210,59 @@ export default defineNuxtModule({
 ```
 
 - `name` is your package name. The session reports it as the driver.
-- `accountUrl` is optional. It becomes `useUserSession().accountHref`, so it must be the same for every visitor.
+- `accountUrl` is optional. It becomes `useUserSession().accountHref`, so it must be the same for every visitor. A URL, or a page-type link such as `{ type: 'pageType', pageType: 'acme/account' }` for an account page of the storefront, which `accountHref` resolves in the visitor's language.
+- `order` is optional, 0 by default. With no driver named in the project, the highest runs.
 - The type import makes the hook known to TypeScript.
+- Declare `"provides": { "userSession": {} }` in your `laioutr.manifest.json`, so the Cockpit offers your app on the **Customer login** tab.
+
+## While another driver runs the session
+
+Your app may be installed while another app's driver runs the session, or while the project turned it off. Your own login code then must not end, mark or complete a session that is not yours:
+
+```ts
+if (!isActiveSessionDriver('@acme/app-login')) return;
+await endSession(event, { reason: 'expired', subject });
+```
+
+Guard every call of `endSession`, `markSessionPresent` and `completeLogin` in your app this way, and fail a login your app's own actions would start.
+
+## A driver for an OpenID Connect provider
+
+For a provider that speaks OpenID Connect, `defineOidcSessionDriver` gives the whole driver from configuration: the authorization code flow with PKCE, the issuer check of RFC 9207, a refresh on the server, the sign-out at the provider with the return page, and the visitor's identity sealed to the refresh token, so no request needs the provider to name the visitor.
+
+```ts [src/runtime/server/session/oidc.ts]
+export const acmeOidc = defineOidcSessionDriver({
+  name: '@acme/app-login',
+  // The client for this request's storefront, or null where your app offers no sign-in.
+  client: async () => ({
+    issuer: 'https://login.acme.example',
+    clientId: 'storefront',
+    authorizationEndpoint: 'https://login.acme.example/authorize',
+    tokenEndpoint: 'https://login.acme.example/token',
+    revocationEndpoint: 'https://login.acme.example/revoke',
+    endSessionEndpoint: 'https://login.acme.example/logout',
+    authentication: clientSecretBasic('storefront', useRuntimeConfig().acmeLogin.clientSecret),
+    sealSecret: useRuntimeConfig().acmeLogin.clientSecret,
+  }),
+  scope: 'openid email',
+  cookies: {
+    access: '__Host-acme_access',
+    refresh: '__Host-acme_refresh',
+    idToken: '__Host-acme_id',
+    handshake: '__Host-acme_sign_in',
+    identity: '__Host-acme_session',
+  },
+  paths: { callback: '/api/app-acme-login/callback', signedOut: '/api/app-acme-login/signed-out' },
+  sessionSeconds: 30 * 86_400,
+  identityOf: async ({ idTokenClaims }) => ({ id: String(idTokenClaims?.sub), email: String(idTokenClaims?.email ?? '') }),
+});
+```
+
+- Default-export `acmeOidc.driver` from the file you register, and mount `acmeOidc.callbackHandler` and `acmeOidc.signedOutHandler` at the two paths. Register both paths with the provider: the callback as the redirect URI, the signed-out route as the post-logout redirect URI.
+- `identityOf` names the visitor: at the callback with the ID token's checked claims, and with `idTokenClaims: null` to repair a session whose sealed identity is missing.
+- Your own server code reads the token with `acmeOidc.accessToken(event)`. It refreshes only on a visitor request whose response has not started; elsewhere it answers the token while it is valid and throws `OidcRefreshNotAllowedError` once it has expired.
+- Call `acmeOidc.notePresence(event)` from a `beforeResponse` hook of your Nitro plugin, so a session from before your driver gets its presence cookie.
+- The toolkit leaves another driver's session alone by itself: its callback completes no login while it is not the active driver.
 
 ## Sessions from before your driver
 
