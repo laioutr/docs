@@ -300,6 +300,21 @@ What that changes:
 - Revocation leaves the destination running. `teardown()` is for a destination that goes silent; one that declares `onDenied` keeps receiving.
 - `filter` still applies, and `init()` still runs before the first denied event reaches you.
 
+### Keeping the storefront's ids
+
+A destination that matches the ids it receives against the ids the storefront's apps answer, such as a search catalogue built from them, sets `preserveIds: true`. `createBatchedDestination` takes the same option.
+
+```ts
+const destination = defineAnalyticsDestination({
+  id: 'acme-search',
+  preserveIds: true,
+  consent: { purposes: ['personalization'] },
+  track: (event) => sendToSearch(event),
+});
+```
+
+An app that reformats ids on the way out leaves this destination's ids as they are. The Shopify app's `analyticsIds.stripGidPrefix` is one: it sends a tag manager `123` instead of `gid://shopify/Product/123`, but a destination with `preserveIds` keeps the gid.
+
 ### Reshaping events on the way out
 
 Five synchronous Nuxt hooks sit on the pipeline: `frontend-core:analytics:emit` (veto or pre-transform), `:enrich` (the whole event), `:project` (one entity), `:redeliver` (an event that waited for a consent decision), and `:deliver` (the copy one destination is about to receive). Handler ordering, worked redaction examples, and which hooks change the event for every destination rather than one are covered in [Hooks](/frontend/features/hooks).

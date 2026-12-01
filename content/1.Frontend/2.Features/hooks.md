@@ -492,7 +492,7 @@ register: nuxt-plugin
 dispatch: sync
 kind: filter
 payload:
-  - { field: destination, type: '{ id: string }', description: The destination that is about to receive this event. }
+  - { field: destination, type: '{ id: string; preserveIds: boolean }', description: 'The destination that is about to receive this event. preserveIds is true when the destination matches ids against the ids that the storefront apps answer.' }
   - { field: consent, type: "'granted' | 'denied'", description: 'Whether the visitor consented to this destination. denied reaches only a destination that declares onDenied.' }
   - { field: result, type: '{ value: AnalyticsEvent }', description: 'Pre-seeded with the event that destination is about to receive. Reassign result.value to change it for this destination alone.' }
 whenItFires: Once per destination, per delivery, immediately before the destination is called. Never for the transport that carries events to the project's own ingest endpoint.
@@ -528,6 +528,8 @@ To give one destination different data, use `frontend-core:analytics:deliver`. I
 One destination is exempt: the transport that carries events to the project's own ingest endpoint. The recipient fan-out for server-side subscribers happens there, and those subscribers declare their own consent requirements, so a handler must not be able to reshape what they receive. A destination declares this role with `stage: 'transport'`, which only Frontend Core's own transport sets.
 
 A destination author can also shape their own output inside `track()`, since that code owns what it sends.
+
+A handler that reformats ids, for example by cutting a platform's prefix, checks `destination.preserveIds` first and leaves that destination's ids as they are. Such a destination matches the ids it receives against the ids the storefront's apps answer, such as a search catalogue built from them. Redaction still applies to it.
 
 ### User Session
 
