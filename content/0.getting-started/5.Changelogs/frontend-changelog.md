@@ -14,6 +14,26 @@ sitemap:
 
 All notable changes to the **Laioutr frontend** (Nuxt based storefront, Frontend Core integration, and built in frontend features) will be documented in this file.
 
+## [0.90.0] - 2026-11-30
+
+### Minor Changes
+
+- A storefront now has one visitor session, known on the server and in the browser. An app brings the login as a session driver; the storefront reads the visitor with `getUserSession(event)` on the server and `useUserSession()` in components.
+
+  **Server.** `getUserSession`, `endSession` and `completeLogin` are server imports, beside `defineSessionDriver` for an app that brings a login and `writeSealedCookie` / `readSealedCookie` for an encrypted cookie. On a response a shared cache may store (a page render, a `GET` that a route rule caches, or a route that did not call the new `markVisitorResponse(event)`), the session reads as `unknown` and no session cookie is written. A signed-in read on an orchestr request keeps that request out of orchestr's caches. A custom per-visitor route calls `markVisitorResponse(event)` before it reads the session.
+
+  **Browser.** `useUserSession()` gives the status, the signed-in subject, `login()`, `logout()` and SSR-safe `loginHref` / `accountHref`; session hooks report sign-in and sign-out on both sides. A signed-in browser carries a new functional cookie, `laioutr_session_hint`, so a browser without a session sends no session request.
+
+  **Analytics.** The session context reports `authStatus` and a hashed `customerId`, `web/login` and `web/logout` fire on real transitions, and a destination may declare `identify(subject)` and `reset()`. A storefront without a session driver reports `authStatus: 'anonymous'` where it reported `unknown`.
+
+- Apps can list the consent purposes a shopper granted with the auto-imported `grantedPurposesOf(useConsentStore().state.value)`, sorted, as frontend-core itself lists them.
+
+- Server code can track an analytics event it learned of itself, such as an order a shop reports by webhook. `trackServerAnalytics(token, payload, { consent, requestEvent })` reaches the same server listeners (`subscribeToAnalytics`) as an event from the browser, and each listener still receives it only under the consent purposes it declared. A payload that does not match the token's schema is dropped with a warning.
+
+### Patch Changes
+
+- A market without a domain no longer fails the storefront build with `Cannot read properties of undefined (reading 'language')`. It is left out, with a warning that names it, until a domain is assigned, and is never chosen as the default market.
+
 ## [0.89.0] - 2026-11-24
 
 ### Minor Changes

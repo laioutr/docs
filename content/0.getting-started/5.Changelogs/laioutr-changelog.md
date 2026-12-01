@@ -6,13 +6,19 @@ seo:
   description: Changelog for Laioutr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/laioutr-changelog
-  lastmod: 2026-11-26
+  lastmod: 2026-11-30
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Laioutr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-11-30]
+
+### Fixed
+
+- AI Commerce now includes each product's page address in the catalogue it builds for search.
 
 ## [2026-11-26]
 

@@ -6,7 +6,7 @@ seo:
   description: Changelog for Cockpit, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/cockpit-changelog
-  lastmod: 2026-11-27
+  lastmod: 2026-11-30
   changefreq: weekly
   priority: 1.0
 
@@ -15,6 +15,22 @@ sitemap:
 All notable changes to **Cockpit** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Studio and Hosting changes are on the [Laioutr changelog](/getting-started/changelogs/laioutr-changelog).
+
+## [2026-11-30]
+
+### Changed
+
+- **Operations Center**: An agent's task shows only the credits it costs, and a design task no longer names a repository.
+- **AI Search & Discovery**: AI Commerce now opens from the Project section of the project menu, beside Domains and Channels.
+- **Project Settings**: The Domains page says what holds a Laioutr Cloud domain back and leads you through its steps in the right order.
+- **Operations Center**: A design project shows its next step with one button, marks every task ready at once, and links to the deployments once every task is accepted.
+- **Marketplace**: When an app would add something another app in the environment already provides, such as bot protection, the install check warns in your language and names the apps that provide it.
+
+### Fixed
+
+- **Operations Center**: A design task the Design Manager sends back for changes is no longer held when its notes name a section's component.
+- **AI Search & Discovery**: The AI Commerce page now has the page background and header, and scrolls like the other project pages.
+- **Operations Center**: The menu of a design project, with Plan again and Delete, opens again instead of closing the window.
 
 ## [2026-11-27]
 

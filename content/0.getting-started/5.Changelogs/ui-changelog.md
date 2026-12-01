@@ -14,6 +14,14 @@ sitemap:
 
 All notable changes to **Laioutr UI** (`@laioutr-core/ui`, the commerce-specific organism components built on UI Kit) are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.43.0] - 2026-11-30
+
+### Minor Changes
+
+- The shop header's account button follows the storefront session when an app brings a session driver: a signed-in shopper opens their account, anyone else starts the login. Without a driver it calls the connector's login action, as before. Requires `@laioutr-core/frontend-core` 0.90.0 or later.
+
+- `ViewSearchResults` and `ViewItemList` now carry where the shown products start in a list that pages (`offset`), the filters the list was asked with (`filter`) and the sorting its answer came in (`sorting`). The products listing block sends all three on both events; a slider sends none of them, so a destination can tell a category's own results from the other lists on its page.
+
 ## [2.42.0] - 2026-11-24
 
 ### Minor Changes

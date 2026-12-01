@@ -14,6 +14,12 @@ sitemap:
 
 All notable changes to **Orchestr** (`@laioutr-core/orchestr`), the Laioutr data-fetching and query orchestration layer, will be documented in this file.
 
+## [0.90.0] - 2026-11-30
+
+### Patch Changes
+
+- orchestr records the audience it decided for a request on `event.context.orchestrAudience` (`'visitor'` or `'shared'`), so server code outside orchestr can tell whether a response reaches one visitor without trusting the `x-orchestr-audience` header.
+
 ## [0.89.0] - 2026-11-24
 
 ### Minor Changes

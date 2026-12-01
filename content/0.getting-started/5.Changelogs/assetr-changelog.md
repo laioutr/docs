@@ -6,13 +6,19 @@ seo:
   description: Changelog for Assetr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/assetr-changelog
-  lastmod: 2026-11-17
+  lastmod: 2026-11-30
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Assetr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-11-30]
+
+### Added
+
+- Projects with a video licence get a Video Streaming group under Assetr, with the minutes delivered per month and day, the stored minutes against the licence, and how the videos are delivered.
 
 ## [2026-11-17]
 
