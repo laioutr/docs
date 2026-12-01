@@ -6,7 +6,7 @@ seo:
   description: How to build a Laioutr app that brings the storefront's login by implementing the SessionDriver contract from frontend-core, so every part of the storefront reads the same user session.
 sitemap:
   loc: /apps/app-development/session-drivers
-  lastmod: 2026-11-30
+  lastmod: 2026-12-01
   changefreq: monthly
   priority: 1
 ---
@@ -36,6 +36,7 @@ Scaffold the module from the [App Starter](/apps/app-development/app-starter).
 Import the types from `@laioutr-core/frontend-core/runtime`, as types only. `defineSessionDriver`, `completeLogin`, `endSession`, `markVisitorResponse`, `markSessionPresent` and `SESSION_REFRESH_LEAD_MS` are server auto-imports.
 
 ```ts
+import type { ClientEnv } from '@laioutr-core/orchestr/types';
 import type { H3Event } from 'h3';
 
 export interface SessionSubject {
@@ -62,10 +63,8 @@ export type EndReason = 'user' | 'expired' | 'revoked';
 export interface StartLoginInput {
   /** A same-origin path, already checked. */
   returnTo: string;
-  /** The language code of the storefront domain the login started on. */
-  locale?: string;
-  /** The configured host of the storefront domain the login started on. */
-  host: string;
+  /** The market, language and storefront domain the login started on. Never a preview. */
+  clientEnv: ClientEnv;
 }
 
 export interface SessionDriver {
@@ -102,9 +101,10 @@ export default defineSessionDriver({
     return fresh ? { subject: fresh.subject, expiresAt: fresh.expiresAt } : null;
   },
 
-  async startLogin(event, { locale, host }) {
+  async startLogin(event, { clientEnv }) {
     const state = writeLoginState(event);
-    return { kind: 'redirect', url: authorizeUrl({ state, locale, redirectUri: `https://${host}/api/app-login/callback` }) };
+    const redirectUri = `https://${clientEnv.domain.host}/api/app-login/callback`;
+    return { kind: 'redirect', url: authorizeUrl({ state, locale: clientEnv.language.code, redirectUri }) };
   },
 
   async end(event, { reason }) {
@@ -128,7 +128,8 @@ export default defineSessionDriver({
 
 frontend-core calls it from `GET /api/frontend/session/login`. Before the call it records the page the login started on, so your driver does not handle `returnTo`.
 
-- Build your callback URL from `host`, so the visitor returns to the domain they started on.
+- Build your callback URL from `clientEnv.domain.host`, so the visitor returns to the domain they started on.
+- Show the provider's login page in `clientEnv.language`. Where the provider brands its login page per market, pass it `clientEnv.market`.
 - Bind the callback to this browser yourself, with a `state` value in a short-lived cookie (login CSRF), and a `nonce` where the provider issues ID tokens (replay).
 - Return `{ kind: 'failed', error }`, or throw, when no login can start. frontend-core then sends the visitor back to their page, and `useUserSession().error` reports `login-failed`.
 
