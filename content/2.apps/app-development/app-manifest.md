@@ -58,7 +58,7 @@ Publishing alone does not show the form yet. [Releasing an App](/apps/app-develo
 
 ## Format
 
-The manifest is a JSON object. Today it has one key, `configSettings`.
+The manifest is a JSON object with two keys, both optional: `configSettings`, the settings a project sets for your app (this page), and `admin`, your app's own admin pages inside the Cockpit ([Admin Pages in the Cockpit](/apps/app-development/admin-pages)).
 
 ::field-group{title="configSettings"}
   :::field{name="sections" type="AppConfigSection[]" :required="true"}
@@ -415,5 +415,6 @@ Every `name` in the manifest is a key of `ModuleOptions`, except the `info` fiel
 ## Next steps
 
 - [Releasing an App](/apps/app-development/releasing-an-app): publish, release and deploy, and what each step changes.
+- [Admin Pages in the Cockpit](/apps/app-development/admin-pages): the `admin` block, for an app that brings its own admin pages.
 - [Configuration in the Cockpit](/cockpit/features/configuration): what your customers see.
 - [App Configuration](/apps/app-development/app-configuration): how your module reads its options.
