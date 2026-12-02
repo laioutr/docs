@@ -6,13 +6,19 @@ seo:
   description: Changelog for Customr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/customr-changelog
-  lastmod: 2026-11-27
+  lastmod: 2026-12-01
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Customr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-01]
+
+### Added
+
+- Your own systems, such as a CRM or an ERP, and connected apps can read your customer profiles, segments and consents and send events through Customr's API, with tokens you issue and revoke under API access.
 
 ## [2026-11-27]
 

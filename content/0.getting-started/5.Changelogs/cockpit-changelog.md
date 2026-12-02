@@ -6,7 +6,7 @@ seo:
   description: Changelog for Cockpit, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/cockpit-changelog
-  lastmod: 2026-11-30
+  lastmod: 2026-12-01
   changefreq: weekly
   priority: 1.0
 
@@ -15,6 +15,19 @@ sitemap:
 All notable changes to **Cockpit** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Studio and Hosting changes are on the [Laioutr changelog](/getting-started/changelogs/laioutr-changelog).
+
+## [2026-12-01]
+
+### Changed
+
+- **Marketplace**: Apps published on npm now offer the connection tests their manifest declares in an environment's app settings, as apps from the Laioutr registry do.
+- **Marketplace**: **Breaking:** Releasing an app version again with a different laioutr.manifest.json is refused, because a released version's settings cannot change; publish a new version instead.
+- **Operations Center**: A design task now changes only the page or global section it is about, and never publishes collection entries by itself.
+- **Operations Center**: Before the AI Developer starts a task on your credits it shows what it holds, the limit and your balance, pauses to ask when the credits run out instead of opening a half-done change, and lets you see the changed files without opening GitHub.
+
+### Removed
+
+- **Marketplace**: **Breaking:** Releasing an app version that declares its settings only in a configSchema export is refused; declare them under configSettings in laioutr.manifest.json instead.
 
 ## [2026-11-30]
 
