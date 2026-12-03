@@ -48,6 +48,7 @@ const { isAuthenticated, subject, pending, login, logout } = useUserSession();
 - `loginHref` and `accountHref` never depend on the visitor, so you can render them on the server. Send a visitor to the login with `login()` or a plain anchor with `rel="nofollow"`, never with a `NuxtLink`: the login route writes a cookie, and a router link may prefetch it.
 - `login({ returnTo, prompt })` returns to `returnTo`, a path of this storefront, or else to the current page. `prompt: 'login'` asks for a fresh sign-in, even when the visitor is signed in at the provider.
 - `logout({ returnTo })` signs the visitor out here and at the login provider, then follows the provider's logout page; a driver that can return the visitor brings them to `returnTo`, or else to the current page. When the driver has no way to end the provider's session, the visitor is signed out here only and the page reloads. No sign-out control ships with the standard sections; add one with `logout()` where your storefront needs it.
+- `busy` is `'login'` from `login()` until the browser leaves for the provider, and `'logout'` from `logout()` until the browser leaves or the page reloads; a failed sign-out clears it. Show it on the button that started it, for example as a loading state.
 - `driver` names the package of the driver that runs the session; `hasDriver` is `false` with none.
 - `error` carries `login-failed` once after a failed login, `resolve-failed` when the session could not be read, and `logout-failed` when a sign-out did not go through.
 
