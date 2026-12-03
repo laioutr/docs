@@ -6,7 +6,7 @@ seo:
   description: Changelog for Cockpit, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/cockpit-changelog
-  lastmod: 2026-12-01
+  lastmod: 2026-12-02
   changefreq: weekly
   priority: 1.0
 
@@ -15,6 +15,17 @@ sitemap:
 All notable changes to **Cockpit** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Studio and Hosting changes are on the [Laioutr changelog](/getting-started/changelogs/laioutr-changelog).
+
+## [2026-12-02]
+
+### Added
+
+- **Operations Center**: A design task can now create the page it designs when your project does not have it yet.
+- **Operations Center**: The Design Manager can start a design project from a site you already have: you prove the domain is yours, choose its key pages, and each page, the header and the footer become tasks with their picture.
+
+### Fixed
+
+- **Operations Center**: A page of your site with a cookie banner or a chat button is now described for its design project: the banner is left out of its pictures.
 
 ## [2026-12-01]
 

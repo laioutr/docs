@@ -6,13 +6,34 @@ seo:
   description: Changelog for Assetr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/assetr-changelog
-  lastmod: 2026-11-30
+  lastmod: 2026-12-02
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Assetr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-02]
+
+### Added
+
+- **URL-Mapping**: A file's details list the old URLs that still lead to it, each ready to copy.
+- An open file has its own link, so a shared Cockpit link opens the same file again.
+- The archive can be searched by file name, in the open folder or the whole archive, and narrowed to images, videos, audio or other files.
+- The grid view shows the open folder's subfolders as tiles, and files dropped on a tile move into that folder.
+- While files or a folder are dragged, a label says what moves and where it goes.
+
+### Changed
+
+- **Archiv und Backup**: The archive lists its files like the library's list view, with a menu on each row.
+- The library uses the whole width of the window, its folder column can be resized, and a search covers the whole library by default.
+- Opening a folder in the library or the archive keeps the page in place instead of loading it again, and older links to folders still work.
+
+### Fixed
+
+- Folders already open in the folder column no longer disappear while another folder loads.
+- A folder in the tree shows its arrow only when it has subfolders, before it is opened.
 
 ## [2026-11-30]
 

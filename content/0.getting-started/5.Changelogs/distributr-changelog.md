@@ -6,13 +6,19 @@ seo:
   description: Changelog for Distributr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/distributr-changelog
-  lastmod: 2026-11-24
+  lastmod: 2026-12-02
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Distributr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-02]
+
+### Fixed
+
+- Feeds for a Shopify market in another currency than the shop's no longer stop at the first 1,000 products: the rest is read through the shop's own search filters, such as brand.
 
 ## [2026-11-24]
 
