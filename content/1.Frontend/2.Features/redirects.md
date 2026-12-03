@@ -6,7 +6,7 @@ seo:
   description: How Laioutr applies project redirects on the live site, with exact and pattern matching, permanent and temporary status codes, and query-string forwarding.
 sitemap:
   loc: /frontend/features/redirects
-  lastmod: 2026-05-28
+  lastmod: 2026-12-03
   changefreq: monthly
   priority: 1
 ---
@@ -56,7 +56,7 @@ Source paths can use `:param` segments, and the captured values are substituted 
 /c/:cat/p/:slug   →  /category/:cat/product/:slug
 ```
 
-`/p/sneaker` resolves to `/product/sneaker`. Exact matches take priority over patterns automatically.
+`/p/sneaker` resolves to `/product/sneaker`. Exact matches take priority over patterns automatically. Sources can also match every path below a prefix; [Cockpit: Redirects](/cockpit/features/redirects#patterns) lists every pattern form.
 
 ### Trailing slashes
 

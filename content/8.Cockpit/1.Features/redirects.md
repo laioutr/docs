@@ -5,7 +5,7 @@ seo:
   title: Redirects | Cockpit
 sitemap:
   loc: /cockpit/features/redirects
-  lastmod: 2026-04-09
+  lastmod: 2026-12-03
   changefreq: monthly
   priority: 0.8
 
@@ -25,12 +25,48 @@ The overview explains that you are **managing URL redirects** for the current en
 
 For every rule you set:
 
-- **Source path** — the incoming path on your site (must **start with `/`**). Click the cell to type or edit it. If the path contains a **`:`** segment (often used for dynamic parts of a URL), Cockpit shows a small **pattern** hint so you can tell structured rules apart from fixed paths.
-- **Target path** — where the visitor should end up. This can be **another path on your site** (starting with `/`) or a **full web address** (`http` or `https`) if you need to send traffic elsewhere.
+- **Source path** — the incoming path on your site (must **start with `/`**). Click the cell to type or edit it. A source can hold a [pattern](#patterns) that covers many paths; Cockpit marks those rows with a small **pattern** badge.
+- **Target path** — where the visitor should end up. This can be **another path on your site** (starting with `/`) or a **full web address** (`http` or `https`) if you need to send traffic elsewhere. It can reuse what a pattern in the source matched.
+- **Language** — the language the redirect applies to. **All languages** applies it everywhere. A language-specific redirect applies only where a visitor's market and address resolve to that language — for example, the same old path can lead to `/producten/…` in Dutch and `/produkty/…` in Polish. If a rule names a language that is no longer set up in the environment, the row shows **Unknown language**, and the redirect applies nowhere until you choose another language.
 - **Permanent** — when enabled, the rule is treated as a **lasting move** (browsers and search engines usually remember it more strongly). When off, it behaves as a **temporary** redirect.
 - **Enabled** — turn a rule **off** without deleting it; disabled redirects do not apply.
 
 Rows you have just added or changed are visually highlighted until you save.
+
+### Patterns
+
+A **pattern** lets one rule cover many paths, such as every product under a category you renamed. You write it in the source path, and the target can reuse what it matched.
+
+| Pattern | Matches | Source | Target | Example |
+| --- | --- | --- | --- | --- |
+| `:name` | Exactly one path segment | `/p/:slug` | `/products/:slug` | `/p/runner` → `/products/runner` |
+| `**` | Every path below, at any depth | `/blog/**` | `/magazine` | `/blog/2024/summer-sale` → `/magazine` |
+| `**:name` or `:name+` | Every path below, kept as `:name` | `/shop/:path+` | `/products/:path` | `/shop/men/runner` → `/products/men/runner` |
+
+A few rules decide what a pattern can do:
+
+- `**`, `**:name` and `:name+` only work as the last segment of the source; Cockpit refuses them anywhere else. `/blog/**` does not match `/blog` itself, so add a second rule for that path. At the top level, `/**` and `/:path+` also match `/`.
+- A pattern takes the whole segment. `/:slug.html` matches every one-segment path, with or without `.html`, and the target cannot reuse its value.
+- The target fills in `:name` from the source. A name the source does not have stays in the target as written, so check the spelling.
+- A full web address as target can reuse a value in its path, as in the example below, but its host must be written out: `https://:region.example.com/` is refused.
+- Cockpit refuses `:name?` and `:name*`, in the source and in the target. CSV import skips rows with a refused pattern and names the segment.
+
+Matching is case-sensitive: `/Blog/**` does not match `/blog/news`. A trailing slash makes no difference, on the source or on the request. The query string is not part of the match; the visitor's query is carried over to the target, so `/p/runner?color=red` leads to `/products/runner?color=red`.
+
+When several rules match one request, the more specific one wins. The storefront compares the paths segment by segment from the left: fixed text beats `:name`, which beats `**`. With rules for `/products/sale` and `/products/:slug`, a request for `/products/sale` follows the first. When two matching rules are equally specific, the one for the visitor's language wins over the one for all languages.
+
+#### Example: send images to an image host
+
+Your images moved to a separate image host, and every old image URL under `/data/images/` should answer with a 301 to the same path there. One rule covers all of them:
+
+| Field | Value |
+| --- | --- |
+| Source path | `/data/images/:path+` |
+| Target path | `https://img.example.com/data/images/:path` |
+| Language | All languages |
+| Permanent | On |
+
+A request for `/data/images/products/runner-blue.jpg?width=800` then leads to `https://img.example.com/data/images/products/runner-blue.jpg?width=800`. `:path` carries everything after `/data/images/`, at any depth, and the visitor's query string comes along.
 
 ### Saving your changes
 
@@ -43,6 +79,7 @@ When **no rows are selected**, the toolbar offers:
 - **Search** — finds redirects whose **source or target** contains what you type (there is a short delay while you type).
 - **Status filter** — **all**, **enabled only**, or **disabled only**.
 - **Type filter** — **all**, **permanent only**, or **temporary only**.
+- **Language filter** — **any language**, **for all languages** only, or one language.
 - **Add redirect** — inserts a **new row** at the top so you can fill in source, target, and options.
 - **Import CSV** — choose a `.csv` file from your computer (see below).
 - **Export CSV** — downloads a spreadsheet of **all** redirects for this environment (filename includes your **project slug**).
@@ -59,13 +96,15 @@ Unsaved **new** rows that were never saved can be removed from the list without 
 
 ### Importing and exporting CSV
 
-**Export** produces a file with column headers **`source`**, **`target`**, **`permanent`**, and **`enabled`**, one redirect per line. You can edit that file in a spreadsheet app and **import** it again to apply bulk changes.
+**Export** produces a file with column headers **`source`**, **`target`**, **`locale`**, **`permanent`**, and **`enabled`**, one redirect per line. You can edit that file in a spreadsheet app and **import** it again to apply bulk changes.
 
 **Import** expects a header row. **`source`**, **`target`**, and **`permanent`** are required columns; **`enabled`** is optional (if you omit it, new or updated rows default to **enabled**). Acceptable values for true/false columns are the usual forms such as **true/false**, **yes/no**, or **1/0** (as shown in any error messages if a row fails).
 
+**`locale`** is optional — an empty cell, or a file without the column, means all languages. A language code the environment does not have is reported as a skipped row. A file that names the column **`language`** or **`lang`** instead of **`locale`** is refused, so its rows are not imported as rules for all languages by mistake.
+
 After import, an **Import results** dialog summarizes how many redirects were **added or updated**. If some lines could not be read, you can expand **skipped rows** to see the **row number**, **field**, and **reason**—fix the file and import again if needed.
 
-Duplicate **source** paths in the same file are resolved by keeping the **last** occurrence for that source.
+Duplicate rows for the same **source** and **language** in one file are resolved by keeping the **last** one.
 
 ### Access and effect on the live site
 
