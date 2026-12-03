@@ -3,7 +3,7 @@ title: User Session
 description: One visitor session per storefront, known on the server and in the browser. Read the signed-in visitor with getUserSession on the server and useUserSession in components; an installed app such as Shopify brings the login.
 sitemap:
   loc: /frontend/features/user-session
-  lastmod: 2026-12-01
+  lastmod: 2026-12-03
   changefreq: monthly
   priority: 1
 ---
@@ -34,23 +34,28 @@ A session has one of three states:
 
 ```vue [components/AccountGreeting.vue]
 <script setup lang="ts">
-const { isAuthenticated, subject, pending, login, logout } = useUserSession();
+const { session, busy, login, logout } = useUserSession();
 </script>
 
 <template>
-  <span v-if="pending">…</span>
-  <button v-else-if="isAuthenticated" @click="logout()">Sign out {{ subject?.displayName }}</button>
-  <button v-else @click="login()">Sign in</button>
+  <span v-if="session.status === 'unknown'">…</span>
+  <button v-else-if="session.status === 'authenticated'" :disabled="busy === 'logout'" @click="logout()">
+    Sign out {{ session.subject.displayName }}
+  </button>
+  <button v-else :disabled="busy === 'login'" @click="login()">Sign in</button>
 </template>
 ```
 
+- `session` is the session as one value, in one of the three states above. `subject` is there only while the status is `authenticated`, so check the status first. While the status is `unknown`, `pending` says whether the browser is still asking.
 - During the server render the status is `unknown`, so the HTML is the same for every visitor and a cache may keep it. The browser settles the session after hydration.
-- `loginHref` and `accountHref` never depend on the visitor, so you can render them on the server. Send a visitor to the login with `login()` or a plain anchor with `rel="nofollow"`, never with a `NuxtLink`: the login route writes a cookie, and a router link may prefetch it.
+- Start every login with `login()`, from a button. It sends the browser to the login route itself, never through the router: the login route writes a cookie, and a router link may prefetch it.
+- `accountHref` never depends on the visitor, so you can render it on the server.
 - `login({ returnTo, prompt })` returns to `returnTo`, a path of this storefront, or else to the current page. `prompt: 'login'` asks for a fresh sign-in, even when the visitor is signed in at the provider.
 - `logout({ returnTo })` signs the visitor out here and at the login provider, then follows the provider's logout page; a driver that can return the visitor brings them to `returnTo`, or else to the current page. When the driver has no way to end the provider's session, the visitor is signed out here only and the page reloads. No sign-out control ships with the standard sections; add one with `logout()` where your storefront needs it.
 - `busy` is `'login'` from `login()` until the browser leaves for the provider, and `'logout'` from `logout()` until the browser leaves or the page reloads; a failed sign-out clears it. Show it on the button that started it, for example as a loading state.
-- `driver` names the package of the driver that runs the session; `hasDriver` is `false` with none.
+- `driver` names the package of the driver that runs the session, and is `undefined` with none.
 - `error` carries `login-failed` once after a failed login, `resolve-failed` when the session could not be read, and `logout-failed` when a sign-out did not go through.
+- `refresh()` asks the server for the session again.
 
 ## On the server: `getUserSession`
 
@@ -104,7 +109,7 @@ The session context of every event reports `authStatus` and, for a signed-in vis
 
 ## Limits
 
-- One driver per storefront. With two apps that bring one, the storefront uses the app whose module is set up first, and the build log warns.
+- One driver per storefront. With several installed, `config.session.driver` chooses; without a choice, the driver ranked first runs, and the build log warns when two rank the same.
 - A session belongs to one domain. A visitor who moves to another market domain arrives signed out there.
 - A visitor who signs out on the login provider's own pages stays signed in on the storefront until the storefront's next refresh is refused.
 - After sign-out the provider sends the browser where it sends it; the visitor does not return to the page they left.
