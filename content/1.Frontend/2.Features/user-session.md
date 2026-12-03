@@ -3,7 +3,7 @@ title: User Session
 description: One visitor session per storefront, known on the server and in the browser. Read the signed-in visitor with getUserSession on the server and useUserSession in components; an installed app such as Shopify brings the login.
 sitemap:
   loc: /frontend/features/user-session
-  lastmod: 2026-11-30
+  lastmod: 2026-12-01
   changefreq: monthly
   priority: 1
 ---
@@ -11,6 +11,16 @@ sitemap:
 ## Who is signed in
 
 A storefront has one visitor session. An installed app brings the login — a **[session driver](/apps/app-development/session-drivers)** — and Frontend Core gives every part of the storefront the same answer to "who is signed in?": server code, your own apps, the header, analytics. Without a driver, nobody is signed in.
+
+### Which login the storefront uses
+
+Shopify and Customr each bring a driver. In the Cockpit, the Data providers page of an environment has a **Customer login** tab:
+
+- **An app**: that app signs customers in, and the customer account pages use the same app.
+- **Automatic**: the installed driver ranked first signs customers in. A shop's own login comes before Customr's.
+- **Off**: nobody signs in through the session, and the drivers' logins are off. A connector's own login without a driver, such as Shopware's, stays.
+
+The tab writes `config.session.driver` in the environment's `laioutrrc.json`: a package name, `false` for Off, or nothing for Automatic. The choice applies at the next deploy.
 
 A session has one of three states:
 
@@ -36,7 +46,9 @@ const { isAuthenticated, subject, pending, login, logout } = useUserSession();
 
 - During the server render the status is `unknown`, so the HTML is the same for every visitor and a cache may keep it. The browser settles the session after hydration.
 - `loginHref` and `accountHref` never depend on the visitor, so you can render them on the server. Send a visitor to the login with `login()` or a plain anchor with `rel="nofollow"`, never with a `NuxtLink`: the login route writes a cookie, and a router link may prefetch it.
-- `logout()` signs the visitor out here and at the login provider, then follows the provider's logout page. When the driver has no way to end the provider's session, the visitor is signed out here only and the page reloads. No sign-out control ships with the standard sections; add one with `logout()` where your storefront needs it.
+- `login({ returnTo, prompt })` returns to `returnTo`, a path of this storefront, or else to the current page. `prompt: 'login'` asks for a fresh sign-in, even when the visitor is signed in at the provider.
+- `logout({ returnTo })` signs the visitor out here and at the login provider, then follows the provider's logout page; a driver that can return the visitor brings them to `returnTo`, or else to the current page. When the driver has no way to end the provider's session, the visitor is signed out here only and the page reloads. No sign-out control ships with the standard sections; add one with `logout()` where your storefront needs it.
+- `driver` names the package of the driver that runs the session; `hasDriver` is `false` with none.
 - `error` carries `login-failed` once after a failed login, `resolve-failed` when the session could not be read, and `logout-failed` when a sign-out did not go through.
 
 ## On the server: `getUserSession`
