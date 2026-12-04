@@ -184,7 +184,7 @@ Sent in place of `queryResult` when the query handler answers `notFound()`. `id`
 
 ### `entityNotFound`
 
-Sent once all component resolvers of one entity type in one query or link finished. `ids` names the requested entities that at least one resolver reported as not found and no resolver returned; components served from the cache do not count as returned. No chunk is sent when no id is not found.
+Sent once all component resolvers of one entity type in one query or link finished. `ids` names the requested entities that are not found: an entity that a resolver of the app that produced its id reported, or an entity that at least one resolver reported and no resolver returned. Components served from the cache do not count as returned. No chunk is sent when no id is not found.
 
 ```json
 { "type": "entityNotFound", "entityType": "Product", "ids": ["0190bad79ec2"] }
