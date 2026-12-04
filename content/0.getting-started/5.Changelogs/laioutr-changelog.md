@@ -6,13 +6,19 @@ seo:
   description: Changelog for Laioutr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/laioutr-changelog
-  lastmod: 2026-11-30
+  lastmod: 2026-12-03
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Laioutr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-03]
+
+### Fixed
+
+- **MCP Server**: The MCP server now tells AI assistants which tools publish, send or overwrite, and ChatGPT no longer offers credit packs.
 
 ## [2026-11-30]
 

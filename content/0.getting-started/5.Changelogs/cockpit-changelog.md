@@ -6,7 +6,7 @@ seo:
   description: Changelog for Cockpit, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/cockpit-changelog
-  lastmod: 2026-12-02
+  lastmod: 2026-12-03
   changefreq: weekly
   priority: 1.0
 
@@ -15,6 +15,16 @@ sitemap:
 All notable changes to **Cockpit** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Studio and Hosting changes are on the [Laioutr changelog](/getting-started/changelogs/laioutr-changelog).
+
+## [2026-12-03]
+
+### Added
+
+- **Operations Center**: The Design Manager can compare your deployed storefront with the original design, page by page, and reopen a task with what still differs.
+
+### Fixed
+
+- **Operations Center**: The Design Manager checks a task on a long page by what the task changed there, so it no longer stops with the page being too large.
 
 ## [2026-12-02]
 
