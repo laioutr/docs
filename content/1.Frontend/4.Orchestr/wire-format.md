@@ -104,7 +104,7 @@ Filter values support three shapes: a list of strings (`["red", "blue"]`), a boo
 
 The response is a turbo-stream of `QueryWireResponseChunk` objects. The server pushes chunks as data becomes available, so query results, entities, and link collections arrive incrementally.
 
-Eight chunk types exist:
+Nine chunk types exist:
 
 ### `queryResult`
 
@@ -196,9 +196,36 @@ The client store leaves these ids out of the query's and the links' entities. A 
 A client built against an older orchestr does not know these two chunks. Deploy the server and the client together.
 ::
 
-### `error`, `trace`, `executionSummary`
+### `queryCompleted`
 
-Error chunks carry a path and error details. Trace and summary chunks appear only when `options.dev.enableTracing` or `options.dev.enableSummary` is set in the request.
+The last chunk of one query. Each chunk of that query came before it: its `queryResult` or `queryNotFound`, its `entity` chunks, its `linkCollection` chunks and its `error` chunks. The server sends it also for a query that failed. A request that the client aborts gets none.
+
+```json
+{ "type": "queryCompleted", "id": "cp17r0j24ts002324tv1" }
+```
+
+A client can settle the query at this chunk, while a slower query of the same request still runs. The client store ignores the chunk. A server before this addition sends none, so a client must also treat the end of the stream as the end of each query.
+
+### `error`
+
+`path` names where the error happened: the id of the query, then the names of the links that lead there. `error` has the details.
+
+An error of component resolution also has `components`: the component names that failed for the entities at that path. Each other requested component of those entities is resolved. Two cases send it: a component resolver that failed, and a required component that no app serves.
+
+```json
+{
+  "type": "error",
+  "path": ["cp17r0j24ts002324tv1", "ecommerce/product/variants"],
+  "components": ["availability"],
+  "error": { "name": "Error", "message": "..." }
+}
+```
+
+The client store marks the query of `path` as failed for each error chunk, with or without `components`. A server before this addition sends no `components`, and a required component that no app serves fails its whole query or link there.
+
+### `trace`, `executionSummary`
+
+Trace and summary chunks appear only when `options.dev.enableTracing` or `options.dev.enableSummary` is set in the request.
 
 ## Action Requests
 
