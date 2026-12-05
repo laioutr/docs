@@ -6,13 +6,19 @@ seo:
   description: Changelog for Assetr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/assetr-changelog
-  lastmod: 2026-12-02
+  lastmod: 2026-12-04
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Assetr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-04]
+
+### Added
+
+- Files and folders dragged from your computer onto the library or the archive upload into the folder you drop them on, and dropped folders keep their structure.
 
 ## [2026-12-02]
 

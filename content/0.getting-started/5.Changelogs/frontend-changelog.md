@@ -14,6 +14,60 @@ sitemap:
 
 All notable changes to the **Laioutr frontend** (Nuxt based storefront, Frontend Core integration, and built in frontend features) will be documented in this file.
 
+## [0.92.0] - 2026-12-04
+
+### Minor Changes
+
+- The Studio preview keeps its connection when a section forces a full-page reload, for example with `navigateTo(href, { external: true })` or `window.location.href`, also on a site that caches its pages. The Studio follows the preview to the new page of the project, switches market and language for a page on another market's domain, and shows where any other link leads. Inside the Studio, such a reload to a page of the project carries the query parameters `_laioutr_preview` and `_laioutr_frame_reload`. (CS-21)
+
+  **Studio contract:** `EditorChildMethods.preview.initialize` may return the frame's own location (`EditorFrameLocation`), and `EditorParentMethods.preview` has an optional `onDocumentLeave(url, page?: EditorFramePageTarget, userInitiated?: boolean)`. No change is needed in your code.
+
+### Patch Changes
+
+- In the Studio, choosing a page with a dynamic path or switching the language no longer sends the preview to the 404 page or swaps it between two pages without end. This happened on projects whose route middleware awaits, for example a check that a slug exists. (CS-21)
+
+## [0.91.0] - 2026-12-04
+
+### Minor Changes
+
+- An analytics destination can set `preserveIds: true` when it matches the ids it receives against the ids the storefront's apps answer, such as a catalogue built from them. `createBatchedDestination` takes the same option. The `frontend-core:analytics:deliver` hook passes it on as `destination.preserveIds` (type `AnalyticsDeliverTarget`). A handler that reformats ids, for example by cutting a platform's prefix, leaves such a destination's ids as they are. Redaction still applies. (LAI-MVZBX1)
+
+- The storefront session can run an OpenID Connect login, and a project chooses which installed driver runs it.
+
+  **Choosing the driver.** `config.session.driver` in the rc names the driver's package; `false` runs none, so the storefront behaves as with no driver installed. With nothing named, the driver with the highest `order` runs: a driver registers `order` beside `name` and `path` (default 0). A name that brings no driver runs none, with a build warning, as does a value that is neither a name nor `false`. The build also warns when `orchestr.providers.actions` sends `ecommerce/customer/get-current` to another app than the driver.
+
+  **For connector apps.** `isActiveSessionDriver(name)` tells a driver's own server code whether it runs the session, so it ends or marks nothing while another driver runs. `useUserSession().driver` names the driver in the browser.
+
+  **An OIDC driver from configuration.** `defineOidcSessionDriver(options)` turns an OpenID Connect client into a session driver, with the callback and signed-out handlers the app mounts and an `accessToken(event)` accessor for its own server code. Sign-in, refresh and sign-out run on the server, and no token reaches a browser script. `accessToken` refreshes only on a visitor request whose headers are not sent; elsewhere it throws `OidcRefreshNotAllowedError` once the token has expired. While the issuer cannot be reached it answers a token that is still valid, and throws once none is.
+
+  **Login and logout.** `useUserSession().login({ returnTo, prompt: 'login' })` returns to the given page and can ask for a fresh sign-in; `logout({ returnTo })` returns there after the IdP's sign-out, and a driver's `end` receives `returnTo`. `busy` is `'login'` or `'logout'` while the one this page started is under way, so its button can show that it is working. A driver's `accountUrl` may be a page-type link, which `accountHref` resolves in the current language.
+
+  **Breaking:** `useUserSession()` returns the session as one value, `session`, the same `UserSession` the session hooks receive, in place of `status`, `subject`, `pending` and `isAuthenticated`; `hasDriver` is gone, as `driver` names the driver or is `undefined`. `loginHref` is gone too, so one call starts every login: `login()`, which takes `returnTo` and `prompt` and sets `busy`.
+
+  ```ts
+  // before
+  const { status, subject, pending, isAuthenticated, hasDriver } = useUserSession();
+
+  // after
+  const { session, driver } = useUserSession();
+  session.value.status; // 'unknown' | 'anonymous' | 'authenticated'
+  session.value.status === 'authenticated' ? session.value.subject : undefined;
+  session.value.status === 'unknown' && session.value.pending;
+  driver !== undefined;
+  ```
+
+  ```vue
+  <!-- before -->
+  <a :href="loginHref" rel="nofollow">Sign in</a>
+
+  <!-- after -->
+  <button type="button" @click="login()">Sign in</button>
+  ```
+
+- A session driver's `startLogin` receives the `clientEnv` the login started on, with its market, language and storefront domain, so an identity provider can show the login page of that market. `locale` and `host` in `StartLoginInput` are deprecated: read `clientEnv.language.code` and `clientEnv.domain.host`.
+
+- `RcCoreConfig.session.driver` names the storefront session's driver, or `false` for none. An app's manifest can declare `provides.userSession` when it brings a session driver. `actionProviderLine(actions, token)` answers which `orchestr.providers.actions` line decides a token: its exact key, else the longest `/*` namespace.
+
 ## [0.90.0] - 2026-11-30
 
 ### Minor Changes

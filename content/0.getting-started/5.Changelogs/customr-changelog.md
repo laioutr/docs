@@ -6,13 +6,19 @@ seo:
   description: Changelog for Customr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/customr-changelog
-  lastmod: 2026-12-01
+  lastmod: 2026-12-04
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Customr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-04]
+
+### Changed
+
+- Customr is now called CDP on its pages in the Cockpit, in its menu and in Studio.
 
 ## [2026-12-01]
 

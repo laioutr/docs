@@ -14,6 +14,34 @@ sitemap:
 
 All notable changes to **Orchestr** (`@laioutr-core/orchestr`), the Laioutr data-fetching and query orchestration layer, will be documented in this file.
 
+## [0.92.0] - 2026-12-04
+
+### Patch Changes
+
+- A section no longer receives entities without their components while the response of its query still loads. This happened when two sections ran the same query, or when the Studio preview ran the queries of a page a second time after a route change. A query whose request failed or was aborted loads again on the next request, and a response that arrives after a market, language or preview switch no longer replaces the newer data. (CS-21)
+
+## [0.91.0] - 2026-12-04
+
+### Minor Changes
+
+- Add `useOrchestrEntities()` to read the entities that the Orchestr store has: `get(entityType, id)`, `bySlug(entityType, slug)` for the entity whose `base` component has that slug, and `linkedIds(entityType, id, linkName)` for the ids of a link of an entity, from the pages of that link that the store has loaded. A read sends no request, and it is not reactive.
+
+  The store fields `entities` and `links` are deprecated. They still work. Read through `useOrchestrEntities()` instead:
+
+  ```ts
+  // before
+  const product = Object.values(useOrchestrStore().entities.Product ?? {}).find((entity) => entity?.components?.base?.slug === slug);
+
+  // after
+  const product = useOrchestrEntities().bySlug('Product', slug);
+  ```
+
+  The new reads differ from the fields in one point: they give no entity that a resolver reported as not found.
+
+### Patch Changes
+
+- An answer no longer fails when a value has a number that JavaScript writes with an exponent, such as `1e-7` or the result of `0.1 + 0.2 - 0.3`. Before, one such number in one component made the complete answer of a query or an action fail with `SyntaxError: Unexpected character: 'e'`. A field with the name `__proto__` in the data now stays a field. Before, it replaced the prototype of its object, and a server render failed for that object. The minimum version of `turbo-stream` is now 3.2.1, which has both fixes.
+
 ## [0.90.0] - 2026-11-30
 
 ### Patch Changes

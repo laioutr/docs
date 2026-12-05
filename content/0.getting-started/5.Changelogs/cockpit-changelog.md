@@ -6,7 +6,7 @@ seo:
   description: Changelog for Cockpit, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/cockpit-changelog
-  lastmod: 2026-12-03
+  lastmod: 2026-12-04
   changefreq: weekly
   priority: 1.0
 
@@ -15,6 +15,18 @@ sitemap:
 All notable changes to **Cockpit** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Studio and Hosting changes are on the [Laioutr changelog](/getting-started/changelogs/laioutr-changelog).
+
+## [2026-12-04]
+
+### Added
+
+- Members & Roles has a Send invitation again button for people who were invited but have not accepted yet.
+
+### Fixed
+
+- **Operations Center**: The Design Manager now finishes its check of large sections such as a full footer instead of holding the task.
+- **Operations Center**: Logos and photos from more image services now come into your media library when you import a site, each named after its description so a design can use it.
+- **Operations Center**: Copying a site's images into your media library now starts at once and runs until every image is there.
 
 ## [2026-12-03]
 
