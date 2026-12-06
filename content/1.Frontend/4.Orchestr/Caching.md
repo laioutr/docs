@@ -378,6 +378,8 @@ routeRules: {
 
 `swr` counts too, because Nitro turns it into a `cache` rule before it reaches the server. `cache: false` turns the skip back off, and `isr` is read on its own — a deployment preset acts on `isr` where Nitro acts on `cache`, so one never cancels the other.
 
+Such a rule does not reach the Orchestr endpoints (`/api/orchestr/...`). Orchestr keeps them out of every route cache with a rule of its own, so a query or an action from the browser uses the in-process tier as usual.
+
 Call `setResponseCachedDownstream` for a cache Nuxt has no rule for — a CDN configured outside the project, a reverse proxy in front of it:
 
 ```ts

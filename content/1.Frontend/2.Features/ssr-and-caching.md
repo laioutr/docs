@@ -74,7 +74,9 @@ You can also define the same rules under `nitro.routeRules` if you prefer to kee
 
 ### Caching API responses
 
-API routes (`/api/orchestr/...` or your own server routes) can also be cached by the CDN. Add `routeRules` for those paths with an appropriate `Cache-Control` header. Do not cache mutation endpoints or routes that return user-specific data.
+Your own server routes can also be cached by the CDN. Add `routeRules` for those paths with an appropriate `Cache-Control` header. Do not cache mutation endpoints or routes that return user-specific data.
+
+The Orchestr endpoints (`/api/orchestr/...`) cannot be cached with route rules. Each answer depends on the body of the request, and an action runs for one visitor. Orchestr adds its own route rule for these paths, with `cache`, `swr` and `isr` off and `Cache-Control: private, no-store`. A broad rule such as `'/**': { isr: 3600 }` does not reach them, so you do not need a rule of your own to exclude them. Orchestr caches the results of queries on the server itself. See [Orchestr Caching](/frontend/orchestr/caching).
 
 ### Overriding from a module
 
