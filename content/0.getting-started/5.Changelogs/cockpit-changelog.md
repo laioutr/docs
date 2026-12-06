@@ -6,7 +6,7 @@ seo:
   description: Changelog for Cockpit, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/cockpit-changelog
-  lastmod: 2026-12-04
+  lastmod: 2026-12-05
   changefreq: weekly
   priority: 1.0
 
@@ -15,6 +15,12 @@ sitemap:
 All notable changes to **Cockpit** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Studio and Hosting changes are on the [Laioutr changelog](/getting-started/changelogs/laioutr-changelog).
+
+## [2026-12-05]
+
+### Fixed
+
+- People with one of the organization's own roles no longer see permission errors when they open a project or the DAM.
 
 ## [2026-12-04]
 
@@ -66,10 +72,10 @@ Studio and Hosting changes are on the [Laioutr changelog](/getting-started/chang
 
 ### Changed
 
-- **Operations Center**: An agent's task shows only the credits it costs, and a design task no longer names a repository.
-- **AI Search & Discovery**: AI Commerce now opens from the Project section of the project menu, beside Domains and Channels.
 - **Project Settings**: The Domains page says what holds a Laioutr Cloud domain back and leads you through its steps in the right order.
 - **Operations Center**: A design project shows its next step with one button, marks every task ready at once, and links to the deployments once every task is accepted.
+- **AI Search & Discovery**: AI Commerce now opens from the Project section of the project menu, beside Domains and Channels.
+- **Operations Center**: An agent's task shows only the credits it costs, and a design task no longer names a repository.
 - **Marketplace**: When an app would add something another app in the environment already provides, such as bot protection, the install check warns in your language and names the apps that provide it.
 
 ### Fixed
