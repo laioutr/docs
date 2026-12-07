@@ -96,6 +96,12 @@ Middleware is a way to intercept and modify the input, output or context of an a
 
 See [Middleware](middleware) for more information.
 
+### Work that outlasts the request
+
+An action handler answers within the request. Work that takes longer, or that must not get lost when a pod
+stops, belongs in a task: start it from the handler with `startTask()` and answer at once. See
+[Tasks](/apps/app-development/tasks).
+
 ### Error Handling
 
 If executing an action on the server fails, an error should be thrown. You can either just throw a generic `Error` object or use one of the error-classes from the `@laioutr-core/orchestr/*` package.
