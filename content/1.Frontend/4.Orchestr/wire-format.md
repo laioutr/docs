@@ -50,7 +50,7 @@ The client sends a `QueryWireRequest` as a JSON POST body. It contains an array 
       "links": {
         "Reviews": {
           "components": ["Base"],
-          "pagination": { "offset": 0, "limit": 10 }
+          "pagination": { "page": 1, "limit": 10 }
         },
         "CrossSell": {
           "components": ["Base", "Price"],
@@ -59,7 +59,7 @@ The client sends a `QueryWireRequest` as a JSON POST body. It contains an array 
       },
       "filter": { "color": ["red", "blue"], "inStock": true },
       "sort": "price:asc",
-      "pagination": { "offset": 0, "limit": 24 }
+      "pagination": { "page": 2, "limit": 24 }
     }
   ],
   "clientEnv": {
@@ -97,6 +97,23 @@ A [content preview](/frontend/features/content-preview) request adds the token, 
 ```
 
 Each query specifies exactly which `components` and `links` it needs. Links are recursive: a link can request its own components, nested links, filter, sort, and pagination. This tree structure lets the client declare its full data requirements in a single request.
+
+### Pagination
+
+The `pagination` of a query or a link names a page or an offset, never both:
+
+| `pagination`                    | Reads                                                                                                                                  |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `{ "page": 2, "limit": 24 }`    | Page 2, counted from 1. The server computes the offset: `(page - 1) × limit`.                                                          |
+| `{ "page": 2 }`                 | Page 2 at the `defaultLimit` of the query or link token. When the token has no `defaultLimit`, it reads as a request with no pagination. |
+| `{ "offset": 48, "limit": 24 }` | The entities from offset 48.                                                                                                           |
+| no `pagination`                 | The first page at the `defaultLimit` of the token, or no pagination when the token has none.                                           |
+
+The server refuses a request with status 400 when a `pagination` names both `page` and `offset`, or when `page` is not a whole number from 1.
+
+The Orchestr client sends page numbers: the page layer for the page in the URL, and `useOrchestrQueryState` when a visitor loads more. The server applies the limit of the token, so a page in the URL reads the same entities on the server and in the client, whatever that limit is. Other callers can keep sending offsets.
+
+A handler gets `{ offset, limit, page }` for both forms. See [Handler arguments](/frontend/orchestr/queries#handler-arguments).
 
 Filter values support three shapes: a list of strings (`["red", "blue"]`), a boolean (`true`), or a range object (`{ "min": 10, "max": 50 }`).
 

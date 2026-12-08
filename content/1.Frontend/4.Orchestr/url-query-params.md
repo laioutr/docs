@@ -319,7 +319,7 @@ To summarize how URL parameters flow through the system:
 4. `orchestr:query-params:parsed` hook fires (inject custom params)
 5. Reads page, limit, sort, and filters from the parsed params
 6. For each link, reads page, limit, sort, and filters from `[queryPrefix][linkToken]`
-7. Builds the wire request and sends it to the query and link handlers
+7. Builds the wire request and sends it to the query and link handlers. The page goes on the wire as a page number, and the server computes its offset from the limit in the URL or the `defaultLimit` of the token. A `p` that is not a whole number from 1 reads page 1.
 
 **Writing** (user action to URL):
 

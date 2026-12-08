@@ -93,6 +93,8 @@ The `input` schema is for query-specific parameters only (slugs, search terms). 
 | `defaultLimit` | no       | Default page size for `multi` queries. When set, `pagination` is always defined in the handler. |
 | `description`  | no       | Longer description for documentation and tooling.                                               |
 
+Set `defaultLimit` on a `multi` query that a page lists. Without it, a request with no limit has no page size: every page number reads the same entities, and `useOrchestrQueryState` gives such a query no controls to load more.
+
 ### Writing a Query Handler
 
 A query handler is a file in your app's `orchestr/` directory. It implements a query token and returns entity IDs.
@@ -167,6 +169,8 @@ There are two syntax forms for `defineMyAppQuery`. The short form passes `(token
 | `context`             | always          | Middleware-provided context (API clients, config, etc.).                                  |
 | `$entity`             | always          | Type-safe entity builder, same as in component resolvers.                                 |
 | `notFound`            | always          | Return `notFound()` when the thing the input names does not exist.                        |
+
+`pagination` has the same shape when the request names a page and when it names an offset. For a page, Orchestr computes the offset from the limit of the request, or from the `defaultLimit` of the token. Each link in `requestedLinks` carries its `pagination` as `{ offset, limit }`, computed the same way with the `defaultLimit` of the link token, so a handler can load a link together with its query. A link with no pagination in the request has none.
 
 ### Returning results
 
