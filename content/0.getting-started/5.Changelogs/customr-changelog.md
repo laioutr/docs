@@ -6,13 +6,19 @@ seo:
   description: Changelog for Customr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/customr-changelog
-  lastmod: 2026-12-04
+  lastmod: 2026-12-07
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Customr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-07]
+
+### Fixed
+
+- The CDP is listed in the Marketplace, where adding it installs its storefront app and Open leads to its Overview; its pages no longer turn into "does not answer" after a few seconds, and moving between them in the menu no longer reloads them.
 
 ## [2026-12-04]
 

@@ -14,6 +14,58 @@ sitemap:
 
 All notable changes to **Orchestr** (`@laioutr-core/orchestr`), the Laioutr data-fetching and query orchestration layer, will be documented in this file.
 
+## [0.93.0] - 2026-12-07
+
+### Minor Changes
+
+- **Breaking:** `useOrchestrStore()` no longer returns a Pinia store. It returns a plain object with the same five methods (`executeQueries`, `getClientQueryResult`, `getSubjectNotFound`, `invalidateQuery`, `invalidateAllQueries`) and the two deprecated fields `entities` and `links`. Code that uses only these keeps working.
+
+  What no longer exists:
+
+  - The Pinia API of the store: `$patch`, `$subscribe`, `$onAction`, `$state`, and `storeToRefs(useOrchestrStore())`.
+  - The state fields `queryResults` and `notFoundEntities`.
+  - `nuxtApp.payload.pinia.orchestr`. The server render now hands its answers to the browser in `nuxtApp.payload.orchestr`, in a private format. Code that reads the old key gets `undefined`: with a guard it does nothing, and without one it throws and the render fails.
+  - The plugin name `orchestr:restore-raw-containers`. Remove it from `dependsOn`.
+
+  ```ts
+  // Before: keep an entity type out of the HTML of a cached page
+  nuxtApp.hook('app:rendered', () => {
+    delete nuxtApp.payload.pinia.orchestr.entities.Cart;
+  });
+
+  // After: remove that hook, and do not run the query in the server render
+  onMounted(() => useOrchestrStore().executeQueries([cartQuery]));
+  ```
+
+  What behaves differently:
+
+  - **A result is read-only.** The result, its list of entities, each entity and its map of components are frozen. A write to one of them throws, and so does an operation that changes the list in place, such as `entities.sort()`: copy the list first. The value of a component is not frozen. A write to it changes the value for each reader, so do not write to it.
+  - **The fields `entities` and `links` give a copy.** Read the field again after a query settled: a reference from before does not change.
+  - **Equal queries share one result.** Two queries with the same name, app, arguments, filter, sorting and pagination have one result, whatever their ids and their components are. A second call waits for the request in flight, and a call for more components sends one more request. `invalidateQuery(id)` removes that result for each of them: a section that reads the same query under a different id has no data until the next call settles.
+  - **A query that failed as a whole stays failed** for each id and each set of components of that query, also in the browser after the server render. It reads as a set with no entities until an invalidation.
+  - **A call in the browser reads the answer of the server render** when its query is equal, also with a different query id. It sends no request then, unless `invalidateQuery` named its id before. A query whose answer belongs to one visitor (a cart, a customer) must not run in a server render that a shared cache stores: the browser would read that shared answer.
+  - **An id that the server sends as a number is a string** in a result.
+  - **`useOrchestrStore()`, `useOrchestrEntities()` and `invalidateOrchestrQueries()` need the Nuxt app context**, as each composable does. On the server, call them before the first `await` of a function, or inside `nuxtApp.runWithContext()`.
+
+  What is corrected:
+
+  - A request that fails or that the caller aborts leaves no `loading` result. The next call asks again.
+  - An answer from before an invalidation does not come back.
+  - An error for one link or one component fails only the readers that asked for that part.
+  - A reader gets the new values of its entities when the answer of a different query changes them.
+
+### Patch Changes
+
+- When a component resolver fails, its components are no longer cached as absent. Before, the next requests read them from the component cache as having no value, with no error, when a second resolver had answered the same entity. A background refresh now keeps the stale value of such a component.
+
+- A broad caching route rule of the project no longer reaches the Orchestr endpoints (`/api/orchestr/**` and `/api/laioutr/orchestr/**`). Such a rule also matched them: `'/**': { isr: 3600 }`, `'/**': { swr: 60 }`, or a `Cache-Control` header for all routes that a shared cache can store. Orchestr then answered each call from the browser as a request for a page that many visitors get: handlers got the `shared` audience, and an app that reads it ran an action such as add-to-cart without the session of the visitor. Under a `swr` or `cache` rule, Nitro's route cache also took the endpoints: the handler got no request body, and each call answered an error.
+
+  Orchestr now adds its own route rule for the two paths: `cache`, `swr` and `isr` off, and `cache-control: private, no-store` for each answer whose handler sets no header of its own. A rule that a project wrote to keep the endpoints out of its cache is no longer necessary.
+
+  A project rule for exactly one of the two paths loses its `cache`, `swr`, `isr` and `cache-control`, and keeps its other keys. A rule for a narrower path, such as `/api/orchestr/query`, still decides for that path.
+
+- The query stream has two additions: a `queryCompleted` chunk after the last chunk of each query, and `components` on an error chunk of component resolution, with the names that failed. A required component that no app serves now fails that component only: the other components of the query resolve.
+
 ## [0.92.0] - 2026-12-04
 
 ### Patch Changes

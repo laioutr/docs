@@ -14,6 +14,32 @@ sitemap:
 
 All notable changes to the **Laioutr frontend** (Nuxt based storefront, Frontend Core integration, and built in frontend features) will be documented in this file.
 
+## [0.93.0] - 2026-12-07
+
+### Minor Changes
+
+- New: `keepOutOfRouteCaches(routes)` keeps the server routes of a module out of every route cache of the project. Call it in the setup of the module, with each route whose one stored answer is not right for every caller: an answer for one visitor, an answer that depends on the body of the request, a webhook.
+
+  ```ts
+  import { keepOutOfRouteCaches } from '@laioutr-core/kit';
+
+  export default defineNuxtModule({
+    setup() {
+      keepOutOfRouteCaches(['/api/my-app/session', '/api/my-app/webhooks/**']);
+    },
+  });
+  ```
+
+  A project can cache its pages with one rule for `'/**'`. That rule also matches the routes of an app. Nitro's route cache then takes each of them, for every method: the handler gets no request body and no cookie, and one answer is stored for each URL. The helper adds a route rule for each given route: `cache`, `swr` and `isr` off, and `cache-control: private, no-store` for each answer whose handler sets no header of its own. A rule of the project for a narrower path still decides for that path.
+
+### Patch Changes
+
+- A broad caching route rule of the project no longer reaches the endpoints of frontend-core that answer one caller: the session endpoints (`/api/frontend/session` and below), `/api/frontend/preview-verify`, `/api/frontend/redirect-resolve`, the analytics ingest path, `/api/laioutr/**` and `/api/public/**`.
+
+  With a `Cache-Control` header for all routes that a shared cache can store, as in `'/**': { headers: { 'Cache-Control': 'public, s-maxage=15' } }`, `GET /api/frontend/session` answered `unknown` for every visitor, so the storefront could not tell who is signed in. With `'/**': { swr: 60 }`, Nitro's route cache also took the `POST` endpoints: a preview check answered an error, and the analytics ingest gave no answer.
+
+  Each of these paths now has its own route rule: `cache`, `swr` and `isr` off, and `cache-control: private, no-store` for each answer whose handler sets no header of its own. A rule for a narrower path still decides for that path.
+
 ## [0.92.0] - 2026-12-04
 
 ### Minor Changes

@@ -6,13 +6,20 @@ seo:
   description: Changelog for Laioutr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/laioutr-changelog
-  lastmod: 2026-12-04
+  lastmod: 2026-12-07
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Laioutr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-07]
+
+### Fixed
+
+- **MCP Server**: In ChatGPT, the list of channels no longer links to the Marketplace when a channel needs an app.
+- **Studio**: A page imported from a campaign file now opens in Studio even when the file leaves out its empty header or footer.
 
 ## [2026-12-04]
 

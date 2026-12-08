@@ -6,7 +6,7 @@ seo:
   description: Changelog for Cockpit, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/cockpit-changelog
-  lastmod: 2026-12-05
+  lastmod: 2026-12-08
   changefreq: weekly
   priority: 1.0
 
@@ -15,6 +15,22 @@ sitemap:
 All notable changes to **Cockpit** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Studio and Hosting changes are on the [Laioutr changelog](/getting-started/changelogs/laioutr-changelog).
+
+## [2026-12-08]
+
+### Changed
+
+- App pages inside a project, such as Checkout and Customers, now start loading together with the page, so they open noticeably faster.
+
+## [2026-12-07]
+
+### Changed
+
+- The Cockpit answers faster: its requests no longer each wait for a fresh sign-in check, and an app's pages open with fewer round trips.
+
+### Fixed
+
+- **Operations Center**: The Operations Center no longer lists the AI Developer as an agent of its own: its tasks stand under the agent whose finding started them.
 
 ## [2026-12-05]
 
