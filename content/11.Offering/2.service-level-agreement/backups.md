@@ -4,7 +4,7 @@ seo:
   title: Backups
 sitemap:
   loc: /offering/service-level-agreement/backups
-  lastmod: 2026-10-05
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
 
@@ -28,7 +28,7 @@ Because backups are taken once a day, a restore returns the data to the state of
 
 ## What is not part of the database backup
 
-- **Media files:** images, videos and other files are stored in the Laioutr media storage and delivered through the CDN. The database only holds their metadata, so media files are not part of the database backup.
+- **Media files:** images, videos and other files are stored in the Laioutr media storage and delivered through the CDN. The database only holds their metadata, so media files are not part of the database backup. With the **Archiv und Backup** add-on, a project's Assetr library and archive are copied every night to separate, encrypted storage at a second provider in the EU, and restored on request; see [Assetr backups](/cockpit/features/assetr-backups).
 - **Deployments:** every frontend deployment on Laioutr Cloud is versioned and can be rolled back to a previous deployment within seconds. Deployments are therefore not restored from database backups.
 
 ## Restoration requests
