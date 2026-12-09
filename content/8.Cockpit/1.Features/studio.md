@@ -5,10 +5,34 @@ seo:
   title: Studio | Cockpit
 sitemap:
   loc: /cockpit/features/studio
-  lastmod: 2026-07-21
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 0.8
-
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - apps/cockpit/src/features/project/studio/ui/TopBar/TopBarRender.tsx
+    - apps/cockpit/src/features/project/studio/ui/TopBar/TopBar.tsx
+    - apps/cockpit/src/features/project/studio/ui/fields/Query/QueryEditModal.tsx
+    - apps/cockpit/src/features/project/studio/ui/fields/Rules/RulesField.tsx
+    - apps/cockpit/src/features/project/studio/ui/SidebarProperties/PageProperties/PagePropertiesRender.tsx
+    - apps/cockpit/src/features/project/studio/utils/studio-location/urlSync.ts
+    - apps/cockpit/src/plugins/instantpublish/README.md
+    - apps/cockpit/messages/en.json
+  entries:
+    - laioutr@2026-12-08#mark-a-query-as-the-main-query-of-its-page-in-studios-query
+    - laioutr@2026-11-16#where-an-environments-storefront-runs-instant-publish-savi
+    - laioutr@2026-11-13#where-an-environment-runs-instant-publish-studios-top-bar
+    - laioutr@2026-11-06#visibility-rules-can-be-added-and-edited-in-the-studio-panel
+    - laioutr@2026-10-30#studio-asks-before-turning-off-path-translation-and-lists-th
+    - laioutr@2026-09-23#the-studio-now-shows-which-environment-you-are-editing-with
+    - laioutr@2026-09-17#rotate-the-phone-and-tablet-preview-in-studio-to-check-your
+    - laioutr@2026-09-15#duplicate-page-variants-that-use-queries-the-copy-gets-its
+    - laioutr@2026-08-24#link-fields-can-now-take-their-target-from-a-query-result-t
+    - laioutr@2026-08-21#set-a-sorting-on-a-query-in-the-query-editor-to-change-the-d
+    - laioutr@2026-08-11#the-selected-market-and-language-are-kept-in-the-url-so-a-r
+    - laioutr@2026-08-01#studio-now-remembers-your-open-page-selection-and-preview
 ---
 
 ## Studio
@@ -19,12 +43,18 @@ To inspect and edit Studio content from Claude Desktop, ChatGPT, or Cursor, [con
 
 ### Layout
 
-- **Top bar** — global Studio actions: context for the current page, market/language selection, preview device modes, **Save**, **Publish**, and related controls.
+- **Top bar**: global Studio actions, the environment you are editing, the page switcher, market/language selection, **Undo** and **Redo**, preview device modes, the save status, **Publish**, and related controls.
 - **Left sidebar (layers)** — hierarchical tree of the page: header, body, footer regions; add sections and blocks, duplicate, delete, and toggle visibility.
 - **Center** — **preview** of the storefront (or a **debug** view when debug mode is enabled).
 - **Right sidebar (properties)** — inspector for the selected page, section, or block.
 
 A **command bar** at the bottom provides additional Studio commands (including optional debug tooling for advanced users).
+
+Next to the project name, a badge names the environment you are editing. The production environment's badge is red; its tooltip says **You are editing the live environment. Publishing affects the public site.**
+
+The preview device buttons switch between phone, tablet, laptop, desktop and full width. For the phone and tablet sizes, **Rotate viewport** turns the preview to landscape.
+
+Studio keeps the open page, your selection, the preview's path, and the market and language (when they differ from the defaults) in the page address. A reload, or a link you send to a colleague, opens the same place.
 
 ### Pages
 
@@ -32,10 +62,10 @@ When a **page** is selected in the properties panel, you can:
 
 - Rename the page and edit **URL path** (with validation and hints when the page type fixes the path).
 - Configure **SEO** fields such as meta title and meta description.
-- Manage **rules** that control where or how the page applies.
-- **Duplicate** or **delete** the page where the product allows it.
+- See the **Rules** group, which shows what rules are for; rules cannot be set on a page yet. Set them on sections and blocks (see [Rules on sections and blocks](#rules-on-sections-and-blocks)).
+- **Duplicate** or **delete** the page where the product allows it. A duplicate gets its own copies of the queries the original uses and keeps its SEO fields.
 - Work with **localized** fields; the UI indicates when content is localized or shown from a **fallback** language.
-- Enable or remove **path translation** when supported for the page type.
+- Enable or remove **path translation** when supported for the page type. **Remove path translation** asks first and lists the translated paths it removes; every language then uses one path.
 
 ### Preview data for dynamic pages
 
@@ -55,13 +85,36 @@ Link fields let you pick a page type and then a concrete page of that type from 
 
 Selecting a **section** or **block** opens its properties: label, schema-driven fields (text, colors, icons, queries, etc.), and **rules**. If no schema is found for an element, Studio explains that **editing is limited** for that item.
 
+Media and link fields can take their value from a field of a query result instead of a fixed value, so a banner can show the image of, and link to, the product its query returns.
+
+### Rules on sections and blocks
+
+A rule shows or hides a section or block depending on the market and the language the visitor sees. In the **Rules** group of the properties panel, **Add rule** opens the rule editor; **Edit rule** and **Remove rule** change it later. Once set, the panel describes the rule in a sentence, and the layer tree marks the element with **Has a visibility rule**.
+
+On a global section, the panel says whether the rule applies **On this page** or **On every page that uses this global section**. If a rule names a market or language the project no longer has, the panel warns you and asks you to choose current ones.
+
+Rules need a recent version of the storefront. On an older one, the panel says which frontend-core version it needs, and an existing rule is ignored there (the element shows everywhere) until you deploy that version.
+
+### Queries
+
+A field that shows shop data is bound to a query. Open the field's menu and choose **Edit Query** to open the **Edit Query** dialog. Besides the query itself, its **Limit**, **Label** and **URL Alias**, you can set:
+
+- **Sorting**: the key of an order the connector offers, to change the default order of the results. An unknown key is ignored and the connector's default order is used.
+- **Main query of the page**: the query's page number, sorting and filters go into the URL without a prefix, such as `?p=2` instead of `?products[p]=2`. Each variant of a page has one main query at most. If another query already is the main query, the dialog names it, and saving makes this one the only main query. The option is not offered for a query of a global section.
+
+### Global sections
+
+A global section is shared by every page that uses it: a change to it shows everywhere it is placed. **Save as template** in a section's properties opens **Save as Global Section**, where you give it a name and a short description. The **Templates** tab of the left sidebar lists the project's global sections; **Global Sections** in the **Add a Section** dialog places one on a page. In the layer tree a global section is marked **global**, and **Detach from global component** turns a placed one back into a section of its own page.
+
 ### Layers actions
 
 From the layers tree you can **add sections**, **add blocks** (known types by name or generic “add block”), **duplicate**, **delete**, and control **visibility** for sections and blocks.
 
 ### Saving and publishing
 
-Use **Save** to persist draft changes and **Publish** when you are ready to push the configured version according to your project’s workflow. Exact publishing behavior depends on your organization’s setup and hosting.
+Studio saves your changes as you make them; the top bar shows **Saving…** and then **Saved**. Saving does not change what visitors see.
+
+**Publish** puts your changes live. It needs the role a deployment needs, and it is disabled while changes are still being saved. Where the environment's storefront runs Instant Publish, **Publish** sends the content to the storefront, which serves it within seconds without a deployment, and Studio shows the storefront's answer; the top bar also shows since when the current version is live. Everywhere else, **Publish** deploys the environment.
 
 ### Loading and errors
 
