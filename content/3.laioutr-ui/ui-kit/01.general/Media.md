@@ -15,11 +15,26 @@ seo:
   description: The dispatcher that renders a Media value through nuxt-image (images) and built-in native players (video, audio) you can override with your own renderer.
 sitemap:
   loc: /laioutr-ui/ui-kit/general/media
-  lastmod: 2026-08-13
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1
   videos: []
   images: []
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui-kit/src/runtime/app/components/Media/MediaImage.vue
+    - packages/ui-kit/src/runtime/app/components/Media/types.ts
+    - packages/ui-kit/src/runtime/app/components/Media/utils/densities.ts
+    - packages/ui-kit/src/module.ts
+    - packages/ui-app/src/module.ts
+    - packages/core-types/src/common/Media.ts
+  entries:
+    - "@laioutr-core/ui-kit@2.29.0#a-storefront-can-serve-its-images-in-more-than-one-pixel-den"
+    - "@laioutr-core/ui-kit@2.29.0#media-can-show-a-blurred-preview-of-an-image-while-it-lo"
+    - "@laioutr-core/ui-kit@2.29.0#media-removes-a-solid-placeholder-color-when-its-image"
+    - "@laioutr-core/ui-kit@2.20.0#an-above-the-fold-image-emits-its-preload-link-with-fetchpr"
 ---
 
 ## Overview
@@ -121,6 +136,29 @@ A single viewport-relative value is shorthand for that width on every breakpoint
 </template>
 ```
 
+`retina` adds `2x` to the densities the storefront configures for every image. It takes effect only on an image that has `sizes`, a `width` or a `height`, from a provider that can resize it. Any other image is served in `1x`: every density would get the same file, and a high-density screen would draw it at half its size.
+
+#### Densities for every image
+
+::since-version{version="2.29.0" packages="@laioutr-core/ui-kit, @laioutr-app/ui" changelog="ui"}
+::
+
+To serve every image in more than one density, set `media.densities` in the module options:
+
+```ts [nuxt.config.ts]
+export default defineNuxtConfig({
+  '@laioutr-app/ui': {
+    media: { densities: [1, 2] },
+  },
+});
+```
+
+Without `@laioutr-app/ui`, set the same option under `laioutrUiKit`. To set it per environment, use the `NUXT_PUBLIC_LAIOUTR_UI_KIT_MEDIA_DENSITIES` variable.
+
+Each density is a whole number from 1 to 3. `Media` drops a value outside that range and logs one warning; when no value is valid, images stay at `1x`. The same scaling rule as for `retina` applies: an image without `sizes`, a width or a height, or from a provider that cannot resize it, stays at `1x`.
+
+Each extra density means larger downloads on high-density screens and a longer `srcset` in the HTML. The default is `1x`.
+
 ### Providing a default `sizes` to a subtree
 
 Instead of repeating `sizes` on every call site, wrap a subtree in `MediaSizesProvider` and set one default. Every `<Media>` rendered inside it inherits that value. The provider takes the sizes as a ref through its `value` prop:
@@ -141,6 +179,41 @@ const sizes = ref('100vw md:50cmw');
 ```
 
 A provided value overrides the `sizes` prop on the `<Media>` elements below it. So once `MediaSizesProvider` sets sizes, setting `sizes` on an individual descendant has no effect; change the provided value, or render that `<Media>` outside the provider.
+
+## Loading images
+
+### Above the fold
+
+An image loads lazily by default (`loading="lazy"`). Inside a `MediaAboveTheFoldProvider` whose value is `true`, it loads eagerly instead and carries `fetchpriority="high"`. During server rendering, such an image also adds preload links to the page head, one for the desktop source and one for the mobile source, and the preload link is what starts the fetch. The preload links carry `fetchpriority="high"` as well, so an image on the first screen is fetched at high priority.
+
+Set `preload` to add the preload links for an image outside the provider. An explicit `loading` or `fetchpriority` on `<Media>` always wins on the image, and an explicit `fetchpriority` also on the preload links.
+
+### Placeholders while an image loads
+
+An image `Media` value can carry a `placeholder`: `['solid', <color>]` or `['thumbhash', <hash>]`. `Media` shows it behind the image until the image has loaded.
+
+A `solid` placeholder paints the color as the image background. It is removed once the image has loaded, also when the image finished loading before hydration, so the color does not show through transparent areas. When the same `<Media>` gets a new image, the placeholder shows again until that image loads.
+
+#### Blurred previews
+
+::since-version{version="2.29.0" packages="@laioutr-core/ui-kit, @laioutr-app/ui" changelog="ui"}
+::
+
+A `thumbhash` placeholder can show a blurred preview of the image, decoded in the browser. Previews are off by default. Turn them on in the module options:
+
+```ts [nuxt.config.ts]
+export default defineNuxtConfig({
+  '@laioutr-app/ui': {
+    media: { blurPreviews: true },
+  },
+});
+```
+
+Without `@laioutr-app/ui`, set `laioutrUiKit: { media: { blurPreviews: true } }`. To set it per environment, use the `NUXT_PUBLIC_LAIOUTR_UI_KIT_MEDIA_BLUR_PREVIEWS` variable.
+
+Previews appear only for images that load after hydration, such as lazy images further down the page or images after a client-side navigation. The server renders no preview, so the HTML does not change. Only images whose connector provides a ThumbHash get one, such as Shopify product images. The preview fills the box the way the image will, following its `object-fit` and `object-position`.
+
+When previews are on, the browser loads the decoder as a separate chunk and decodes each preview on the main thread.
 
 ## Rendering video and audio
 
