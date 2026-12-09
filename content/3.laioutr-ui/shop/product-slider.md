@@ -17,11 +17,25 @@ seo:
   description: Section-level horizontally scrollable product collection.
 sitemap:
   loc: /laioutr-ui/shop/product-slider
-  lastmod: 2026-05-13
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
 aliases:
   - /laioutr-ui/shop/productslider
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui-app/src/runtime/app/block/BlockProductSlider.vue
+    - packages/ui-app/src/runtime/app/section/SectionProductSlider.vue
+    - packages/ui-app/src/runtime/app/analytics/useProductListView.ts
+    - packages/ui-app/src/runtime/app/connected-components/ConnectedProductTileBasic.vue
+    - packages/canonical-types/src/analytics/ecommerce/view-item-list.event.ts
+    - packages/canonical-types/src/analytics/ecommerce/select-item.event.ts
+  entries:
+    - "@laioutr-app/ui@2.40.0#viewsearchresults-viewitemlist-and-selectitem-carry-a"
+    - "@laioutr-app/ui@2.40.1#the-product-slider-and-the-product-listing-read-their-answer"
+    - "@laioutr-app/ui@2.43.0#viewsearchresults-and-viewitemlist-now-carry-where-the-s"
 ---
 
 ## Overview
@@ -56,6 +70,19 @@ items:
   - "Step up to ProductSliderShowcase when a placement needs a banner image and richer per-tile chrome"
 ---
 ::
+
+## Analytics in Studio
+
+The Product Slider block (`BlockProductSlider`) and the Product Slider section (`SectionProductSlider`) report `ecommerce/view_item_list` once at least half of the slider is on screen, with the slider's heading as `listName`. A click on a tile's link reports `ecommerce/select_item` with the product's position in the slider, counted from 1.
+
+A slider sends no `offset`, `filter` or `sorting`, so a destination can tell it apart from a listing's own results.
+
+### Result id
+
+::since-version{version="2.40.0" packages="@laioutr-app/ui" changelog="ui"}
+::
+
+When the answer of the block's query carries a result id (the query meta token `QueryResultId`), the block sends it as `resultId` on both events, so an analytics destination can send it back to the provider that answered. The block reads it with [`queryMetaOf`](/frontend/orchestr/queries), so it needs `@laioutr-core/orchestr` 0.86.0 or later. The Product Slider section sends no `resultId`.
 
 ## API Reference
 
