@@ -11,11 +11,20 @@ seo:
   description: Fullscreen lightbox dialog for multi-image viewing.
 sitemap:
   loc: /laioutr-ui/cms/media-gallery
-  lastmod: 2026-05-15
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
 aliases:
   - /laioutr-ui/cms/blog/lightboxgallery
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui/src/runtime/components/MediaGallery/MediaGallery.vue
+    - packages/ui/src/runtime/components/ProductImageGallery/ProductImageGallery.vue
+    - packages/ui-app/src/runtime/app/block/BlockProductMediaGallery.vue
+  entries:
+    - "@laioutr-core/ui@2.39.2#product-images-without-their-own-alt-text-use-the-product-na"
 ---
 
 ## Overview
@@ -44,6 +53,13 @@ items:
   - "Editors maintain the image array in Studio so creative teams refresh galleries on launch day"
 ---
 ::
+
+## Alt text for images without their own
+
+::since-version{version="2.39.2" packages="@laioutr-core/ui" changelog="ui"}
+::
+
+Pass `fallbackAlt` to give images that carry no alt text an accessible name, such as the product name. The dialog uses an image's own `alt` where it has one and `fallbackAlt` otherwise. `ProductImageGallery` passes its own `fallbackAlt` on to the lightbox, so a product gallery and its lightbox name images the same way.
 
 ## API Reference
 
