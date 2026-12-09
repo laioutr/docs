@@ -49,7 +49,7 @@ Open it from the project sidebar under **DAM → Backups**, or go to [Backups](h
 
 ### Get the backup
 
-The backup comes with the **Archiv und Backup** add-on (Archive and Backup). Each size includes as much backup as archive:
+The backup comes with **Archiv und Backup** (Archive and Backup), an add-on of Assetr, bought on the Marketplace's **Add-ons** tab and assigned to a project. Each size includes as much backup as archive:
 
 | Size | Archive | Backup |
 | --- | --- | --- |

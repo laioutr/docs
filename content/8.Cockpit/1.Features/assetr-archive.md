@@ -41,7 +41,7 @@ Whoever may not open the archive sees "You may not open the Archive" in its plac
 
 ### Add the archive
 
-The archive is part of the **Archiv und Backup** add-on (Archive and Backup), bought in the Marketplace and assigned to a project. Each size includes as much [backup](/cockpit/features/assetr-backups) as archive:
+The archive is part of **Archiv und Backup** (Archive and Backup), an add-on of Assetr. It is bought on the Marketplace's **Add-ons** tab and assigned to a project. Each size includes as much [backup](/cockpit/features/assetr-backups) as archive:
 
 | Size | Archive storage |
 | --- | --- |
