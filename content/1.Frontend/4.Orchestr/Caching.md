@@ -7,9 +7,30 @@ seo:
   description: How Orchestr caches API data — query cache, link cache, and component cache. Configure strategies and cache keys for…
 sitemap:
   loc: /frontend/orchestr/caching
-  lastmod: 2026-04-08
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/orchestr/src/runtime/server/imports/useCache.ts
+    - packages/orchestr/src/runtime/server/lib/cache/types.ts
+    - packages/orchestr/src/runtime/server/lib/cache/cacheReadCounters.ts
+    - packages/orchestr/src/module.ts
+    - packages/orchestr/src/runtime/server/lib/middleware/audience.ts
+    - packages/orchestr/src/runtime/server/lib/query/queryRunner.ts
+    - packages/orchestr/src/runtime/server/lib/query/queryMeta.ts
+    - packages/shopify/src/runtime/server/shopify-helper/storeLocalization.ts
+  entries:
+    - orchestr@0.90.0#orchestr-records-the-audience-it-decided-for-a-request-on-e
+    - orchestr@0.85.0#a-query-handler-can-return-typed-metadata-with-its-answer-d
+    - orchestr@0.77.0#redisclientconfigapp-a-server-auto-import-next-to-user
+    - orchestr@0.72.0#rediskeyprefixapp-a-server-auto-import-next-to-useredi
+    - orchestr@0.61.0#every-cache-read-is-counted-as-opentelemetry-metrics-orche
+    - orchestr@0.58.0#a-render-that-something-else-stores-now-skips-the-in-process
+    - orchestr@0.57.0#cache-entries-can-be-invalidated-by-tag-instead-of-waiting-o
+    - orchestr@0.52.0#orchestrs-query-link-and-component-caches-run-on-a-new-cac
 
 ---
 
@@ -223,6 +244,20 @@ puts them in the cached entry, where they survive a hit. Reading from `passthrou
 
 When a query handler stores data in `passthrough` that component resolvers depend on, set `includePassthrough: true`. The cache then stores and restores the passthrough dump alongside the query result. If a cached entry was stored without passthrough but the current request needs it, the cache returns a miss so the handler re-runs. Because that dump is narrowed by `requestedComponents`, an entry carrying one is keyed by the request's full component set. See [The component segment](#the-component-segment).
 
+### Visitor metadata and the request's audience
+
+::since-version{version="0.85.0" packages="@laioutr-core/orchestr" changelog="orchestr"}
+::
+
+A query handler can return metadata beside its ids, keyed by tokens defined with `defineQueryMetaToken`. Each token names an `audience`:
+
+- `'shared'`: the value is the same for every visitor, and the query cache keeps it.
+- `'visitor'`: the value belongs to one visitor. Orchestr strips it before it writes the query cache entry, so it never reaches another visitor through a hit. A token defined without `audience: 'shared'` counts as `'visitor'`.
+
+Orchestr also decides an audience for each request to its endpoints. A browser call is for its own visitor, and `fetchTurboStream` sends `x-orchestr-audience: visitor`. A render whose page is cached downstream sends `shared`, and a request that sends no header is `shared` too. A `shared` request gets the answer without the visitor values. In development, orchestr warns once per query and token when it leaves one out.
+
+Since 0.90.0, the decision is on `event.context.orchestrAudience` (`'visitor'` or `'shared'`). Read it there from server code that needs to know whether a response reaches one visitor, rather than trusting the header, which any caller can send.
+
 ## Component cache
 
 The component cache stores resolved entity components per entity ID and component name. On each request, Orchestr:
@@ -276,13 +311,68 @@ namespace, so a longer one is paid on every read and every write.
 
 In development, both use **LRU in-memory** drivers (max 5000 entries). In production, configure a persistent driver (e.g. Redis) via Nitro storage config for durable or shared caching across instances.
 
+### The Redis connection
+
+::since-version{version="0.52.0" packages="@laioutr-core/orchestr" changelog="orchestr"}
+::
+
+When the cache runs on Redis, three server auto-imports give an app access to it for what the cache API does not cover, such as counters, sets and locks.
+
+| Import | Returns |
+| ------ | ------- |
+| `useRedis()` | Resolves to the cache's own Redis client (`await useRedis()`), or to `undefined` unless the internal cache resolved a Redis mount. |
+| `redisClientConfig(app)` | Since 0.77.0. `{ url, keyPrefix }` for an app that opens its own client, or `undefined` when `useRedis()` has no connection to give. |
+| `redisKeyPrefix(app)` | Since 0.72.0, deprecated since 0.77.0. Use `redisClientConfig(app)?.keyPrefix`. It keeps working. |
+
+`useRedis()` is the connection the cache itself uses. Ordinary request and response commands are fine on it. `subscribe` and blocking reads are not: they take the connection over and stop the cache working on that instance. Open your own client for those, with `redisClientConfig(app)`.
+
+`redisClientConfig(app)` answers:
+
+- `url`: the cache's connection URL, credentials included. Never log it or send it to the browser.
+- `keyPrefix`: `<scope>:app-<app>:`, where the scope is the cache mount's key base, or `app-<app>:` when the mount has none. Write every key below it, through your client's own key prefix option where it has one.
+
+`app` must be a string matching `[a-z0-9-]+`, or the call throws a `TypeError`.
+
+Keep these in mind for keys below `keyPrefix`:
+
+- A scoped connection, as on Laioutr Cloud, refuses keys outside the tenant's scope, but not orchestr's keys or another app's. Staying below `keyPrefix` is your job.
+- Nothing deletes them, not even a cache clear, so give each key an expiry.
+- The cache evicts under memory pressure and, on Laioutr Cloud, is not persisted. Keep nothing authoritative in it.
+
+On Laioutr Cloud the connection also refuses `@dangerous` commands (`INFO`, `KEYS`, `FLUSHDB` and others), `FUNCTION`, `SCRIPT FLUSH`, `SCRIPT KILL`, and channels outside the tenant's scope. ioredis needs `enableReadyCheck: false`, because its ready check calls `INFO`.
+
+The answer reflects the mounts at the time of the call. On Laioutr Cloud the cache is mounted by a Nitro plugin that can run after an app's own, so call it on first use, not in a plugin body. Open one client per process, lazily: each one is another connection per instance.
+
 ### Clearing the cache
 
 ```text
 POST /api/laioutr/orchestr/clear-cache
 ```
 
-Clears both internal and userland caches. Restrict access in production.
+Clears the internal caches and the userland cache's default namespace. Restrict access in production.
+
+### Cache metrics
+
+::since-version{version="0.61.0" packages="@laioutr-core/orchestr" changelog="orchestr"}
+::
+
+Every read of an orchestr cache store, userland stores included, is counted as OpenTelemetry metrics:
+
+| Counter | Counts | Attributes |
+| ------- | ------ | ---------- |
+| `orchestr.cache.reads` | Keys read, by the layer that answered. A key found in neither layer is an `l2` miss. | `orchestr.cache.namespace`, `orchestr.cache.layer` (`l1` or `l2`), `orchestr.cache.outcome` (`hit` or `miss`) |
+| `orchestr.cache.stale` | Keys served stale, by age or by an invalidation. Also counted as hits. | `orchestr.cache.namespace` |
+| `orchestr.cache.invalidated` | Keys a tag counter disowned. Also counted as a stale hit or a miss, by the entry's stale policy. | `orchestr.cache.namespace` |
+
+They cost nothing without an OTel metrics SDK. Turn them off with the module option, or at runtime with `NUXT_ORCHESTR_CACHE_METRICS=false`:
+
+```ts [nuxt.config.ts]
+export default defineNuxtConfig({
+  orchestr: {
+    cacheMetrics: false,
+  },
+});
+```
 
 ## Invalidation
 
@@ -390,32 +480,42 @@ setResponseCachedDownstream(event);
 
 ## Userland cache
 
-For data outside query/link/component results (e.g. aggregated counts, resolved SEO URLs, system config), use `useUserlandCache` so the data is cleared together with the orchestr cache. It returns a typed unstorage instance scoped to `cache:orch:u:{prefix}`.
+For data outside query/link/component results (e.g. aggregated counts, resolved SEO URLs, system config), use `useUserlandCache`. `clear-cache` clears its default namespace (`useUserlandCache()` with no argument) together with the orchestr cache; a store under a namespace of your own is not cleared by it, and its entries leave when their window closes. It returns a cache store for the namespace you name, kept below orchestr's own userland root, with the same in-process tier, stale windows and tags as orchestr's own layers.
 
-```ts
-import { useUserlandCache } from '#imports';
+```ts [server/shopify-helper/storeLocalization.ts]
+import { useRuntimeConfig, useUserlandCache } from '#imports';
 
-export const getCategoryTotal = async (
-  adminClient: AdminApiClient,
-  categoryId: string
-): Promise<number | undefined> => {
-  const cache = useUserlandCache<number>('shopify/categoryTotal');
+const STORE_LOCALIZATION = { maxAge: '1 day' } as const;
 
-  const cached = await cache.getItem(categoryId);
-  if (typeof cached === 'number') {
-    return cached;
-  }
+export const getCachedStoreLanguages = async (client: ShopifyStorefrontClient, country: string | undefined) => {
+  const key = country ?? 'default';
+  const { storeDomain } = useRuntimeConfig()['@laioutr-app/shopify'];
+  const cache = useUserlandCache<string[]>(`shopify:${storeDomain}:localization:languages`);
 
-  const total = await fetchTotalFromApi(adminClient, categoryId);
-  if (total !== undefined) {
-    await cache.setItem(categoryId, total);
-  }
+  const hit = await cache.readOne(key, STORE_LOCALIZATION);
+  if (hit && !hit.absent) return new Set(hit.value);
 
-  return total;
+  const languages = await fetchLanguages(client, country);
+  // Fire-and-forget: the write lands behind the response.
+  cache.writeOne(key, [...languages], STORE_LOCALIZATION);
+  return languages;
 };
 ```
 
-The cache prefix keeps keys organized per app and concern. Since this is a standard unstorage instance, you have access to `getItem`, `setItem`, `removeItem`, `getKeys`, and all other [unstorage methods](https://unstorage.unjs.io/usage).
+The value type on the call pins the whole namespace, so a read and a write cannot disagree about the shape stored under one key. The store holds JSON, so store a `Set` or `Map` as an array and rebuild it on read.
+
+| Method | Description |
+| ------ | ----------- |
+| `readOne(key, options)` | One key. Resolves `undefined` when nothing is servable. A cached absence is a hit with `absent: true`, and a hit carries `stale` when it wants a refresh. |
+| `read(requests)` | A batch of `{ key, options }`, in one round trip. Answers `hits`, `missing` and `stale`. |
+| `writeOne(key, value, options)` | One key. Returns at once; the write runs behind the response. Pass `ABSENT` to store an absence. |
+| `write(writes)` | A batch of `{ key, value, options }`, in one round trip. |
+| `remove(keys)` | Deletes the keys. |
+| `getKeys(prefix?)` | Every key the store holds under `prefix`. |
+
+Every read and write takes entry options. `maxAge` is the fresh window, in seconds or a string such as `'1 day'`. `staleMaxAge` adds a window after `maxAge` in which a read still answers the entry, marked `stale`; the store does not refresh it by itself. `absentMaxAge` sets how long an absence is kept, and `tags` names the counters that [invalidate](#invalidation) the entry.
+
+`@laioutr-core/orchestr/types` exports `CacheStore`, `TypedCacheStore`, `EntryOptions` and `ABSENT`, so a helper that takes the cache as a parameter can name what it receives.
 
 Because the storage is unprefixed beyond that, a key you build here carries the environment or it does not distinguish one storefront's data from another's. The auto-imported `cacheKeys` gives you the same segments orchestr uses for its own keys; see [Userland cache patterns](/frontend/orchestr/recipes/userland-cache-patterns#building-the-segments-with-cachekeys).
 
