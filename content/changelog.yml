@@ -466,3 +466,60 @@ useOrchestrStore:
       // After: remove that hook, and do not run the query in the server render
       onMounted(() => useOrchestrStore().executeQueries([cartQuery]));
       ```
+
+cachedNotFoundPage:
+  - version: 0.83.0
+    type: changed
+    changelog: frontend
+    note: >-
+      The stored 404 page is on by default. Turn it off with
+      `config.cachedNotFoundPage: false`. `nuxt dev` leaves it off unless it is
+      set to `true`.
+  - version: 0.78.0
+    type: added
+    changelog: frontend
+    note: >-
+      A storefront can answer unknown paths from a stored 404 page, turned on
+      with `config.cachedNotFoundPage: true`.
+
+entryScript:
+  - version: 0.82.0
+    type: changed
+    changelog: frontend
+    note: >-
+      With `config.pageChunks` on, `entryScript` is always
+      `{ loading: "after-paint", hints: "with-entry" }`.
+  - version: 0.66.1
+    type: added
+    changelog: frontend
+    note: '`hints` accepts `with-entry` together with `loading: "after-paint"`.'
+  - version: 0.58.0
+    type: added
+    changelog: frontend
+    note: >-
+      New `config.entryScript` with `loading` and `hints` controls how the
+      entry script and its download hints reach the head.
+
+pageChunks:
+  - version: 0.82.0
+    type: added
+    changelog: frontend
+    note: >-
+      New `config.pageChunks: true` splits the browser JavaScript of sections
+      and blocks by page type.
+
+prefetch:
+  - version: 0.49.0
+    type: added
+    changelog: frontend
+    note: >-
+      New `config.prefetch` turns off render config and route prefetching when
+      set to `false`.
+
+precompressAssets:
+  - version: 0.50.0
+    type: added
+    changelog: frontend
+    note: >-
+      Production builds compress static assets ahead of time. Turn it off with
+      `laioutr.precompressAssets: false`.

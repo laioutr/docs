@@ -12,22 +12,34 @@ sitemap:
 changelogKeys:
   - keepOutOfRouteCaches
   - useOrchestrStore
+  - cachedNotFoundPage
+  - entryScript
+  - pageChunks
+  - prefetch
+  - precompressAssets
 docsSync:
   verified: 2026-12-09
   commit: 5b6c72624fff
   sources:
     - packages/kit/src/routeCache/keepOutOfRouteCaches.ts
-    - packages/kit/src/routeCache/withRouteCacheExceptions.ts
-    - packages/kit/src/routeCache/keepOutOfRouteCaches.test.ts
-    - packages/frontend-core/src/module/routeCacheExceptions.ts
-    - packages/frontend-core/src/module.ts
     - packages/orchestr/src/runtime/app/stores/orchestr.ts
-    - packages/orchestr/src/runtime/app/engine/facade.ts
-    - packages/orchestr/src/runtime/app/utils/orchestrFacade.ts
+    - packages/orchestr/src/runtime/app/engine/entityCache.ts
+    - packages/core-types/src/rc/RcCoreConfig.ts
+    - packages/frontend-core/src/module.ts
+    - packages/frontend-core/src/runtime/lib/head/entryScriptTags.ts
+    - packages/kit/src/hooks/laioutrImports.ts
+    - packages/frontend-core/src/module/precompressAssets.ts
   entries:
     - frontend@0.93.0#new-keepoutofroutecachesroutes-keeps-the-server-routes-of-a-mo
     - frontend@0.93.0#a-broad-caching-route-rule-of-the-project-no-longer-reaches-th
     - orchestr@0.93.0#breaking-useorchestrstore-no-longer-returns-a-pinia-store-it-r
+    - frontend@0.78.0#a-storefront-can-answer-requests-for-paths-that-no-route-kno
+    - frontend@0.83.0#a-storefront-answers-requests-for-unknown-paths-from-a-404-p
+    - frontend@0.82.0#a-project-can-split-its-browser-javascript-by-page-type-set
+    - frontend@0.58.0#control-how-the-storefronts-own-javascript-reaches-the-brow
+    - frontend@0.66.1#configentryscripthints-accepts-with-entry-for-projects
+    - frontend@0.49.0#a-pages-render-config-is-now-cacheable-and-it-arrives-befo
+    - frontend@0.50.0#compress-the-builds-javascript-and-css-ahead-of-time-by-wh
 
 ---
 
@@ -41,14 +53,14 @@ Data passes through **three caching layers** before reaching the user:
 
 ```mermaid
 flowchart LR
-    A["Orchestr Entity Cache<br/>(Server)"] --> B["HTTP / CDN Cache<br/>(Edge)"] --> C["LRU Client Store<br/>(Browser)"]
+    A["Orchestr Entity Cache<br/>(Server)"] --> B["HTTP / CDN Cache<br/>(Edge)"] --> C["Orchestr Client Store<br/>(Browser)"]
 ```
 
 | Layer                     | Where                     | What it caches                                                  | Configured via                                                                                      |
 | ------------------------- | ------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | **Orchestr Entity Cache** | Nitro server (in-process) | Query, link, and component resolver results at the entity level | Per-handler `strategy`, `ttl`, `buildCacheKey` (see [Orchestr Caching](/frontend/orchestr/caching)) |
 | **HTTP / CDN Cache**      | CDN edge or reverse proxy | Full HTML responses and API JSON responses                      | `Cache-Control` headers via `routeRules` or middleware                                              |
-| **LRU Client Store**      | Browser (in memory)       | Entity component data already loaded during the session         | Automatic; no configuration needed                                                                  |
+| **Orchestr Client Store** | Browser (in memory)       | Entity component data already loaded during the session         | Automatic; no configuration needed                                                                  |
 
 ::note
 Orchestr's cache operates at the **entity component level**, not at the HTTP request level. Two different pages referencing the same product entity share cached component data on the server. This is separate from Nuxt's built-in `useFetch` / `useAsyncData` caching.
@@ -331,7 +343,7 @@ For CDN caching to work, the SSR HTML for a given URL (and locale/market) must b
 
 ---
 
-## LRU client-side store
+## In-memory client store
 
 The third caching layer lives in the browser. When Orchestr returns entity data during a page load, resolved **entity components** are stored in the **client store of Orchestr**.
 
@@ -341,25 +353,25 @@ Since Orchestr 0.93.0 the client store is no Pinia store. `useOrchestrStore()` r
 
 ### How it works
 
-Consider a typical shopping flow. You browse a **product listing page** where each product card loads entity components (title, image, price). When you click through to a **product detail page**, the LRU store already has those components cached. They render immediately while the PDP fetches remaining components (description, stock, reviews).
+Consider a typical shopping flow. You browse a **product listing page** where each product card loads entity components (title, image, price). When you click through to a **product detail page**, the client store already has those components. They render immediately while the PDP fetches remaining components (description, stock, reviews).
 
 ```mermaid
 sequenceDiagram
     participant Browser
-    participant LRU as LRU Client Store
+    participant Store as Orchestr Client Store
     participant Server as Nitro / Orchestr
 
     Note over Browser: User views PLP
     Browser->>Server: Fetch product list (title, image, price)
     Server-->>Browser: Entity component data
-    Browser->>LRU: Cache title, image, price per entity
+    Browser->>Store: Store title, image, price per entity
 
     Note over Browser: User clicks product → PDP
-    Browser->>LRU: Check for cached components
-    LRU-->>Browser: title, image, price (instant)
+    Browser->>Store: Check for stored components
+    Store-->>Browser: title, image, price (instant)
     Browser->>Server: Fetch missing components (description, stock, reviews)
     Server-->>Browser: Remaining entity data
-    Browser->>LRU: Cache description, stock, reviews
+    Browser->>Store: Store description, stock, reviews
 ```
 
 **Key characteristics:**
@@ -367,7 +379,7 @@ sequenceDiagram
 - **Automatic** — no configuration needed.
 - **Entity-component granularity** — cache key is entity identifier + component type. Pages sharing the same entity share cached data.
 - **Session-scoped** — lives in browser memory, not persisted to storage.
-- **LRU eviction** — bounded memory; least recently used entries are evicted first.
+- **No eviction**: the store keeps every entry it receives until the page is reloaded. A newer answer for the same entity component replaces the stored one.
 
 ::tip
 Design your sections to use the same canonical component types (e.g. `product-title`, `product-image`) across listing and detail pages to maximize cache hits.
@@ -397,8 +409,8 @@ paint is the opt-in below:
 
 | Setting | Values | Default | Effect |
 |---|---|---|---|
-| `loading` | `eager`, `after-paint` | `eager` | `eager` keeps the entry script in the head. `after-paint` removes it and requests it from a small inline script after the window `load` event, so its bytes stop competing with the largest image. |
-| `hints` | `all`, `siblings`, `with-entry`, `none` | `siblings` | `siblings` drops the prefetch links and the entry's own preload but keeps the preloads for the chunks the entry imports, so those are still discovered while the page parses and interactivity does not move. `with-entry` (frontend-core 0.66.1 and later, only with `loading: "after-paint"`) takes those preloads out of the head too, and the inline script requests them together with the entry, so they stop competing with the first paint and are still in flight before the entry needs them. Under `eager` it acts as `siblings`. `none` drops every hint, so the imported chunks also stop competing with the first paint, but interactivity comes around a second later on a slow connection, because the entry then discovers those chunks itself. `all` keeps Nuxt's output. |
+| `loading` | `eager`, `after-paint` | `eager` | `eager` keeps the entry script in the head. `after-paint` removes it and requests it from a small inline script after the window `load` event and the next animation frame, so its bytes stop competing with the largest image. In a hidden tab or a page inside a frame, such as the Studio preview, the inline script requests it at once. |
+| `hints` | `all`, `siblings`, `with-entry`, `none` | `siblings` | `siblings` drops the prefetch links and the entry's own preload but keeps the preloads for the chunks the entry imports, so those are still discovered while the page parses and interactivity does not move. `with-entry` (frontend-core 0.66.1 and later, only with `loading: "after-paint"`) takes those preloads out of the head too, and the inline script requests them together with the entry, so they stop competing with the first paint and are still in flight before the entry needs them. Under `eager` it acts as `siblings`, and the build warns. `none` drops every hint, so the imported chunks also stop competing with the first paint, but interactivity comes around a second later on a slow connection, because the entry then discovers those chunks itself. `all` keeps Nuxt's output. |
 
 Measured on the reference storefront's homepage under mobile throttling, against Nuxt's own head:
 `loading: "after-paint"` took the largest contentful paint from 4,018 to 3,226 ms with Time to
@@ -410,10 +422,47 @@ the first paint about 0.6 s earlier than `siblings`, and Vue hydrated at the sam
 while the imported chunks are smaller than the entry, because they now download alongside it. A
 project whose imported chunks outweigh its entry should measure before it switches.
 
+The build checks both values. An unknown value logs a warning, and the build uses the default for that setting. A project with [`pageChunks`](#page-chunks) on always gets `{ "loading": "after-paint", "hints": "with-entry" }`, and the build warns when that replaces another value.
+
 The setting applies to production builds only. To restore Nuxt's own head without changing the
 project file, set both environment variables `NUXT_PUBLIC_LAIOUTR_ENTRY_SCRIPT_LOADING=eager` and
 `NUXT_PUBLIC_LAIOUTR_ENTRY_SCRIPT_HINTS=all` on the deployment. The resolved value is on the public
 runtime config as `useRuntimeConfig().public.laioutr.entryScript`.
+
+---
+
+## Page chunks
+
+::since-version{version="0.82.0" packages="@laioutr-core/frontend-core" changelog="frontend"}
+::
+
+By default the browser build registers every section and block in the entry chunk. Set `pageChunks` in the `config` section of `laioutrrc.json` to split their JavaScript by page type instead:
+
+```json [laioutrrc.json]
+{
+  "config": {
+    "pageChunks": true
+  }
+}
+```
+
+- A section or block that only one page type renders loads with that page type.
+- Code that several page types share loads from a shared chunk.
+- A section or block that no page renders loads only when the Studio preview asks for it.
+- Stylesheets stay where they are, so the storefront looks the same. The server build does not change.
+
+The setting is off by default and applies to Vite production builds only. `nuxt dev` keeps importing each component whole, so an edit is still hot-replaced. It also sets [`entryScript`](#entry-script-loading) to `{ "loading": "after-paint", "hints": "with-entry" }`, because the browser would otherwise preload the shared chunks before the first paint. The chunks follow the pages in the rc, so an edit to the rc can change them, and returning visitors then download them again.
+
+If a chunk fails to load during hydration or a navigation, for example because a deployment removed it, the page reloads at the URL the visitor was on or heading to. A page that has already settled does not reload, so a visitor who is filling in a form keeps what they typed.
+
+### Sections and blocks that cannot be split
+
+With the setting on, the browser registers each section and block from its `definition` alone, and the component itself loads from its chunk. A file that cannot be split safely stays whole in the entry chunk, and the build warns with its path, the line and the reason. `nuxt dev` lists these files when it starts, in every project: as information without the setting, and as a warning with it.
+
+The build stops with an error that names the import chain in two cases, because the storefront would otherwise fail at startup:
+
+- A module that a definition imports leads back to its own component. Break the cycle, or turn `pageChunks` off.
+- A manual chunk of another module claims code that needs a page chunk, which puts the page chunk on a static import cycle. Remove that manual chunk, or turn `pageChunks` off.
 
 ---
 
@@ -424,6 +473,43 @@ Resting on or tabbing to a `<NuxtLink>` loads the target page's render config in
 The config is cacheable in its own right: its URL carries a hash of the project configuration, so both the CDN and the browser keep the response until an edit changes that hash.
 
 `frontend-core:link:intent` fires on the same signal, so an app can warm its own work for the page a visitor is heading to. See [Hooks](/frontend/features/hooks).
+
+### Turning prefetching off
+
+::since-version{version="0.49.0" packages="@laioutr-core/frontend-core" changelog="frontend"}
+::
+
+`<NuxtLink>` prefetches on hover and focus, not when a link enters the viewport, because each prefetch also loads a render config. To choose another trigger, set `experimental.defaults.nuxtLink.prefetchOn` in your `nuxt.config.ts`.
+
+Set `prefetch` to `false` in the `config` section of `laioutrrc.json` to turn off both kinds of prefetch: the render config, and the route, layout and middleware chunks that Nuxt loads. The plugins for them are then not bundled, so the storefront makes no speculative request at all. The first navigation to a page is then slower, in exchange for fewer requests. The default is `true`.
+
+```json [laioutrrc.json]
+{
+  "config": {
+    "prefetch": false
+  }
+}
+```
+
+---
+
+## Compressed static assets
+
+::since-version{version="0.50.0" packages="@laioutr-core/frontend-core" changelog="frontend"}
+::
+
+A production build compresses the storefront's static assets ahead of time, in the way the deployment host allows:
+
+- On Vercel, whose CDN compresses static assets on the fly at a low brotli quality, the build writes a brotli file at the highest quality next to each JavaScript and CSS file of the build, and adds routes that serve those files to browsers that accept brotli. If a file of that set cannot be compressed, the build warns and adds no routes, so the CDN compresses the files as before.
+- Where Nitro serves the public directory itself, as the `node-server` and `node-cluster` presets do, Nitro does not compress on the fly. There the build sets Nitro's `compressPublicAssets` to brotli and gzip, so every static asset leaves the server compressed. An explicit `nitro.compressPublicAssets` in your config, including `false`, stays as you set it.
+
+Both are on by default. To turn them off, set `precompressAssets` in the module options:
+
+```ts [nuxt.config.ts]
+export default defineNuxtConfig({
+  laioutr: { precompressAssets: false },
+});
+```
 
 ---
 
@@ -437,4 +523,8 @@ The config is cacheable in its own right: its URL carries a hash of the project 
 | **Multi-market cache keys** | Hostname or URL-based locale prefix               | Built in: hostname and path                        |
 | **Orchestr data cache**     | Per-handler `strategy`, `ttl`, `buildCacheKey`    | See [Orchestr Caching](/frontend/orchestr/caching) |
 | **Stored 404 page**         | `laioutrrc.json` → `config.cachedNotFoundPage`    | On from frontend-core 0.83.0, off under `nuxt dev` |
-| **Client store**            | Automatic LRU                                     | Always on                                          |
+| **Client store**            | Automatic, in memory for the session              | Always on                                          |
+| **Entry script**            | `laioutrrc.json` → `config.entryScript`           | `eager`, `siblings`                                |
+| **Page chunks**             | `laioutrrc.json` → `config.pageChunks`            | Off                                                |
+| **Link prefetching**        | `laioutrrc.json` → `config.prefetch`              | On, on hover and focus                             |
+| **Precompressed assets**    | `nuxt.config.ts` → `laioutr.precompressAssets`    | On in production builds                            |
