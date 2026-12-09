@@ -3,9 +3,18 @@ title: Bot Protection
 description: Protect selected orchestr actions, such as a newsletter sign-up or a login, from bots. List the actions in the project config, install one bot-protection provider app, and handle rejected requests in the storefront.
 sitemap:
   loc: /frontend/features/bot-protection
-  lastmod: 2026-09-15
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/core-types/src/rc/RcCoreConfig.ts
+    - packages/frontend-core/src/module.ts
+    - packages/frontend-core/src/runtime/server/lib/botProtection/requireBotProtection.ts
+  entries:
+    - core-types@0.88.0#an-app-manifest-can-declare-what-the-app-provides-provides
 ---
 
 ## Protect an action from bots
@@ -94,7 +103,7 @@ Without the Cockpit, add `botProtection` to the `config` block of `laioutrrc.jso
   :::
 
   :::field{name="whenUnavailable" type="'open' | 'closed'"}
-  What happens when the provider cannot answer, for example during a vendor outage. See [When the provider is down](#when-the-provider-is-down). Default: `open`.
+  What happens when the provider cannot answer, for example during a vendor outage. See [When the provider is down](#when-the-provider-is-down). Default: `open`. Code that needs the allowed values reads them from `BOT_PROTECTION_WHEN_UNAVAILABLE` in `@laioutr-core/core-types/rc`.
   :::
 ::
 

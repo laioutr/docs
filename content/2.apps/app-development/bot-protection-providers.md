@@ -6,9 +6,23 @@ seo:
   description: How to build a Laioutr app that protects selected actions with a bot-protection or captcha service by implementing the BotProtectionAdapter and BotProtectionVerifier contracts from frontend-core.
 sitemap:
   loc: /apps/app-development/bot-protection-providers
-  lastmod: 2026-09-15
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/frontend-core/src/runtime/app/botProtection/botProtectionStore.ts
+    - packages/frontend-core/src/runtime/server/imports/botProtection.ts
+    - packages/frontend-core/src/runtime/server/lib/botProtection/verifierRegistry.ts
+    - packages/frontend-core/src/runtime/server/lib/botProtection/requireBotProtection.ts
+    - packages/core-types/src/app/provisions.ts
+    - packages/core-types/src/app/provisions.test.ts
+    - packages/core-types/src/app/validateAppManifest.ts
+  entries:
+    - frontend-core@0.55.0#protect-selected-actions-from-bots-with-one-installable-prov
+    - core-types@0.88.0#an-app-manifest-can-declare-what-the-app-provides-provides
 ---
 
 ## What you are building
@@ -82,6 +96,9 @@ export interface BotProtectionVerifier {
 
 ## Registering the provider
 
+::since-version{version="0.55.0" packages="@laioutr-core/frontend-core" changelog="frontend"}
+::
+
 Install the adapter from a client plugin, and register the verifier from a Nitro plugin:
 
 ```ts [src/runtime/app/plugins/botProtection.client.ts]
@@ -103,6 +120,8 @@ export default defineNitroPlugin(() => {
 });
 ```
 
+`setAdapter(adapter)` runs the adapter's `setup()` and returns a function that removes the adapter again. A second `setAdapter` call, or a `setBotProtectionVerifier` call with another verifier, replaces the one before it and logs a warning, because a project installs one provider app.
+
 Name the provider in your module, so the build can warn when a project lists actions but installs no provider:
 
 ```ts [src/module.ts]
@@ -113,6 +132,9 @@ Do not register a verifier that cannot run in the current environment, for examp
 
 ## Declaring the provider to the Cockpit
 
+::since-version{version="0.88.0" packages="@laioutr-core/core-types" changelog="frontend"}
+::
+
 The Cockpit offers bot protection on an environment's Data Providers page only when an installed app declares that it provides it. Add `provides` to your app's `laioutr.manifest.json`, and list the file in the `files` of your `package.json`:
 
 ```json [laioutr.manifest.json]
@@ -122,6 +144,8 @@ The Cockpit offers bot protection on an environment's Data Providers page only w
   }
 }
 ```
+
+`provides` is an object keyed by the capability the app provides, and `botProtection` takes an empty object. `validateAppManifest(manifest)` from `@laioutr-core/core-types/app` returns a problem when `provides` is not an object, names a kind it does not know, or gives a kind a value that is not an object. To read the declaration from a manifest, call `provisionOf(manifest, 'botProtection')` from the same import: it returns the declared object, or `undefined` when the manifest does not declare the kind soundly, and never throws.
 
 The Cockpit reads the file of a version published to npm.laioutr.cloud from its package. A version published to npmjs.org reaches the Cockpit only through `laioutr app release`: run it after each publish, for example as a step of your release workflow with `LAIOUTR_API_KEY` set.
 
@@ -161,6 +185,9 @@ Laioutr's own providers load nothing in `setup()` and start the vendor when a vi
 
 ## Protecting an app route
 
+::since-version{version="0.55.0" packages="@laioutr-core/frontend-core" changelog="frontend"}
+::
+
 An orchestr action needs only its entry in the project config. A route your app registers itself, such as `POST /api/app-acme/login/start`, also needs three steps, after which the project lists `app-acme/login-start` like any action.
 
 Declare the route in your module:
@@ -181,6 +208,18 @@ export default defineEventHandler(async (event) => {
   // …
 });
 ```
+
+`requireBotProtection(event, options)` is auto-imported in server code and resolves when the request may run, or throws the error the [verdict table](#what-the-server-does-with-a-verdict) names:
+
+::field-group
+  :::field{required name="action" type="string"}
+  The id the project lists. An id the project does not list returns at once.
+  :::
+
+  :::field{name="readInput" type="() => Promise<unknown>"}
+  How the verifier reads the request input through `request.readInput()`. Default: the parsed JSON body.
+  :::
+::
 
 Send the proof from your client code:
 
