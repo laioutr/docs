@@ -6,9 +6,25 @@ seo:
   description: Understanding the basics of Orchestr actions
 sitemap:
   loc: /frontend/orchestr/actions
-  lastmod: 2026-11-12
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/orchestr/src/runtime/shared/imports/actionErrorOf.ts
+    - packages/orchestr/src/runtime/server/lib/providers/providerSelection.ts
+    - packages/orchestr/src/runtime/server/lib/action/actionAvailability.ts
+    - packages/orchestr/src/runtime/app/imports/fetchAction.ts
+    - packages/orchestr/src/runtime/types/userland/ActionHandler.ts
+    - packages/core-types/src/rc/RcProviderConfig.ts
+    - packages/frontend-core/src/module.ts
+    - packages/ui-app/src/runtime/app/utils/reviewSubmitResult.ts
+  entries:
+    - orchestr@0.84.0#isactionavailabletoken-tells-a-component-without-a-requ
+    - orchestr@0.83.0#a-typed-error-an-action-handler-throws-reaches-the-browser-w
+    - orchestr@0.80.0#provider-selection-who-does-what-projects-can-configure
 
 ---
 
@@ -223,6 +239,38 @@ const email = ref('')
 </template>
 ```
 
+### Typed Errors
+
+::since-version{version="0.83.0" packages="@laioutr-core/orchestr" changelog="orchestr"}
+::
+
+A typed error an action handler throws reaches the browser with its `code`. The auto-imported `actionErrorOf(error, ErrorClass)` checks a rejection from `fetchAction` or `useMutationAction` against that code. It returns `{ data }` with the error's data when the codes match, and `undefined` otherwise.
+
+```ts [app/utils/submit-review.ts]
+import {
+  CreateReviewAction,
+  InvalidFieldError,
+  ReviewAlreadyExistsError,
+} from '@laioutr-core/canonical-types/ecommerce';
+import type { ActionTokenInputOf } from '@laioutr-core/core-types/orchestr';
+
+export const submitReview = async (input: ActionTokenInputOf<typeof CreateReviewAction>) => {
+  try {
+    await fetchAction(CreateReviewAction, input);
+    return { success: true };
+  } catch (error) {
+    if (actionErrorOf(error, ReviewAlreadyExistsError)) return { success: false, message: 'Already reviewed' };
+
+    const invalid = actionErrorOf(error, InvalidFieldError);
+    if (invalid) return { success: false, field: invalid.data.field };
+
+    throw error;
+  }
+};
+```
+
+The browser receives a serialized copy of the server's error, so `instanceof` never matches across the request. `actionErrorOf` compares the static `code` of the class you pass with the code of the error the server threw. The canonical errors, such as `ReviewAlreadyExistsError`, carry both. A custom error class works the same way when it declares a `static readonly code` and passes that code to its constructor. An error without a code, such as a plain `Error`, never matches.
+
 ### Other Composables
 
 #### fetchAction
@@ -292,6 +340,48 @@ export default defineOrchestr.actionHandler(
 ```
 
 While `isAvailable` answers `false`, `isActionAvailable` answers `false` for the action, and a call fails with 501 and `data.reason: 'handler-unavailable'`. Orchestr does not fall back to another app's handler for the same action. An `isAvailable` that throws counts as `false`.
+
+## Choosing the App for an Action
+
+::since-version{version="0.80.0" packages="@laioutr-core/orchestr" changelog="orchestr"}
+::
+
+Several installed apps can implement the same action. Without configuration, the handler with the highest `order` in its options runs (default 0), and a tie goes to the app registered last.
+
+A project decides which app serves an action in its `laioutrrc.json`, under `config.orchestr.providers.actions`. A key is an exact action token or a namespace ending in `/*`. A value is the app id the app's Orchestr builder names in `.meta({ app })`, or `project` for handlers registered without `meta.app`. `false` in place of an app id switches the action off, so no app serves it.
+
+```json [laioutrrc.json]
+{
+  "config": {
+    "orchestr": {
+      "providers": {
+        "actions": {
+          "newsletter/*": "my-crm-package",
+          "newsletter/subscribe": false
+        }
+      }
+    }
+  }
+}
+```
+
+An exact key beats a namespace, and a longer namespace beats a shorter one. Here `my-crm-package` serves every `newsletter/` action except `newsletter/subscribe`, which is off. A `*` anywhere but at the end of a `/*` key is invalid: the build logs an error and ignores the whole provider configuration, so no line of `config.orchestr.providers` applies.
+
+- A call to an action that is off fails with 501, `data.reason: 'config-off'` and `data.configPath`, which names the line that switched it off (`actions.newsletter/subscribe`). `isActionAvailable` answers `false` for it.
+- A configured app that does not implement the action does not serve it. Orchestr logs an error and picks the handler by `order` instead.
+- `actionProviderLine(actions, token)` from `@laioutr-core/core-types/rc` (since `@laioutr-core/core-types` 0.91.0) returns the line that decides a token: `{ key, value, source }`, where `source` is `'exact'` or `'prefix'`, or `undefined` when no line matches.
+
+### Naming the App per Call
+
+`fetchAction` takes `{ app }` as its third argument, and `useMutationAction` and `useQueryAction` take `app` in their options. The call then runs that app's handler. When the app has no handler for the action, Orchestr picks the handler as it would without `app`. A call that names an app never switches an action that is off back on.
+
+```ts [app/composables/subscribe.ts]
+import { SubscribeAction } from '@laioutr-core/canonical-types/newsletter';
+
+await fetchAction(SubscribeAction, { email: 'jane@example.com' }, { app: 'my-crm-package' });
+
+const { mutate } = useMutationAction(SubscribeAction, { app: 'my-crm-package' });
+```
 
 ## Files in Action Input
 
