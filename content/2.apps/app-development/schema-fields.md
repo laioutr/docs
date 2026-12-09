@@ -6,12 +6,25 @@ seo:
   description: Reference for all field types available in section and block definition schemas.
 sitemap:
   loc: /apps/app-development/schema-fields
-  lastmod: 2026-04-08
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1
 links: []
 changelogKeys:
   - SchemaCondition
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/core-types/src/fields/SchemaCondition.ts
+    - packages/expression/src/ops/core.ts
+    - packages/expression/src/ops/js.ts
+    - packages/expression/src/ops/conversion.ts
+    - packages/expression/src/ops/arithmetic.ts
+    - packages/expression/CHANGELOG.md
+    - apps/cockpit/src/features/project/studio/schema-conditions/engine.ts
+  entries:
+    - "@laioutr-core/frontend-core@0.87.0#schema-conditions-if-on-a-studio-field-or-fieldset-are-t"
 ---
 
 The `schema` property of a [section](/apps/app-development/section-definitions) or [block](/apps/app-development/block-definitions) definition controls the sidebar editor in Studio. It is an array of **fieldsets**, where each fieldset groups related fields into a collapsible panel.
@@ -1125,6 +1138,25 @@ A raw array inside an expression is interpreted by the engine, not used as data:
 ::tip
 The `if` expression is **fail-open**: an expression that cannot run (an unknown operator, a wrong number of operands) shows the control and logs a warning to the Studio browser console. A shown-but-broken control is loud, but a silently-hidden control would be invisible. A missing path is not an error: it reads as absent. Don't rely on `if` for security since it's a sidebar UX optimization, not a render-time guard.
 ::
+
+### Conditions written for `@laioutr/expression` 1.x
+
+Since `@laioutr-core/frontend-core` 0.87.0, `if` is typed against the `core` bundle of `@laioutr/expression` 2.0, and the operator at the root of a condition must come from that bundle. A condition written for 1.x can stop type-checking:
+
+- `?get` and `get?` are removed. Read a value with `get`, and test whether a field has a value with `exists`.
+- `bool`, `num` and `str` are removed. Where you need a conversion, use `to-number` or `to-text`.
+- The scalar `min` and `max` are now `least` and `greatest`. `min` and `max` in the `core` bundle work over a list.
+- Operators that only a JavaScript target runs, such as `map`, `cat` and `member`, are not part of the `core` bundle.
+
+```ts
+// 1.x
+if: ['get?', 'icon']
+
+// 2.0
+if: ['exists', 'icon']
+```
+
+A cleared text field holds `''`, which `exists` counts as a value. When a cleared text must count as no value, use `['!', ['empty', ['get', 'x']]]` instead.
 
 ### Relationship to visibility decorators
 
