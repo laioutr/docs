@@ -5,15 +5,32 @@ seo:
   title: Content (Collections) | Cockpit
 sitemap:
   loc: /cockpit/features/content-collections
-  lastmod: 2026-10-01
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 0.8
-
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - apps/cockpit/src/plugins/contentr/README.md
+    - apps/cockpit/src/plugins/contentr/manifest.json
+    - apps/cockpit/src/plugins/contentr/ui/ContentEntriesPage.tsx
+    - apps/cockpit/src/plugins/contentr/ui/ui/EntrySidePanel.tsx
+    - apps/cockpit/src/plugins/contentr/ui/ContentSchemasPage.tsx
+    - apps/cockpit/src/plugins/contentr/ui/menus/ContentMenusPage.tsx
+    - apps/cockpit/src/lib/cms/business/CmsEntryValidator.test.ts
+    - apps/cockpit/messages/en.json
+  entries:
+    - contentr@2026-10-29#new-projects-get-contentr-with-their-sites-or-commerce-licen
+    - contentr@2026-10-27#contentr-has-a-new-look-collections-beside-their-entries-an
+    - contentr@2026-10-27#collections-now-live-under-contentr-in-the-project-menu
+    - contentr@2026-10-27#an-entry-now-shows-how-far-each-language-is-filled-in
+    - contentr@2026-10-19#a-menu-can-be-published-before-it-has-items
 ---
 
 ## Content (Collections)
 
-The **Content** section in the project sidebar is where you work with **structured content** that belongs to your storefront project—similar to a lightweight **CMS** inside the Cockpit. It lists the **content types** your storefront declares (for example blog posts, recipes or authors) and their **entries** (the individual items of each type).
+The **CMS** group in the project sidebar is where you work with **structured content** that belongs to your storefront project, similar to a lightweight **CMS** inside the Cockpit. It lists the **content types** your storefront declares (for example blog posts, recipes or authors) and their **entries** (the individual items of each type).
 
 Content types are not created in Cockpit. Developers declare them in the storefront's configuration; see [Content Collections](/apps/app-development/content-collections) for how.
 
@@ -21,44 +38,33 @@ Content types are not created in Cockpit. Developers declare them in the storefr
 
 ## Where to click
 
-In the project sidebar, open **Content** › **Collections**. The group appears once Laioutr has enabled content for your organization (ask Laioutr support), and you have permission to edit content in the project.
+In the project sidebar, open **CMS**. It holds three pages: **Collections**, **Schemas** and **Menus**. You need permission to edit content in the project (Content Manager and above), and the CMS must be on for the project. It is on for every project, unless the project's licence leaves it out.
+
+Content belongs to the whole project, not to one environment: an entry published while you are in a test environment is live on the production storefront too.
 
 URLs follow the pattern  
-`/o/{organization}/p/{project}/content`  
+`/o/{organization}/p/{project}/contentr`  
 and, for a single content type or entry,  
-`.../content/{entityType}`  
+`.../contentr/{entityType}`  
 and  
-`.../content/{entityType}/{entryId}`.
+`.../contentr/{entityType}/{entryId}`.  
+Old links under `.../content` still lead to the same pages.
 
 ---
 
-## Collections overview
+## Collections
 
-The **Collections** page lists every content type of the project. The name is shown in words: a type the storefront calls `BlogPost` appears as **Blog Post**.
-
-Each row shows:
-
-- **Name**
-- **Updated** — when an entry of the type last changed, or **—** when the type has no entries yet
-- **Edited by** — who made that change
-- **Entries** — how many entries the type has
-- a **⋮** menu with **Open** and **New entry**
-
-**Click a row** to open that type's entries list.
-
-Above the table, **search** narrows the list by name, and the **sort** menu orders it by **Name A–Z** (the default), **Recently updated** or **Most entries**. Types without entries come last when you sort by update. Below the table you can page through the list and choose how many types a page shows (10, 20 or 50).
-
-The **Documentation** link at the top right opens this page.
+**Collections** opens the first content type of the project. Every page of a collection shows the list of all collections beside its entries, each with its number of entries; click one to switch to it. The name is shown in words: a type the storefront calls `BlogPost` appears as **Blog Post**.
 
 ### If nothing is listed yet
 
-You see **You don't have a collection yet**. Content types are not created in this screen: they come from your **project configuration**, or from an installed **app** that brings its own. Two cards below point to the documentation and to the **App Store**. Otherwise, a **developer** declares content types in the storefront's configuration and deploys it.
+If the project has no content type yet, **Collections** shows **You don't have a collection yet**. Content types are not created in this screen: they come from your **project configuration**, or from an installed **app** that brings its own. Two cards below point to the documentation and to the **App Store**. Otherwise, a **developer** declares content types in the storefront's configuration and deploys it.
 
 ### Types marked "Not declared"
 
-A type that still has entries but that the deployed storefront no longer declares stays in the list with a **Not declared** badge, so its entries remain reachable. You cannot create, edit or publish entries of such a type until the storefront declares it again; **New entry** in its menu is disabled.
+A type that still has entries but that the deployed storefront no longer declares stays in the list with a **Not declared** badge, so its entries remain reachable. You cannot create, edit or publish entries of such a type until the storefront declares it again; **Add Entry** is disabled.
 
-If the storefront cannot be reached, Cockpit says so and lists the content types as the storefront last declared them. If Cockpit has never read the storefront's declaration, it lists only the types that already have entries.
+Content types are read from the storefront of the production environment. If it cannot be reached, Cockpit says so and lists the content types as the storefront last declared them. If Cockpit has never read the storefront's declaration, it lists only the types that already have entries.
 
 ---
 
@@ -82,16 +88,16 @@ Each row is one **entry**. You see:
 - a **checkbox** to select the entry (see [Bulk actions](#bulk-actions))
 - the entry's **image**, when the type has one; an empty frame when the entry has no image yet
 - **Name** — the entry's title or name. A warning sign next to it means the entry has **validation issues**.
+- **Status**: shown as a coloured badge (see below)
 - **Edited by** — who last changed the entry
 - **Updated** — when the entry last changed
-- **Status** — shown as a coloured badge (see below)
 - a **⋮** menu:
   - **Open**
   - **Publish** — for a draft or a changed entry
   - **Unpublish** — for a live or a changed entry, after a confirmation
   - **Delete** — after a confirmation that tells you how many other entries link to the entry
 
-**Click a row** to open the entry. Below the table you can page through the entries and choose how many a page shows (10, 20, 50 or 100).
+**Click a row** to open the entry. Below the table you can page through the entries and choose how many a page shows (20, 50 or 100).
 
 ### Bulk actions
 
@@ -132,7 +138,15 @@ Actions include:
 - **Unpublish** — for a live entry; takes it off the live storefront after a confirmation. Links to it from other entries stop resolving.
 - **Delete** — removes the entry (use with care).
 
-You also see **who created** the entry and **when**, and who **last updated** it.
+### Outline and side panel
+
+On the left, an **Outline** lists the entry's groups so you can jump to one; it marks a group that has errors or warnings in the language you are editing. The side panel on the right holds:
+
+- **Before publishing**: the issues that stop the entry from being published, or **No issues: the entry can be published.**
+- **Languages**: for each language, how many of the translated fields are filled in and how many show a value from a fallback language. Click a language to edit it.
+- **Linked from**: how many other entries link to this one.
+- **Schema**: how many components, required components and links the type has, with **View schema**.
+- **Details**: who created the entry and when, and who changed it last.
 
 ### Editing together
 
@@ -165,6 +179,26 @@ If the storefront cannot be reached, the form opens on the schema it last read a
 ### If the entry cannot be loaded
 
 You may see a message that the entry **could not be loaded**—for example after someone else deleted the entry or the link is outdated.
+
+---
+
+## Schemas
+
+**Schemas** shows the content types your storefront defines, with their components and fields. It is read-only: an app or your storefront declares each type in code, and Cockpit reads them from the production environment. To change a field, a developer changes the code and deploys it.
+
+Open a type to see it. The **All envs** badge is a reminder that its content belongs to the whole project. **Components & fields** lists each component with its fields and badges such as **Required**, **Per language**, **Title** and **Slug**; select a field to see its type, whether it is required or translated, its allowed values, default and limits. **Links** names the collections the type's entries can link to. **Code** shows each component as a JSON Schema. **All entries** opens the type's collection.
+
+---
+
+## Menus
+
+**Menus** lists the menus of the project with their **Name**, **Alias**, **Items**, **Last edited by** and **Status**. A menu holds the items that a header, footer or mobile menu block shows: you create it here and pick it in the block in Studio.
+
+**Create menu** asks for a **Name** and an **Alias**. Blocks find a menu by its alias, so the alias uses lower-case letters and digits with single hyphens, and it cannot change while the menu is live.
+
+Opening a menu shows its items as a tree. **Add item** adds one; an item's menu offers **Add item after**, **Add child**, **Move to…** and **Delete**, and you can drag items to reorder or nest them. Select an item to edit its fields and the markets it appears in (**All markets** unless you choose some). **Search items**, **Expand all**, **Collapse all**, **Undo** and **Redo** sit above the tree, and a counter shows how many items the menu holds against the most it may hold. **Import from shop…** copies items from a menu of the connected shop, with the levels you choose, to the end of the top level or under an item.
+
+A menu is published, unpublished and deleted like any entry. It can be published while it still has no items.
 
 ---
 
