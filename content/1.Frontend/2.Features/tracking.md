@@ -6,9 +6,26 @@ seo:
   description: Laioutr’s analytics layer gives you one typed API to emit events. Destinations declare the consent purposes they…
 sitemap:
   loc: /frontend/features/tracking
-  lastmod: 2026-09-08
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/frontend-core/src/runtime/app/analytics/destinations/transport.ts
+    - packages/frontend-core/src/runtime/app/analytics/destinations/TransportRejection.ts
+    - packages/frontend-core/src/runtime/app/analytics/destinations/batchedDestination.test.ts
+    - packages/frontend-core/src/runtime/app/analytics/types.ts
+    - packages/frontend-core/src/runtime/app/imports/analytics.ts
+    - packages/frontend-core/src/runtime/app/analytics/analyticsBus.ts
+    - packages/frontend-core/src/runtime/app/plugins/analytics.client.ts
+    - packages/app-ai-commerce/src/runtime/app/shopperEventsDestination.ts
+  entries:
+    - frontend-core@0.89.0#apps-can-register-a-batched-consent-gated-browser-destinati
+    - frontend-core@0.91.0#an-analytics-destination-can-set-preserveids-true-when-it
+    - frontend-core@0.53.0#an-app-can-now-shape-an-analytics-event-per-destination
+    - frontend-core@0.42.0#breaking-consent-is-reported-as-processing-purposes-rat
 
 ---
 
@@ -164,7 +181,7 @@ Each destination declares what it needs:
 consent: { purposes: ['analytics'] }
 ```
 
-There are five purposes — `necessary`, `functional`, `analytics`, `advertising`, `personalization` — resolved from the [consent store](/frontend/features/consent-management)'s five categories: `analytics` reads `statistics`, and both `advertising` and `personalization` read `marketing`.
+There are five purposes: `necessary`, `functional`, `analytics`, `advertising` and `personalization`. They are the same five the [consent store](/frontend/features/consent-management) keeps, and a destination's requirement is checked against the store's state as it is, with no mapping in between.
 
 - **`purposes`** — every listed purpose must be granted (AND).
 - **`purposeSets`** — a list of alternatives, OR between sets and AND within one, for a destination that can operate in more than one mode.
@@ -315,9 +332,52 @@ const destination = defineAnalyticsDestination({
 
 An app that reformats ids on the way out leaves this destination's ids as they are. The Shopify app's `analyticsIds.stripGidPrefix` is one: it sends a tag manager `123` instead of `gid://shopify/Product/123`, but a destination with `preserveIds` keeps the gid.
 
+The `frontend-core:analytics:deliver` hook passes the flag on as `destination.preserveIds`. The auto-imported type `AnalyticsDeliverTarget` names what the hook receives as `destination`: the destination's `id` and `preserveIds`, the latter always a boolean.
+
+### Batching your own destination
+
+::since-version{version="0.89.0" packages="@laioutr-core/frontend-core" changelog="frontend"}
+::
+
+A destination that posts to its own endpoint builds on `createBatchedDestination`, auto-imported from `#imports`. It batches events the way Frontend Core's own transport does: it flushes every `flushIntervalMs` (5000 by default), and again when the page is hidden or left, sending those last batches with `keepalive` within the one keepalive budget the page shares. You write only `send`.
+
+```ts [app/shopperEventsDestination.ts]
+export const createShopperEventsDestination = (options: { url: string }): AnalyticsDestination =>
+  createBatchedDestination({
+    id: 'acme-shopper-events',
+    subscribedTypes: ['ecommerce/view_item', 'ecommerce/add_to_cart'],
+    consent: { purposes: ['personalization'] },
+    consentSnapshot: useConsentStore().getPurposeConsents,
+    send: async ({ batch }, { keepalive }) => {
+      const response = await fetch(options.url, {
+        method: 'POST',
+        headers: { 'content-type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({ events: batch }),
+        keepalive,
+      });
+      if (!response.ok) throw new TransportRejection(response.status);
+    },
+  });
+```
+
+Register the result with `useAnalytics().register()` like any other destination. It only receives events whose type is listed in `subscribedTypes`, and its consent requirement gates it as `consent` says.
+
+`send` receives `{ sentAt, consent, batch }` (the consent snapshot taken when the batch leaves) and `{ keepalive }`. What it returns or throws decides what happens to the batch:
+
+| `send` | The batch |
+| --- | --- |
+| Resolves | Is done. |
+| Throws `TransportRejection` for 408, 429 or a 5xx | Is kept for the next flush. |
+| Throws `TransportRejection` for any other status | Is dropped, with a warning. Resending a batch the server refused would fail the same way every time. |
+| Throws anything else | Is kept for the next flush. |
+
+`new TransportRejection(status)` carries `status` and `retryable`, which tells the two kinds of refusal apart.
+
+A batched destination is a destination, not a transport, so the `:deliver` hook shapes its copy as it shapes every app destination's, and from 0.91.0 it takes `preserveIds` as above.
+
 ### Reshaping events on the way out
 
-Five synchronous Nuxt hooks sit on the pipeline: `frontend-core:analytics:emit` (veto or pre-transform), `:enrich` (the whole event), `:project` (one entity), `:redeliver` (an event that waited for a consent decision), and `:deliver` (the copy one destination is about to receive). Handler ordering, worked redaction examples, and which hooks change the event for every destination rather than one are covered in [Hooks](/frontend/features/hooks).
+Five synchronous Nuxt hooks sit on the pipeline: `frontend-core:analytics:emit` (veto or pre-transform), `:enrich` (the whole event), `:project` (one entity), `:redeliver` (an event that waited for a consent decision), and `:deliver` (the copy one destination is about to receive). `:deliver` never fires for the transports that carry events to the project's own ingest endpoint (`stage: 'transport'`, one for each event type a server-side subscriber listens to), so a handler cannot change what a server-side subscriber receives. Handler ordering, worked redaction examples, and which hooks change the event for every destination rather than one are covered in [Hooks](/frontend/features/hooks).
 
 ## Receiving events on the server
 
