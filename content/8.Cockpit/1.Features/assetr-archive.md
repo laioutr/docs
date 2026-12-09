@@ -30,7 +30,7 @@ docsSync:
 
 Your team keeps the print files of last year's catalogue, the raw shots behind every product image, and the complete export of the DAM you are leaving. None of it belongs on the storefront, and all of it must stay findable. The **archive** is Assetr's low-cost storage for such files, beside the library: archived files are not delivered through the CDN and have no public URL. You find them, download them and bring them back into the library when you need them.
 
-The archive opens inside the DAM's library page. Under the library's folder tree, select **Archive**, or go to the [archive](https://cockpit.laioutr.cloud/o/_/p/_/assetr?area=archive). The side column shows how much the archive holds against the project's size, with **Change package** for a larger one.
+The archive opens inside Assetr's library page. Under the library's folder tree, select **Archive**, or go to the [archive](https://cockpit.laioutr.cloud/o/_/p/_/assetr?area=archive). The side column shows how much the archive holds against the project's size, with **Change package** for a larger one.
 
 | Who | What they can do |
 | --- | --- |
@@ -82,7 +82,7 @@ The confirmation says what it costs: reading a file back from the archive's stor
 
 ### Delete from the archive
 
-**Delete** removes files from the archive after a confirmation. As in the library, a deleted file goes to the DAM's **Trash** first, where it can be restored until it is deleted for good; until then it still counts against the archive's size. A file still being copied, or on its way back to the library, stays and says why.
+**Delete** removes files from the archive after a confirmation. As in the library, a deleted file goes to Assetr's **Trash** first, where it can be restored until it is deleted for good; until then it still counts against the archive's size. A file still being copied, or on its way back to the library, stays and says why.
 
 ### Copy a DAM into the archive
 

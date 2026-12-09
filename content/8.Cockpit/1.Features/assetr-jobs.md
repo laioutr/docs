@@ -60,6 +60,6 @@ Stop and Resume ask you to confirm first. Retrying single failed items stays on 
 
 ### Who sees what
 
-Jobs is open to everyone who can open the DAM. Each job shows only to people who may open the tool it comes from: URL mapping's imports and copies to those who may open URL mapping, backup runs to those who may open Backups. A role that may only view the library sees the duplicate check and the metadata pass, and is told that it may not stop or resume them.
+Jobs is open to everyone who can open Assetr. Each job shows only to people who may open the tool it comes from: URL mapping's imports and copies to those who may open URL mapping, backup runs to those who may open Backups. A role that may only view the library sees the duplicate check and the metadata pass, and is told that it may not stop or resume them.
 
 If one tool's jobs cannot be read for a moment, the page names that tool above the list and shows the rest.

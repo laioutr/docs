@@ -128,7 +128,7 @@ Nothing is fetched until you press **Start migration**, and once started the imp
 
 While it runs, the **URL mapping** tab shows the share migrated, the chunks and the time left. **Stop** halts it after the chunk under way: everything moved so far stays, and each old URL keeps answering as it does. **Move on** continues with the files still waiting and tries again the failures a later try can change. Both ask you to confirm. With more than one import, the tab shows all of the project's old URLs together and a table of every import with what its own run moved and failed. **Old URLs** lists every row with its state and new file, and **Export** downloads the list as filtered. A passing failure, such as a busy old DAM or a timeout, is tried again by itself before the row is marked failed. Every started import also appears on the DAM's [Jobs](/cockpit/features/assetr-jobs) page, with its progress and Stop or Resume.
 
-A file migrated once is never moved again, except by an [AEM import](#from-adobe-experience-manager), which replaces it with the original. In the DAM, a file's details list the old URLs that still lead to it, each with a copy button. Importing the same or a larger list later only adds what is new and retries what failed.
+A file migrated once is never moved again, except by an [AEM import](#from-adobe-experience-manager), which replaces it with the original. In Assetr, a file's details list the old URLs that still lead to it, each with a copy button. Importing the same or a larger list later only adds what is new and retries what failed.
 
 ### From Adobe Experience Manager
 

@@ -38,7 +38,7 @@ docsSync:
 
 ## Assetr backups
 
-An import empties the wrong folder, or a sync deletes hundreds of product images overnight, and nobody notices for a week. The [trash](/offering/products/assetr) brings back a file someone deleted a moment ago; the **backup** is for everything else. Every night it copies your project's Assetr library, and then its archive, to separate storage at a second provider in the EU, so the files can be restored after a loss of data.
+An import empties the wrong folder, or a sync deletes hundreds of product images overnight, and nobody notices for a week. The [trash](/cockpit/features/assetr) brings back a file someone deleted a moment ago; the **backup** is for everything else. Every night it copies your project's Assetr library, and then its archive, to separate storage at a second provider in the EU, so the files can be restored after a loss of data.
 
 Open it from the project sidebar under **DAM → Backups**, or go to [Backups](https://cockpit.laioutr.cloud/o/_/p/_/assetbackup). It has four pages: **Overview**, **Backup runs**, **Restore requests** and **Settings**.
 
@@ -109,7 +109,7 @@ A held run shows on **Backup runs** with how many files would leave. Then:
 
 ### Restore files
 
-**Files deleted a moment ago** come back from the DAM's **Trash** straight away, without a request. For anything else, open **Backups → Restore requests** and fill in **New request**:
+**Files deleted a moment ago** come back from Assetr's **Trash** straight away, without a request. For anything else, open **Backups → Restore requests** and fill in **New request**:
 
 1. **What to restore.** **The whole project** brings back every file of the library and the archive in the backup; archive files go back to their own place in the archive. **Folders** brings back folders with everything below them, one path per line (`Library / Campaigns 2026`). **A list of files** takes file names, one per line or separated by commas. Folders and file lists name library folders and files.
 2. **Where to put it.** **Into a new folder** (recommended) puts the files side by side with what is there now, in their own folders below a new one, named `Restored <date>` unless you name it. **Into the original place** brings back the files the library no longer has where they were; files it still has are left as they are.
