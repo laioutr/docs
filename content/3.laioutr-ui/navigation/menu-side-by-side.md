@@ -17,13 +17,27 @@ seo:
   description: Desktop side-by-side off-canvas category menu.
 sitemap:
   loc: /laioutr-ui/navigation/menu-side-by-side
-  lastmod: 2026-05-13
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
 aliases:
   - /laioutr-ui/navigation/desktopsidebysidemenu
 changelogKeys:
   - MenuSideBySide
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui/src/runtime/components/MenuSideBySide/MenuSideBySide.vue
+    - packages/ui/src/runtime/components/MenuSideBySide/MenuSideBySideRoot.vue
+    - packages/ui/src/runtime/components/MobileMenuShared/MobileMenuListItem.vue
+    - packages/ui-app/src/runtime/app/block/BlockMenuSideBySide.vue
+    - packages/ui-app/src/runtime/app/shared-mappers/menuEntries.ts
+    - packages/frontend-core/src/runtime/app/imports/useMenuItems.ts
+  entries:
+    - "@laioutr-core/ui@2.15.0#menusidebyside-gains-a-below-separator-slot-on-the-root-"
+    - "@laioutr-app/ui@2.33.0#menus-can-come-from-the-laioutr-cms-editors-build-a-menu-as"
+    - "@laioutr-app/ui@2.37.1#menutreeatdepth-and-the-startlevel-field-on-the-menu-blo"
 ---
 
 ## Overview
@@ -60,6 +74,39 @@ items:
   - "Familiar mobile-app browsing pattern on desktop shortens the learning curve for app-first audiences"
 ---
 ::
+
+## Root level
+
+The root level lists the top-level category nodes, then a separator, then rows built from the `rootMenuItems` prop. Each row is a `MobileMenuListItem` and takes `href`, `title`, `icon`, `showChevron` and `screenSize`.
+
+### below-separator slot
+
+::since-version{version="2.15.0" packages="@laioutr-core/ui" changelog="ui"}
+::
+
+The `below-separator` slot sits between the separator and the `rootMenuItems` rows. Use it for quick links that need markup of their own, such as styled buttons, which the list rows cannot render. Without the slot, the root level renders as it did before.
+
+`MenuSideBySide` hands the slot to `MenuSideBySideRoot`, and `BlockMenuSideBySide` hands it to `MenuSideBySide`, each only when you provide it. The block passes no `rootMenuItems`, so in a storefront built from the block the area under the separator holds only what you put in the slot.
+
+## In Studio
+
+Editors place the menu with the `BlockMenuSideBySide` block, labelled Side-by-Side Menu in Studio.
+
+### Root Menu
+
+::since-version{version="2.33.0" packages="@laioutr-app/ui" changelog="ui"}
+::
+
+`Root Menu` fills the menu from a menu, from the shop or from the `Menu` collection of the Laioutr CMS (query `navigation/menu/by-alias`). Its items come first, then the block's `Navigation Items`, then its manually authored items. A top-level item with children opens the next level instead of following a link. A text colour set on an item of a CMS menu colours its label, as the picker does for author-typed titles.
+
+### Start Level
+
+::since-version{version="2.13.0" packages="@laioutr-app/ui" changelog="ui"}
+::
+
+`Start Level` sets how many levels the block descends into the `Root Menu` before it renders. The default `0` renders the menu as the shop or the CMS answers it, which is what a top-level navigation wants. A higher value makes every item at that depth a top-level item, which suits a menu that renders one branch, such as the section a visitor is in. A value past the deepest item renders no `Root Menu` items. `Navigation Items` and manually authored items are not affected.
+
+## API Reference
 
 ### LMenuSideBySide
 
