@@ -14,6 +14,22 @@ sitemap:
 
 All notable changes to the **Laioutr frontend** (Nuxt based storefront, Frontend Core integration, and built in frontend features) will be documented in this file.
 
+## [0.94.0] - 2026-12-08
+
+### Minor Changes
+
+- A query prop that holds a list now has each page that a list control loaded. A section or a block that reads `entities` of such a prop can get more entities than the limit of the query, after a visitor used `loadMore()` or `loadPrevious()` of `useOrchestrQueryState`. The `pagination` of the prop then starts at the first loaded page and ends at the last loaded page. Before the first load, the prop is equal to the page that the URL names, as before. A single-entity prop, a prop from a link, a text template and an entity property do not change: they read the page that the URL names.
+
+  The Studio preview keeps its page and its scroll position when only the page number of a query changes in the URL.
+
+  The new auto-import `withoutPageParams(fullPath)` gives a full path with no page number of a query. Use it as a key for content that must stay when a list loads a page.
+
+  ```ts
+  withoutPageParams('/shoes?color=red&listing[p]=3'); // '/shoes?color=red'
+  ```
+
+  A hash in the URL no longer breaks the read of the query parameters. Before, `/shoes?listing[p]=2#grid` gave page 1.
+
 ## [0.93.0] - 2026-12-07
 
 ### Minor Changes

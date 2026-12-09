@@ -6,13 +6,34 @@ seo:
   description: Changelog for Laioutr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/laioutr-changelog
-  lastmod: 2026-12-07
+  lastmod: 2026-12-09
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Laioutr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-09]
+
+### Added
+
+- **Orchestr & Connectors**: AI Commerce's search now also receives each product's title and description in the storefront's other languages.
+
+### Removed
+
+- **Orchestr & Connectors**: AI Commerce no longer sends a product's custom fields, so its search offers no filters made from them.
+
+## [2026-12-08]
+
+### Added
+
+- **Studio**: Mark a query as the main query of its page in Studio's query dialog, so its page number, sorting and filters appear in the URL without a prefix.
+
+### Changed
+
+- **Hosting & Deployment**: A new project runs on Laioutr Cloud from the start, on the XS size, and sleeps while nobody visits it.
+- **Hosting & Deployment**: Addresses under laioutr.app are for previews only, and they tell search engines not to index them or follow their links.
 
 ## [2026-12-07]
 

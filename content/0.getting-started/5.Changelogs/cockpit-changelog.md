@@ -18,9 +18,18 @@ Studio and Hosting changes are on the [Laioutr changelog](/getting-started/chang
 
 ## [2026-12-08]
 
+### Added
+
+- AI tools you connect to Laioutr can now work in any environment of a project you have access to, not only in production.
+- The Operations Center lists Laioutr's agents in a new Agents tab, present in every project, where an Owner can pause or remove each one.
+
 ### Changed
 
 - App pages inside a project, such as Checkout and Customers, now start loading together with the page, so they open noticeably faster.
+
+### Security
+
+- The AI tools you connect over MCP no longer see email addresses: every tool answer shows them as hidden, as Larry already does.
 
 ## [2026-12-07]
 

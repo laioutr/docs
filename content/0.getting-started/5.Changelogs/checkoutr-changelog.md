@@ -6,13 +6,19 @@ seo:
   description: Changelog for Checkoutr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/checkoutr-changelog
-  lastmod: 2026-12-07
+  lastmod: 2026-12-08
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Checkoutr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-08]
+
+### Added
+
+- Larry and your own AI assistant over MCP can now do in Checkout what you can do on its pages, as you and after you confirm: page through orders, refund, capture and cancel, read and save settings, manage apps and process systems, and erase a buyer's data; a payment link they create is now copied on the order's page instead of being shown in the conversation.
 
 ## [2026-12-07]
 

@@ -14,6 +14,54 @@ sitemap:
 
 All notable changes to **Orchestr** (`@laioutr-core/orchestr`), the Laioutr data-fetching and query orchestration layer, will be documented in this file.
 
+## [0.95.0] - 2026-12-08
+
+### Minor Changes
+
+- A query request can name a page instead of an offset: `pagination: { page: 2 }`. The server computes the offset from the limit of the request, or from the default limit of the token when the request has none. The page layer and load more send page numbers, so `?<query>[p]=2` reads the right page for every token, also when its default limit is not 48. A query with no limit gets load more controls when its token has a default limit.
+
+  **Breaking:** `WireRequestPagination` is a union of a page form and an offset form, and the server refuses a request that names both. Code that reads `offset` from the pagination of a request must handle the page form:
+
+  ```ts
+  // before: the offset of the request
+  const offset = query.pagination?.offset ?? 0;
+  // after: the offset of the entity set that the query gave, also for a request by page
+  const offset = entitySet.pagination.offset;
+  ```
+
+  Requests that send `{ offset, limit }` stay valid. Handlers still get `{ offset, limit, page }`, and each entry of `requestedLinks` carries `{ offset, limit }`.
+
+## [0.94.0] - 2026-12-08
+
+### Minor Changes
+
+- A list can load more pages into one result. The new composable `useOrchestrQueryState` takes a query prop of a section or a block and gives the controls of its list: `loadMore()` and `loadPrevious()`, `hasMore` and `hasPrevious`, the load states, the errors of a failed load, and `nextPageHref` and `previousPageHref` for a link. `loadMore()` adds the next page to the list and writes that page to the URL with `replace`. A page link, a filter change or a sort change starts the list again with one page. The controls need a query with a limit: a default limit of the query, or a limit in the URL. A query with no limit has no controls.
+
+  The store has a new read, `getClientQueryList(query)`: the result of a query with each page that a list control loaded, with each entity one time. For a list with one loaded page it is equal to `getClientQueryResult(query)`, which does not change.
+
+  ```vue
+  <script setup lang="ts">
+  const props = defineProps<{ products: ClientEntitySet }>();
+  const { loadMore, hasMore, isLoadingMore, nextPageHref } = useOrchestrQueryState(() => props.products);
+  </script>
+
+  <template>
+    <a v-if="hasMore" :href="nextPageHref" @click.prevent="loadMore()">Load more</a>
+  </template>
+  ```
+
+- A query prop that holds a list now has each page that a list control loaded. A section or a block that reads `entities` of such a prop can get more entities than the limit of the query, after a visitor used `loadMore()` or `loadPrevious()` of `useOrchestrQueryState`. The `pagination` of the prop then starts at the first loaded page and ends at the last loaded page. Before the first load, the prop is equal to the page that the URL names, as before. A single-entity prop, a prop from a link, a text template and an entity property do not change: they read the page that the URL names.
+
+  The Studio preview keeps its page and its scroll position when only the page number of a query changes in the URL.
+
+  The new auto-import `withoutPageParams(fullPath)` gives a full path with no page number of a query. Use it as a key for content that must stay when a list loads a page.
+
+  ```ts
+  withoutPageParams('/shoes?color=red&listing[p]=3'); // '/shoes?color=red'
+  ```
+
+  A hash in the URL no longer breaks the read of the query parameters. Before, `/shoes?listing[p]=2#grid` gave page 1.
+
 ## [0.93.0] - 2026-12-07
 
 ### Minor Changes

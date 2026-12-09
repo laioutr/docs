@@ -14,6 +14,18 @@ sitemap:
 
 All notable changes to **Laioutr UI** (`@laioutr-core/ui`, the commerce-specific organism components built on UI Kit) are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.44.0] - 2026-12-08
+
+### Minor Changes
+
+- The "Load more" block now loads the next page of its product query in place: the new products join the list, the URL takes the new page number, and the block disappears after the last page. Without JavaScript, and for a click with a modifier key, the button is a link to the next page.
+
+  A new block, "Load previous", loads the page before the first loaded page. Put it above the product listing: it shows only when a visitor opens a listing on a later page, and the products that the visitor looked at stay in place.
+
+  `LoadMore` in ui-kit has the new props `href`, `hasMore`, `invalid`, `errorMessage` and `statusText`. The new component `LoadPrevious` has the same set with `hasPrevious`. Both show an error line after a failed load, announce the result to a screen reader, and keep the keyboard focus across the load.
+
+  Both blocks need a product query with a limit. A query with no limit shows no control.
+
 ## [2.43.0] - 2026-11-30
 
 ### Minor Changes
