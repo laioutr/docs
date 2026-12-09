@@ -11,14 +11,37 @@ seo:
   description: Newsletter signup popup content preset for the PopUp shell.
 sitemap:
   loc: /laioutr-ui/cms/popups/pop-up-newsletter
-  lastmod: 2026-05-15
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui/src/runtime/components/PopUpNewsletter/PopUpNewsletter.vue
+    - packages/ui-app/src/runtime/app/block/BlockPopUpNewsletter.vue
+    - packages/ui-app/src/runtime/app/composables/useNewsletterSubscription.ts
+  entries:
+    - "@laioutr-core/ui@2.36.0#breaking-emailinputform-no-longer-simulates-a-submission-i"
+    - "@laioutr-app/ui@2.36.0#breaking-the-newsletter-signup-section-and-the-newsletter-p"
 ---
 
 ## Overview
 
 `PopUpNewsletter` is the newsletter-signup popup content preset. It composes a `TextGroup` (optional icon, caption, heading, body), an `EmailInputForm`, and an optional fine-print hint. It owns no dialog chrome of its own. Drop it into [`PopUp`](/laioutr-ui/cms/popups/pop-up)'s default slot for first-visit signup prompts and exit-intent popups.
+
+## Sending the subscription
+
+::since-version{version="2.36.0" packages="@laioutr-core/ui" changelog="ui"}
+::
+
+`PopUpNewsletter` runs no request of its own. It passes the `state` prop to its [`EmailInputForm`](/laioutr-ui/cms/newsletter/email-input-form#submitting-the-email) and forwards the form's `submit` (with the email) and `reset` events. Your handler sends the address and sets `state`.
+
+In Studio, the Newsletter Pop-up block sends the address through the [`newsletter/subscribe` action](/frontend/api-reference/newsletter/actions) and shows the success, neutral (already subscribed) or error message from its answer.
+
+::warning
+Before 2.36.0 the block showed success and sent the address nowhere. Now a storefront with no app that implements `newsletter/subscribe` shows the error message to every visitor who signs up.
+::
 
 ## Key Business & UX Benefits
 
