@@ -3,9 +3,16 @@ title: Client Environment
 description: The clientEnv object every handler receives — what the browser sends, what the server resolves it into, and why the two are different types.
 sitemap:
   loc: /frontend/orchestr/client-env
-  lastmod: 2026-07-24
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 0.9
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/orchestr/src/runtime/server/imports/runQuery.ts
+  entries:
+    - orchestr@0.89.0#an-apps-server-code-can-run-another-apps-query-with-runqu
 ---
 
 Every query, link, action, and component resolver receives a `clientEnv` argument describing the request's environment: which language, which market, which currency, and whether this is a content preview.
@@ -112,7 +119,7 @@ Read it back on the server as `clientEnv.custom?.abVariant` — and validate it 
 
 ```ts
 const clientEnv = resolveClientEnv(event, rawClientEnvFromRequest);
-await runQuery(Token, args, clientEnv, event);
+await runQuery(Token, input, { event, clientEnv });
 ```
 
 Every orchestr endpoint does this before dispatching. If you write your own endpoint that runs orchestr handlers, you must too — passing a hand-built object skips the gate.

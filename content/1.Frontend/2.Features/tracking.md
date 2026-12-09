@@ -14,18 +14,20 @@ docsSync:
   commit: 5b6c72624fff
   sources:
     - packages/frontend-core/src/runtime/app/analytics/destinations/transport.ts
-    - packages/frontend-core/src/runtime/app/analytics/destinations/TransportRejection.ts
+    - packages/canonical-types/src/analytics/ecommerce/select-search-suggestion.event.ts
     - packages/frontend-core/src/runtime/app/analytics/destinations/batchedDestination.test.ts
     - packages/frontend-core/src/runtime/app/analytics/types.ts
     - packages/frontend-core/src/runtime/app/imports/analytics.ts
     - packages/frontend-core/src/runtime/app/analytics/analyticsBus.ts
-    - packages/frontend-core/src/runtime/app/plugins/analytics.client.ts
     - packages/app-ai-commerce/src/runtime/app/shopperEventsDestination.ts
+    - packages/frontend-core/src/runtime/server/imports/trackServerAnalytics.ts
   entries:
     - frontend-core@0.89.0#apps-can-register-a-batched-consent-gated-browser-destinati
     - frontend-core@0.91.0#an-analytics-destination-can-set-preserveids-true-when-it
     - frontend-core@0.53.0#an-app-can-now-shape-an-analytics-event-per-destination
     - frontend-core@0.42.0#breaking-consent-is-reported-as-processing-purposes-rat
+    - frontend-core@0.90.0#server-code-can-track-an-analytics-event-it-learned-of-itsel
+    - canonical-types@0.47.0#a-new-analytics-event-selectsearchsuggestion-ecommerce
 
 ---
 
@@ -41,7 +43,7 @@ Laioutr centralises how events — page views, add to cart, purchase, search —
 The layer lives in **@laioutr-core/frontend-core**, so `useAnalytics()` is auto-imported in any Laioutr frontend. It works together with [consent management](/frontend/features/consent-management), which supplies the visitor's choices.
 
 ::note
-Analytics is browser-only in v1. `track()` called during SSR is ignored, with a warning in development.
+`track()` is browser-only: called during SSR it is ignored, with a warning in development. Server code that learns of an event itself tracks it with [`trackServerAnalytics`](#tracking-an-event-from-the-server).
 ::
 
 ## Emitting an event
@@ -80,7 +82,7 @@ Tokens are typed, versioned and namespaced `<namespace>/<name>`.
 | Package | Namespace | Events |
 | --- | --- | --- |
 | `@laioutr-core/core-types/analytics` | `web/*` | `page_view`, `impression`, `element_click`, `scroll_depth`, `video_progress`, `experiment_viewed`, `share`, `generate_lead`, `login`, `sign_up`, `logout` |
-| `@laioutr-core/canonical-types/analytics` | `ecommerce/*` | `view_item`, `view_item_list`, `select_item`, `add_to_cart`, `remove_from_cart`, `view_cart`, `add_to_wishlist`, `remove_from_wishlist`, `begin_checkout`, `add_shipping_info`, `add_payment_info`, `purchase`, `refund`, `search`, `view_search_results`, `view_promotion`, `select_promotion` |
+| `@laioutr-core/canonical-types/analytics` | `ecommerce/*` | `view_item`, `view_item_list`, `select_item`, `add_to_cart`, `remove_from_cart`, `view_cart`, `add_to_wishlist`, `remove_from_wishlist`, `begin_checkout`, `add_shipping_info`, `add_payment_info`, `purchase`, `refund`, `search`, `view_search_results`, `select_search_suggestion`, `view_promotion`, `select_promotion` |
 
 Define your own with `defineAnalyticsEventToken` when nothing fits. Use your app's own namespace so it cannot collide with the platform vocabulary:
 
@@ -408,6 +410,34 @@ export default defineEventHandler(async (event) => {
 ```
 
 Both cookies are written only under the `analytics` purpose, so an empty result means the visitor has not granted it, not that something is misconfigured.
+
+### Tracking an event from the server
+
+::since-version{version="0.90.0" packages="@laioutr-core/frontend-core" changelog="frontend"}
+::
+
+Some events never pass through a browser, such as an order a shop reports by webhook. Server code tracks those with `trackServerAnalytics`, auto-imported in server code. The event reaches the same `subscribeToAnalytics` listeners as one the browser posted:
+
+```ts [server/routes/webhook.ts]
+import { Purchase } from '@laioutr-core/canonical-types/analytics';
+
+await trackServerAnalytics(Purchase, purchase.payload, {
+  consent: purchase.consent,
+  contexts: purchase.contexts,
+  time: purchase.time,
+  requestEvent: event,
+});
+```
+
+`consent` is the consent snapshot you vouch for, for example the decision the shopper's cart carried. Each listener still receives the event only when that snapshot grants the purposes it declared. `requestEvent` is the H3 event of the request you are handling. `contexts`, `time` and `id` are optional: without them the event has no contexts, its time is when it was tracked, and it gets a new id.
+
+The promise resolves to `{ status, delivered }`:
+
+| `status` | Meaning |
+| --- | --- |
+| `accepted` | At least one listener for this event type has its purposes granted and was called; `delivered` counts them. |
+| `rejected` | No listener for this event type has its purposes granted by `consent`, or none listens to it. |
+| `invalid` | The payload does not match the token's schema. The event is dropped with a warning. |
 
 ## Debugging
 
