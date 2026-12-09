@@ -348,7 +348,7 @@ For CDN caching to work, the SSR HTML for a given URL (and locale/market) must b
 The third caching layer lives in the browser. When Orchestr returns entity data during a page load, resolved **entity components** are stored in the **client store of Orchestr**.
 
 ::warning
-Since Orchestr 0.93.0 the client store is no Pinia store. `useOrchestrStore()` returns a plain object: the Pinia API of the store (`$patch`, `$subscribe`, `$onAction`, `$state`, `storeToRefs(useOrchestrStore())`) no longer exists, and the server render hands its answers to the browser in `nuxtApp.payload.orchestr` in a private format, no longer in `nuxtApp.payload.pinia.orchestr`. See the [Orchestr changelog](/getting-started/changelogs/orchestr-changelog) for every change and the migration.
+Since Orchestr 0.93.0 the client store is no Pinia store. `useOrchestrStore()` returns a plain object: the Pinia API of the store (`$patch`, `$subscribe`, `$onAction`, `$state`, `storeToRefs(useOrchestrStore())`) no longer exists, and the server render hands its answers to the browser in `nuxtApp.payload.orchestr` in a private format, no longer in `nuxtApp.payload.pinia.orchestr`. See [Client store](/frontend/orchestr/client-store) for what the store offers today and the migration.
 ::
 
 ### How it works
