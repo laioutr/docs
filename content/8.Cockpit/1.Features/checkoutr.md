@@ -1,0 +1,130 @@
+---
+title: Checkoutr
+description: Work with Checkoutr in the Cockpit. Follow orders and refund, capture or cancel them, see payment and shipping methods per market, set up the checkout per environment and market, and connect process systems.
+seo:
+  title: Checkoutr | Cockpit
+sitemap:
+  loc: /cockpit/features/checkoutr
+  lastmod: 2026-12-09
+  changefreq: monthly
+  priority: 0.8
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/app-checkoutr/laioutr.manifest.json
+    - apps/checkoutr-api/admin/src/messages/en.json
+    - apps/checkoutr-api/admin/src/features/orders/OrderPage.tsx
+    - apps/checkoutr-api/admin/src/features/settings/SettingsPage.tsx
+    - apps/checkoutr-api/admin/src/features/api/ApiAccessPage.tsx
+    - apps/checkoutr-api/src/plugins/payments/manifest.json
+    - apps/checkoutr-api/src/plugins/shipping-table/manifest.json
+    - apps/cockpit/src/plugins/checkoutr/manifest.json
+  entries:
+    - checkoutr@2026-12-08#larry-and-your-own-ai-assistant-over-mcp-can-now-do-in-check
+    - checkoutr@2026-12-07#process-systems-that-receive-every-webhook-type-now-also-get
+    - checkoutr@2026-12-07#moving-between-checkoutrs-pages-in-the-menu-no-longer-reloa
+---
+
+## Checkoutr
+
+**Checkoutr** is the project's own checkout. In the Cockpit you follow its orders, act on them, see which payment and shipping methods each market offers, and set the checkout up. What Checkoutr is and what it does for buyers is described on the [Checkoutr product page](/offering/products/checkout).
+
+Open Checkoutr in the project sidebar under **Checkout**, or go to [Checkoutr](https://cockpit.laioutr.cloud/o/_/p/_/appadmin/checkoutr). Its pages are **Overview**, **Orders**, **Payments**, **Shipping and tax**, **Apps**, **API and agents**, **API access**, **Buyer data**, **Settings** and **Health**.
+
+Every page shows the environment you chose in the Cockpit's menu. To look at another environment, switch it there. An environment appears once the Checkoutr app is installed in it and the project's license includes Checkoutr; until then the page says it is not shown here.
+
+### Who may do what
+
+| Who | What they can do |
+| --- | --- |
+| Content Manager and above | See the checkout: every page except **API access** and **Buyer data** |
+| Project Manager and above | Also refund, capture, cancel, create payment links and change the settings |
+| Developer and above | Also open **API access**: add process systems, issue API tokens and set webhooks |
+| Owner | Also connect payment apps and export or erase a buyer's data |
+
+### Get Checkoutr
+
+Add Checkoutr to a project in the Marketplace. Adding it installs its storefront app, and **Open** leads to its **Overview**. The next deployment connects the storefront to Checkoutr; nobody types a key or an address. Then set up the environment's markets (see [Markets](/cockpit/features/markets)), shipping, tax and at least one payment method.
+
+### Overview
+
+**Overview** says whether the checkout of this environment is ready and what needs you:
+
+- **Setup** checks that the storefront is connected, that every market has a shipping method, that a payment app is installed and connected, that at least one payment method is ready, that a tax source is set, and whether a process system is connected.
+- **Needs attention** lists partially paid orders, payment methods that are not ready, authorized payments close to their capture deadline, events a receiving system did not take, and paid orders the process system has not acknowledged.
+- Tiles show **Orders today**, the **Completion rate** from cart to order, **Open payments** and **Not acknowledged**.
+- **Latest orders**, a **Checkout funnel** over the last days, and the **Connections** to payment apps, tax sources and discounts.
+
+Payments in production are live; every other environment takes test payments only.
+
+### Orders
+
+**Orders** lists every order of the environment with its **Payment**, **Fulfilment** and **Process system** state. Filter by **All**, **Pending payment**, **Paid**, **Not acknowledged**, **Partially fulfilled**, **Expired**, **Partially paid** or **Cancelled**. **Export** writes the newest orders under the filter, at most 5,000, into a CSV file with each buyer's name, after you confirm. The export is recorded in the audit log.
+
+An order's page shows its lines and totals, the buyer and addresses, its payments, shipping groups, tax, a withdrawal if one was declared, and a **Timeline** of everything that happened, including each order email and whether it was sent. States are derived from the payments and from the process system's reports; nobody sets them by hand.
+
+Whoever may act on orders finds these buttons on the order's page. Each opens a dialog that says what will happen, and nothing moves until you confirm:
+
+- **Refund** sends an amount back to the buyer through the payment apps that took it. A refund cannot be undone.
+- **Capture** captures an amount of what the buyer authorised. What is captured can only be refunded.
+- **Cancel** refunds everything the order took, or releases what is only authorised, and cancels the order. A cancelled order cannot be paid again.
+- **Payment link** creates a payment for what the order has not taken yet. You copy the link and send it to the buyer; the order is paid once they pay it.
+
+A refund that a payment app has not confirmed can be sent again with **Send again**. Use **Mark as not refunded** only after you checked in the payment app that no money went back; its amount can then be refunded again.
+
+### Payments
+
+**Payments** shows, per market, which payment methods a buyer is offered, in which order, from which app, and whether each is ready. It also shows each market's **Capture timing** and the connected **Payment apps**. The page is read only: methods are brought in and activated in the payment apps, and the capture timing is set under **Settings**.
+
+### Apps and payment apps
+
+**Apps** lists the extension points of the checkout, what serves each, and the installed apps with how many of their methods are ready. **Open app** opens an app's own page.
+
+On a payment app's page, an Owner connects the app through the provider's own pages; nobody types a key. **Set up Laioutr Payments by Mollie** opens a new account for your business; **Connect my existing account** connects one you already have. You finish at the provider in a new tab, come back, and confirm the account with **Confirm connection**. The page then shows the connection, whether it takes test or real payments, its **Methods and readiness** with **Fix at the provider** for a method that is not ready, and the **Payouts** of the last 90 days. **Refresh** reads the state again. **Disconnect** removes the app's methods from this environment's checkout at once; payments already taken stay as they are.
+
+### Shipping and tax
+
+**Shipping and tax** shows the shipping methods each market offers, how several deliveries are priced, where each line's tax comes from, the tax registrations, the tax classes and the Tax Basic rates. **Edit settings** leads to **Settings**.
+
+### Settings
+
+**Settings** holds the checkout's settings in the tabs **General**, **Payments**, **Shipping**, **Tax** and **Discounts**, plus **JTL-Wawi**, which matters only once JTL-Wawi is linked on **Apps**. Under **Settings of**, choose the environment or one of its markets. A market inherits a setting from the environment until it overrides it; a list such as the shipping methods is overridden as a whole. Each group is saved on its own. Switching to another market with unsaved changes asks you first.
+
+- **General**: the **Checkout type**, whether a market's **Prices** include tax, **Guest checkout**, the **Order numbers** (a **Prefix** and which number leads) and the **Shop name** used in the order emails. Order emails go through the project's [Email channel](/cockpit/features/channels).
+- **Payments**: the **Capture timing**, **Immediately**, **Manually, on the order** or **At shipment**. An order keeps the timing it was placed under.
+- **Shipping**: what the buyer pays when an order is split into several deliveries, what a method's free-from value is compared with, and the **Shipping methods**. Each method has a **Name**, a **Price** and **Currency**, a **Free from** value or **Never free**, what it **Carries**, the countries it **Delivers to**, a delivery estimate in working days and, if you like, a **Carrier**. Without a method that carries a line, that line cannot be ordered.
+- **Tax**: the **Tax classes**, the **Tax Basic** switch with its rates per country, and the **Registrations** (an own VAT ID or a One Stop Shop registration).
+- **Discounts**: how discount amounts are allocated and handed on, and who calculates discounts.
+
+On **Tax** and **Discounts** you can also set a remote source: a service of your own that answers the tax of a line, or the promotions and codes of a cart. Type its https address and key, then **Test typed** to check them before you **Save source**; **Test** checks the source already held. The key is never shown again; **Replace key** and **Remove** ask for confirmation first.
+
+### API and agents
+
+**API and agents** lists what Larry Copilot and your own AI assistant over MCP may do in Checkoutr, and which role each action needs. They act as the person they work for, and a change runs only once that person confirms it. A payment link they create is copied on the order's page. See [Larry Copilot](/larry-ai).
+
+### API access
+
+**API access** is where a Developer or Owner connects the environment's process systems, such as an ERP, an order management system or a warehouse. They read paid orders and report shipments and cancellations through Checkoutr's REST API.
+
+- **Add a process system** with a name, for every market or only some. The markets are chosen once and cannot be changed later.
+- **Issue token** gives the system an API token with the scopes you choose and a validity in days. A token that captures or refunds needs **Amount limits** per call and per day. The token is shown once; copy it then.
+- **Webhook** sets the https address that receives the webhook types you choose, signed as Standard Webhooks. **New secret** replaces the signing secret.
+- The webhook deliveries are listed with their status. A delivery given up on can be sent again with **Send again**; the system may receive it twice and drops the repeat by its webhook id.
+- **Revoke** ends a token, and **Remove system** revokes all of its tokens and stops its webhook. Neither can be undone.
+
+A process system that an installed app connected is shown as managed by that app and is changed through the app, not here.
+
+### Buyer data
+
+When a buyer asks what the checkout holds of them, or asks for erasure, an Owner finds them on **Buyer data** by the email they ordered with. **Export** gives a file of their orders and carts. **Erase** removes their carts and keeps their orders without their name, email or street. Erasing cannot be undone.
+
+### Health
+
+**Health** shows whether the checkout's data can be read, whether actions reach the Cockpit's audit log and whether storefronts can prove they belong to the project. It lists the **Capture deadlines** of authorized payments, **Handover issues** with events a receiving system did not take, and failing **Webhooks**.
+
+### Related pages
+
+- [Checkoutr product page](/offering/products/checkout)
+- [Checkout](/checkout) for developers
+- [Checkoutr changelog](/getting-started/changelogs/checkoutr-changelog)
