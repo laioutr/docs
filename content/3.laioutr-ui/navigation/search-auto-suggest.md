@@ -17,11 +17,21 @@ seo:
   description: Responsive header search with real-time autocomplete suggestions.
 sitemap:
   loc: /laioutr-ui/navigation/search-auto-suggest
-  lastmod: 2026-05-13
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
 aliases:
   - /laioutr-ui/navigation/searchoverlayinput
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui/src/runtime/components/SearchAutoSuggest/SearchAutoSuggest.vue
+    - packages/ui/src/runtime/components/SearchAutoSuggest/types.ts
+    - packages/ui/src/runtime/components/SearchAutoSuggest/constants.ts
+    - packages/ui/src/runtime/components/HeaderShop/HeaderShop.vue
+  entries:
+    - "@laioutr-core/ui@2.41.0#searchautosuggest-emits-selectsuggestion-index-for-a"
 ---
 
 ## Overview
@@ -40,6 +50,19 @@ Suggestion data is supplied externally, so the component composes cleanly with a
 :::tip
 Pro-Tip from Larry: Treat `SearchAutoSuggest` as the single header search entry point. `HeaderShop` mounts it once, so you do not need to recompose it per page.
 :::
+
+## Picking a suggestion
+
+::since-version{version="2.41.0" packages="@laioutr-core/ui" changelog="ui"}
+::
+
+Each suggestion is a link. A click on it opens the link, and so does Enter on the highlighted suggestion. With a suggestion highlighted, Enter opens that suggestion and does not emit `search` for the typed text.
+
+Both ways emit `select` with the picked `SearchSuggestion` and its index in `suggestions`, counted from 0. The link does the navigation, so listen to `select` only to report the pick, for example as an analytics event. `HeaderShop` forwards `select` with the same arguments.
+
+A `SearchSuggestion` has `text`, `href` and an optional `type`: the entry's kind, such as `query-suggestion` or `brand`. Fill `type` when you report picks, since an event about a pick usually needs it.
+
+The dropdown shows its loading state and its "no results" state only once the trimmed search term has at least 3 characters (`SEARCH_SUGGESTIONS_MIN_LENGTH`). Ask your backend for suggestions from the same length, so the dropdown never says "no results" for a term you did not search.
 
 ## Feature List
 
