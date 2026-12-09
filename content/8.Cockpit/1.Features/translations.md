@@ -28,7 +28,7 @@ docsSync:
 
 Changes to languages reach the storefront with the environment's next deployment. Until then the page says **Your changes take effect with the next deploy** of the environment, and whoever may deploy it can start that deployment from the notice.
 
-To have your content machine-translated into these languages, see [Translatr](/offering/products/translatr).
+To have your content machine-translated into these languages, see [Translatr](/cockpit/features/translatr).
 
 ### Overview
 

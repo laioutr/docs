@@ -1,72 +1,95 @@
 ---
 title: Apps
-description: Apps overview with category tabs, integration cards, and the details modal for each app.
+description: The apps connected to a project, where each one runs, and how to find, check and add new ones from the Marketplace.
 seo:
   title: Apps | Cockpit
 sitemap:
   loc: /cockpit/features/apps
-  lastmod: 2026-04-09
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 0.8
-
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - apps/cockpit/src/plugins/appcatalog/ui/ConnectedApps.tsx
+    - apps/cockpit/src/plugins/appcatalog/ui/AppCatalog.tsx
+    - apps/cockpit/src/plugins/appcatalog/ui/AppCard.tsx
+    - apps/cockpit/src/plugins/appcatalog/ui/InstallDialog.tsx
+    - apps/cockpit/src/plugins/appcatalog/ui/MarketplacePage.tsx
+    - apps/cockpit/src/features/project/integrations/ui/IntegrationDetailsModal.tsx
+    - apps/cockpit/src/lib/app/manifest.json
+    - apps/cockpit/messages/en.json
+  entries:
+    - cockpit@2026-10-14#a-projects-apps-page-shows-the-apps-connected-to-it-browse
+    - cockpit@2026-10-22#find-and-add-apps-in-the-marketplace-for-the-project-and-en
+    - cockpit@2026-10-01#installing-an-app-asks-checks-compatibility-then-links-to
+    - cockpit@2026-10-01#installing-an-app-asks-first-and-says-whether-it-fits-the-en
+    - cockpit@2026-10-01#an-app-that-does-not-fit-the-environment-shows-a-greyed-add
+    - cockpit@2026-11-30#when-an-app-would-add-something-another-app-in-the-environme
 ---
 
 ## Apps overview
 
-In the project sidebar, **Apps** opens the integrations catalog (route: `/integrations` in the Cockpit app). This page is the central place to **discover connector apps and UI libraries** that extend your storefront.
+In the project sidebar, **Apps** opens the apps connected to the project (route: `/integrations` in the Cockpit app). An app is connected once it is installed in at least one of the project's environments. New apps are found and added in the organization's **Marketplace**, which this page links to.
 
 ### Layout
 
-- **Title and short description** explain the purpose of the page.
-- The **Larry** assistant entry point may be available on this page (when enabled for your workspace).
+- The line above the title names the project and the environment you are working in.
+- The subtitle explains how licenses and environments relate: the license is bought once per project, and each environment decides which licensed apps run there.
 
-### Category tabs
+### Connected apps
 
-Apps are grouped into tabs by category, for example:
+The table lists every connected app with four columns:
 
-- **Ecommerce**
-- **Tracking**
-- **Performance**
-- **Search**
-- **Optimize**
-- **NPS**
+- **App**: the app's name, its package name and its vendor.
+- **License · project**: **Licensed** or **No license**.
+- **In** followed by the environment's name: whether the app runs in the environment you are working in, **Active** or **Off**, with the actions for it.
+- **Active in**: every environment of the project that runs the app.
 
-Some tabs (e.g. recommendations, CMS) may be **disabled** or placeholder while those categories are not yet available—matching what you see in the product.
+Actions in the environment column:
 
-Within each tab, apps appear as **cards in a grid**.
+- **Configure** opens **Package Management** with the app's settings open. See [Configuration](/cockpit/features/configuration).
+- **Deactivate** asks first. The app is removed from the environment with its next deployment; its license stays with the project, and its settings in other environments are kept. An app that is part of the platform, or that another installed package needs, cannot be deactivated, and the dialog says why.
+- **Activate** adds an app that runs elsewhere in the project to this environment, at the version it runs there. It opens the same install dialog as the Marketplace (see below).
+- **Get license** appears for an app without a license that does not run here. It opens the **Apps** tab of the Marketplace.
 
-### Integration cards
+Activating and deactivating needs the **Developer** role on the environment. If no app is connected yet, the page says so and points you to the App Store.
 
-Each card typically shows:
-
-- **Logo and name** of the integration.
-- **Short description** of what the app does.
-- **Status badges** when an app is coming soon, planned, or otherwise not generally available.
-- **Private** badge when access to the app is restricted.
-
-Actions on the card:
-
-- **Install** — starts installation when the app is available; disabled when the app is not yet available.
-- **Installed** — shown when the app is already connected to the project.
-- **Details** — opens the **details** experience for that app (see below).
-
-### Pricing note
-
-A callout at the bottom explains that **Laioutr does not charge** for listed integrations on top of your plan; your existing **license fees with the vendor** still apply. A **Contact us** action links to email support if you need an integration that is not listed.
+Below the table, the **App Store** card counts the apps ready to license for the project, and **Browse** opens the Marketplace's **Apps** tab for this project and environment. **Activation per environment** reminds you to test an app in a staging environment before production activates it.
 
 ---
 
-## App details (on the same overview)
+## Finding apps in the Marketplace
 
-Click **Details** on a card to open a **modal** with richer information—there is no separate full-page “app URL” for every integration; overview and details are tied to the same **Apps** screen.
+The [Marketplace](https://cockpit.laioutr.cloud/o/_/appcatalog/marketplace) is an organization page, described under [Marketplace](/cockpit/features/marketplace). Its **Apps** tab lists the apps one environment of a project can get. Under **Checking for**, choose the project and, when it has several, the environment; every card is checked against that choice.
 
-The modal usually includes:
+### Categories and filters
 
-- **Header** with logo and app name.
-- **Screenshots** when the app provides preview images.
-- **Pricing** — short note that installation from Laioutr’s side is free; vendor fees may still apply.
-- **Links** — documentation, source repository, or other URLs provided for the app (labels such as “Documentation” or “Source code” depend on link type).
-- **Developer / vendor** — name with a link to the vendor’s site.
-- **Long description** rendered from the app’s description content.
+- Apps are grouped into category tabs: **All**, one tab per category, and **Other** for apps in no category.
+- **Search apps** searches names, descriptions, package names and vendors.
+- Filters such as the shop system narrow the list; each starts at "any".
+- **In my license** keeps only the apps the project's license covers.
+- Apps made for another shop platform than the environment's are hidden; a switch below the list shows them, with their count.
 
-Close the modal to return to the tabbed overview.
+Only apps that can be installed are listed. Installed apps come first.
+
+### App cards
+
+Each card shows the app's logo, name, vendor, package name and short description, and the shop platforms it **Works with** when it names any. Depending on the app and the environment, the card shows:
+
+- **Installed in** the environment, with **Manage** to open it in Package Management.
+- **Needs** followed by the license the app requires, with a way to get it where the Marketplace can sell it.
+- **Does not fit** the environment, when the install check finds something certain to break. The add button is greyed out and names the reason when you point at it.
+- **Add to** followed by the environment's name, when you may install apps there.
+- **Details** opens a modal with the app's screenshots, its links (such as **Documentation** or **Source Code**) under **Additional details**, the **Vendor** with a link to its site, and the long description. **Close** returns to the list.
+
+## Adding an app
+
+**Add to** (or **Activate** on the Apps page) opens a dialog titled **Install** followed by the app and the environment. It explains that the Cockpit checks whether the app fits what the environment already runs: its Laioutr Core, its shop platform and its other apps. **Check compatibility** gives one of three answers:
+
+- **Compatible with this environment.** **Install** is offered.
+- **Some things cannot be checked. It may not work here.** Each open point is listed, for example an app made for a shop platform while the environment has none yet, a Laioutr Core version that does not match the environment or another app, or another app that already provides the same capability, such as bot protection. Tick **I understand the risk and want to install it anyway** to enable **Install**.
+- **This app cannot be installed here.** For example the app is made for another shop platform, the environment already has a commerce connector, or the license refuses it. **Install** stays disabled.
+
+Once installed, the dialog says the next deployment of the environment installs the app. It offers **Deploy** for the environment, **Configure** when the app has settings to fill in, and **Open Package Management**. Nothing reaches the storefront until the environment is deployed.

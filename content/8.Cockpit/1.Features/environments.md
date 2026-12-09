@@ -5,9 +5,27 @@ seo:
   title: Environments | Cockpit
 sitemap:
   loc: /cockpit/features/environments
-  lastmod: 2026-09-24
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 0.8
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - apps/cockpit/src/plugins/environments/ui/EnvironmentCard.tsx
+    - apps/cockpit/src/plugins/environments/ui/EnvironmentDetailPage.tsx
+    - apps/cockpit/src/plugins/environments/ui/EnvironmentVersionsCard.tsx
+    - apps/cockpit/src/plugins/environments/ui/EnvironmentAppsCard.tsx
+    - apps/cockpit/src/plugins/environments/ui/PromoteDialog.tsx
+    - apps/cockpit/src/plugins/environments/business/PromotedVersions.ts
+    - apps/cockpit/src/plugins/campaigns/ui/EnvironmentCardCampaign.tsx
+    - apps/cockpit/messages/en.json
+  entries:
+    - laioutr@2026-10-30#the-environments-page-shows-each-environments-campaign-as-a
+    - laioutr@2026-10-16#an-app-in-package-management-can-follow-latest-and-update-on
+    - cockpit@2026-11-26#an-apps-settings-open-in-one-place-the-configure-panel-in
+    - laioutr@2026-09-23#copying-app-versions-between-environments-now-carries-what-t
+    - laioutr@2026-09-24#copying-into-an-environment-says-when-app-versions-cannot-mo
 
 ---
 
@@ -19,7 +37,11 @@ Open **Environments** from the project sidebar. The overview lists every environ
 
 ### What you see
 
-Each card shows the environment's **address**, how new platform versions reach it, and whether its apps are still configured exactly as production's. **Deploy** starts a build for that environment; **History** opens its deployments. **Open** visits the storefront it serves.
+Each card shows the environment's **Address**, which opens the storefront it serves (until its first build has succeeded the card says **Not deployed yet**), how **Updates** of the platform reach it, how its versions compare with production under **Against main**, and its **Last deployment**. A **Campaign** line names the [campaign](/cockpit/features/campaign-manager) the environment shows, with **Change campaign** and, where possible, **Roll back** for the roles that may deploy. When its apps are still configured exactly as production's, **Connections** says **Same as production**.
+
+**Edit** opens the environment's page. **Work in** followed by its name switches the Cockpit to that environment.
+
+The environment's page has **Appearance**, **Copy into this environment**, **History**, which opens its deployments, and **Deploy**, which asks you to confirm and names the environment first.
 
 When the allowance still has room, an **Add an environment** card offers to create one.
 
@@ -29,10 +51,12 @@ When the allowance still has room, an **Add an environment** card offers to crea
 
 The name becomes part of the address. You can rename the environment later, but its address stays as it was created.
 
+If you may deploy, you can choose to deploy the environment once it is created. Its address answers when that build finishes.
+
 ::callout{type="warning"}
 A new environment copies production's **app settings, including the connection to your shop**. Anything it writes—orders, customers, carts—reaches the live shop. There is no way to point an environment at a different shop yet.
 
-The environment's page warns you for as long as its apps stay configured that way.
+The environment's page warns you under **Worth knowing** for as long as its apps stay configured that way.
 ::
 
 Search engines are told not to index any environment that is not production, so a rehearsal storefront cannot turn up in search results.
@@ -45,26 +69,28 @@ Some things belong to the **project** rather than to an environment, so every en
 
 ## Versions
 
+Versions and apps are managed in **Package Management**: open it under **Settings** in the project sidebar, or with **Open Package Management** on the environment's page. Saving there decides what the next deployment installs; it never starts one. On production, saving asks you to confirm first.
+
 ### Platform version
 
-**App and core versions** on the environment's page sets how new platform versions reach it:
+The **Laioutr Core** card sets how new platform versions reach the environment, under **How new versions arrive**:
 
-- **Pinned** — it stays on the version you chose until you change it.
-- **Follow a tag** — the next build installs whatever the tag points at that day.
+- **Pinned**: it stays on the version you chose until you change it.
+- **Follow a tag**: the next build installs whatever the tag points at that day.
 
-The card shows what the environment is **set to** and what its last build **actually installed**. When those differ, it offers to pin to what was built.
+The card shows the version the environment is set to and what its last build installed (**Last built**). When the registry serves a newer version, it shows **Update available** and **Update to** that version.
 
 ### App versions
 
-Each app carries its own version per environment, so **stage** can run a newer app than production while you check it. Versions the environment's platform cannot install are listed and greyed out with the reason—the next step for those is the platform version, not the app.
+Each app carries its own version per environment, so **stage** can run a newer app than production while you check it. An app is either pinned to a version or follows a tag, so that each deploy installs what the tag points at. Versions the environment's platform cannot install are listed and greyed out with the reason; the next step for those is the platform version, not the app.
 
 ### Adding and removing apps
 
-**Apps** lists what the environment carries. **Add an app** searches the catalogue; the trash icon marks one for removal; the version dropdowns move one to another release. Nothing is written until you press **Save**, so several changes are applied as one. Saving changes what the **next deployment** installs; it does not change the running site.
+**Apps & Libraries** lists what the environment carries. **Add from catalog** searches the catalogue; **Remove from this environment** marks one for removal; the version dropdowns move one to another release. Nothing is written until you press **Save**, so several changes are applied as one; **Discard changes** drops them. Saving changes what the **next deployment** installs; it does not change the running site. To find new apps and check whether they fit, see [Apps](/cockpit/features/apps).
 
 ### App settings
 
-The settings an installed app asks for, such as its shop domain or API token, are entered per environment under [Configuration](/cockpit/features/configuration).
+The settings an installed app asks for, such as its shop domain or API token, are entered per environment in the app's **Configure** panel in Package Management. See [Configuration](/cockpit/features/configuration).
 
 ## Copying between environments
 
@@ -72,9 +98,9 @@ The settings an installed app asks for, such as its shop domain or API token, ar
 
 You choose what travels—pages and sections, app versions and the platform version, app settings, markets and languages, redirects. The address is never carried; each environment keeps its own.
 
-Promoting into production asks you to type the project's name first.
+Promoting into production asks you to type the project's name first. If you may deploy, you can choose to deploy the target once the copy is done.
 
-App versions travel as **what the source last built with**, not what it is set to. An environment that follows a tag has no fixed version to give, so promoting it is refused rather than removing the target's pin.
+App versions travel as **what the source last built with**, not what it is set to, so a source that follows a tag hands over the versions its last build installed. If the source has no build that recorded its app versions yet, the dialog says app versions cannot be copied until you deploy the source once; everything else can be copied now.
 
 ### Undo
 
