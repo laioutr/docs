@@ -5,9 +5,21 @@ seo:
   title: Channels | Cockpit
 sitemap:
   loc: /cockpit/features/channels
-  lastmod: 2026-11-06
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 0.8
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - apps/cockpit/src/plugins/channels/README.md
+    - apps/cockpit/src/plugins/channels/const/channels.ts
+    - apps/cockpit/src/plugins/channel-email/manifest.json
+    - apps/cockpit/messages/en.json
+    - apps/cockpit/src/lib/mcp/business/McpServerRegistry.ts
+  entries:
+    - cockpit@2026-11-09#when-an-own-mailbox-refuses-the-login-the-message-now-names
+    - cockpit@2026-12-08#the-ai-tools-you-connect-over-mcp-no-longer-see-email-addres
 
 ---
 
@@ -105,6 +117,7 @@ With your own mailbox:
 
 - Emails through it are never counted toward the included emails. The protection limits below still apply.
 - If your server refuses an email, nothing is sent from Laioutr's address instead. The reason is shown in plain words on the Sender tab and in the delivery log, for example a refused login or a blocked port.
+- When your server refuses the login, check the password first: iCloud, Gmail, Yahoo and most mailboxes with two-factor login need an app-specific password here, not the password you log in with. The username is usually the mailbox's full address.
 - Confirmation links to new recipients still come from the preset Laioutr address.
 - Your domain must allow your mail server to send for it (SPF, DKIM, DMARC). Laioutr checks none of that; whether emails arrive is up to your mail provider.
 - The password is stored sealed and never shown again. Leave the field empty to keep it.
@@ -123,6 +136,8 @@ With your own mailbox:
 | Invisible bot check | Off by default. Switched on, every submission without the check's token is refused. The Essentials Mailer does not send one yet, so keep it off until it does |
 | Emails to visitors | By default at most 10 emails a day to one address a visitor typed, and 60 an hour to all visitors together. The license sets both, and they are always on |
 | Notifications to the team | By default at most 120 form notifications an hour per environment. Withdrawals are not counted here |
+| Test emails | By default at most 10 test emails a day per environment |
+| Resending from the delivery log | By default at most 20 emails resent a day per environment |
 | Report delivery failures | On by default. A bounced email, a spam complaint or an email the provider refused tells the Owners in the Cockpit and by email |
 
 **Keep emails for resending.** By default no text of any email is stored. Then an email that fails, bounces or meets a limit cannot be sent again. An Owner can switch keeping on by accepting, on behalf of the organization, that it is responsible for the personal data in the emails kept. With keeping on, the text of every email this environment sends is kept for the period the platform sets (30 days unless shown otherwise on the page), then deleted for good. Meanwhile an email can be opened and resent from the delivery log. The confirmation link to a new recipient is never kept. If the accepted text changes, nothing more is kept until an Owner accepts the new version.
@@ -176,6 +191,7 @@ The log lists every message to your people and your visitors, through any channe
 | Failed | The provider or your mail server refused it |
 | Skipped | Stopped at a limit and not sent |
 | Unknown | Handed over more than a day ago, with no outcome since. It may have arrived |
+| Check · nothing sent | A check of your own mailbox. No email was sent |
 
 Opening a message shows its delivery events. Where its text is kept, **Show text** opens it (each opening is recorded in the audit log) and **Resend** sends it again as a new entry, only while the address still receives these emails. A held email cannot be opened; it is only sent.
 
@@ -210,4 +226,4 @@ The Owners receive these through the Cockpit's notifications:
 
 ## Larry Copilot
 
-Larry Copilot reads the channels, the delivery log, the Overview and the quota of the environment you are in, and can send unsent messages or resend undelivered ones after you confirm. Email addresses are hidden from him because he runs on external models: open them on the page. Reading a kept email's text and requests about one address stay on the pages.
+Larry Copilot reads the channels, the delivery log, the Overview and the quota of the environment you are in, and can send unsent messages or resend undelivered ones after you confirm. Email addresses are hidden from him because he runs on external models: open them on the page. AI tools you connect to the project over MCP see them hidden too. Reading a kept email's text and requests about one address stay on the pages.
