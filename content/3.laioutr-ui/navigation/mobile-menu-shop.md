@@ -11,9 +11,21 @@ seo:
   description: Mobile off-canvas drawer for the shop header.
 sitemap:
   loc: /laioutr-ui/navigation/mobile-menu-shop
-  lastmod: 2026-05-15
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui-app/src/runtime/app/block/BlockMobileMenuShop.vue
+    - packages/ui-app/src/runtime/app/shared-fields/rootMenu.ts
+    - packages/ui-app/src/runtime/app/shared-mappers/menuEntries.ts
+    - packages/frontend-core/src/runtime/app/imports/useMenuItems.ts
+    - packages/ui/src/runtime/components/MobileMenuShop/RootMenu.vue
+  entries:
+    - "@laioutr-app/ui@2.33.0#menus-can-come-from-the-laioutr-cms-editors-build-a-menu-as"
+    - "@laioutr-app/ui@2.37.1#menutreeatdepth-and-the-startlevel-field-on-the-menu-blo"
 ---
 
 ## Overview
@@ -46,6 +58,20 @@ items:
   - "Shares `navigationMenuItems` with `MenuSideBySide` so a single catalog edit ships to both breakpoints"
 ---
 ::
+
+## Root Menu
+
+::since-version{version="2.33.0" packages="@laioutr-app/ui" changelog="ui"}
+::
+
+In Studio, the `BlockMobileMenuShop` block (Mobile Menu (Shop)) builds its category grid from the `Root Menu` field alone. The field takes a menu from the shop or from the `Menu` collection of the Laioutr CMS (query `navigation/menu/by-alias`). Each top-level item becomes a tile in the root grid and its children become the drill-in levels. An item's icon shows on its tile.
+
+### Start Level
+
+::since-version{version="2.13.0" packages="@laioutr-app/ui" changelog="ui"}
+::
+
+`Start Level` sets how many levels the block descends into the menu before it renders. The default `0` renders the menu as the shop or the CMS answers it, which is what a top-level navigation wants. A higher value makes every item at that depth a top-level item, which suits a menu that renders one branch, such as the section a visitor is in. A value past the deepest item leaves the grid empty.
 
 ## API Reference
 
