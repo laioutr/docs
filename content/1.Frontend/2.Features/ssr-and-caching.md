@@ -6,9 +6,28 @@ seo:
   description: How the Laioutr frontend uses SSR, how to enable CDN caching with route rules, and how to handle multi-market setups…
 sitemap:
   loc: /frontend/features/ssr-and-caching
-  lastmod: 2026-04-08
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
+changelogKeys:
+  - keepOutOfRouteCaches
+  - useOrchestrStore
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/kit/src/routeCache/keepOutOfRouteCaches.ts
+    - packages/kit/src/routeCache/withRouteCacheExceptions.ts
+    - packages/kit/src/routeCache/keepOutOfRouteCaches.test.ts
+    - packages/frontend-core/src/module/routeCacheExceptions.ts
+    - packages/frontend-core/src/module.ts
+    - packages/orchestr/src/runtime/app/stores/orchestr.ts
+    - packages/orchestr/src/runtime/app/engine/facade.ts
+    - packages/orchestr/src/runtime/app/utils/orchestrFacade.ts
+  entries:
+    - frontend@0.93.0#new-keepoutofroutecachesroutes-keeps-the-server-routes-of-a-mo
+    - frontend@0.93.0#a-broad-caching-route-rule-of-the-project-no-longer-reaches-th
+    - orchestr@0.93.0#breaking-useorchestrstore-no-longer-returns-a-pinia-store-it-r
 
 ---
 
@@ -29,7 +48,7 @@ flowchart LR
 | ------------------------- | ------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | **Orchestr Entity Cache** | Nitro server (in-process) | Query, link, and component resolver results at the entity level | Per-handler `strategy`, `ttl`, `buildCacheKey` (see [Orchestr Caching](/frontend/orchestr/caching)) |
 | **HTTP / CDN Cache**      | CDN edge or reverse proxy | Full HTML responses and API JSON responses                      | `Cache-Control` headers via `routeRules` or middleware                                              |
-| **LRU Client Store**      | Browser (Pinia-backed)    | Entity component data already loaded during the session         | Automatic; no configuration needed                                                                  |
+| **LRU Client Store**      | Browser (in memory)       | Entity component data already loaded during the session         | Automatic; no configuration needed                                                                  |
 
 ::note
 Orchestr's cache operates at the **entity component level**, not at the HTTP request level. Two different pages referencing the same product entity share cached component data on the server. This is separate from Nuxt's built-in `useFetch` / `useAsyncData` caching.
@@ -78,9 +97,40 @@ Your own server routes can also be cached by the CDN. Add `routeRules` for those
 
 The Orchestr endpoints (`/api/orchestr/...`) cannot be cached with route rules. Each answer depends on the body of the request, and an action runs for one visitor. Orchestr adds its own route rule for these paths, with `cache`, `swr` and `isr` off and `Cache-Control: private, no-store`. A broad rule such as `'/**': { isr: 3600 }` does not reach them, so you do not need a rule of your own to exclude them. Orchestr caches the results of queries on the server itself. See [Orchestr Caching](/frontend/orchestr/caching).
 
+Frontend Core does the same for its own endpoints that answer one caller: `/api/frontend/session` and the paths below it, `/api/frontend/preview-verify`, `/api/frontend/redirect-resolve`, the analytics ingest path, `/api/laioutr/**` and `/api/public/**`. Each has a route rule with `cache`, `swr` and `isr` off and `cache-control: private, no-store`. A rule of your own for a narrower path still decides for that path.
+
 ### Overriding from a module
 
 In your module's setup, extend `nuxt.options.routeRules` to add cache rules for routes your module registers. Merge with existing rules rather than overwriting the whole object so other modules' rules are preserved.
+
+### Keeping a module's routes out of route caches
+
+::since-version{version="0.93.0" packages="@laioutr-core/kit" changelog="frontend"}
+::
+
+A project can cache its pages with one rule for `'/**'`. That rule also matches the server routes of your module. Nitro's route cache then takes each of them, for every method: the handler gets no request body and no cookie, and one answer is stored for each URL. For a route that answers one visitor, depends on the body of the request, or receives a webhook, that stored answer is wrong for the next caller.
+
+Call `keepOutOfRouteCaches(routes)` from `@laioutr-core/kit` in the setup of your module, with each such route:
+
+```ts [src/module.ts]
+import { defineNuxtModule } from '@nuxt/kit';
+import { keepOutOfRouteCaches } from '@laioutr-core/kit';
+
+export default defineNuxtModule({
+  setup() {
+    keepOutOfRouteCaches(['/api/my-app/session', '/api/my-app/webhooks/**']);
+  },
+});
+```
+
+The helper adds one route rule for each given route when Nitro reads its config, so the rule also answers the rules that other modules add:
+
+- `cache`, `swr` and `isr` are `false`.
+- `cache-control` is `private, no-store`. The header reaches each answer whose handler sets no `cache-control` of its own.
+- A project rule for exactly the same path keeps its other keys, such as `cors` or other headers, and loses `cache`, `swr`, `isr` and its `cache-control`.
+- A project rule for a narrower path is not changed and still decides for that path.
+
+The second argument is the Nuxt instance. It defaults to `useNuxt()`, so the call needs no argument inside `setup`.
 
 ### Edge caching on Laioutr Cloud
 
@@ -283,7 +333,11 @@ For CDN caching to work, the SSR HTML for a given URL (and locale/market) must b
 
 ## LRU client-side store
 
-The third caching layer lives in the browser. When Orchestr returns entity data during a page load, resolved **entity components** are stored in a **Pinia-backed LRU cache**.
+The third caching layer lives in the browser. When Orchestr returns entity data during a page load, resolved **entity components** are stored in the **client store of Orchestr**.
+
+::warning
+Since Orchestr 0.93.0 the client store is no Pinia store. `useOrchestrStore()` returns a plain object: the Pinia API of the store (`$patch`, `$subscribe`, `$onAction`, `$state`, `storeToRefs(useOrchestrStore())`) no longer exists, and the server render hands its answers to the browser in `nuxtApp.payload.orchestr` in a private format, no longer in `nuxtApp.payload.pinia.orchestr`. See the [Orchestr changelog](/getting-started/changelogs/orchestr-changelog) for every change and the migration.
+::
 
 ### How it works
 

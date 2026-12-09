@@ -432,3 +432,37 @@ TableProductSpecifications:
       per locale by the `TableProductSpecificationsValue` subcomponent, with optional
       per-row `sectionName` grouping. Consumes a Product's `specifications` component
       or manually authored rows.
+
+keepOutOfRouteCaches:
+  - version: 0.93.0
+    type: added
+    changelog: frontend
+    note: >-
+      New helper in `@laioutr-core/kit`. Call it in the setup of a module to keep
+      the module's server routes out of every route cache of the project.
+
+useOrchestrStore:
+  - version: 0.93.0
+    type: changed
+    breaking: true
+    changelog: orchestr
+    note: >-
+      No longer returns a Pinia store. It returns a plain object with the methods
+      `executeQueries`, `getClientQueryResult`, `getSubjectNotFound`,
+      `invalidateQuery` and `invalidateAllQueries`, and the deprecated fields
+      `entities` and `links`.
+    migration: |
+      Remove every use of the Pinia API of the store (`$patch`, `$subscribe`,
+      `$onAction`, `$state`, `storeToRefs(useOrchestrStore())`) and every read of
+      `nuxtApp.payload.pinia.orchestr`. The server render hands its answers to the
+      browser in `nuxtApp.payload.orchestr`, in a private format.
+
+      ```ts
+      // Before: keep an entity type out of the HTML of a cached page
+      nuxtApp.hook('app:rendered', () => {
+        delete nuxtApp.payload.pinia.orchestr.entities.Cart;
+      });
+
+      // After: remove that hook, and do not run the query in the server render
+      onMounted(() => useOrchestrStore().executeQueries([cartQuery]));
+      ```
