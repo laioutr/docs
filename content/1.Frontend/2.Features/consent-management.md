@@ -6,9 +6,23 @@ seo:
   description: Laioutr's consent management abstraction gives you a single, provider-agnostic API for cookie and consent state. Use it to gate tracking and marketing scripts, and plug in your own consent provider or one of the ready-to-use apps.
 sitemap:
   loc: /frontend/features/consent-management
-  lastmod: 2026-04-27
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/frontend-core/src/runtime/shared/analytics/consentPurposes.ts
+    - packages/frontend-core/src/runtime/shared/analytics/consentPurposes.test.ts
+    - packages/frontend-core/src/runtime/app/plugins/consentClientEnv.ts
+    - packages/frontend-core/src/runtime/app/imports/consent.ts
+    - packages/frontend-core/src/runtime/server/imports/consentPurposes.ts
+    - packages/app-ai-commerce/src/runtime/server/lib/personalVisitorId.ts
+    - packages/app-ai-commerce/src/runtime/server/middleware/defineAiCommerce.ts
+  entries:
+    - frontend-core@0.89.0#a-server-handler-can-read-which-consent-purposes-the-shopper
+    - frontend-core@0.90.0#apps-can-list-the-consent-purposes-a-shopper-granted-with-th
 ---
 
 ## What the consent abstraction does
@@ -92,6 +106,43 @@ consentStore.onConsentChange((consent) => {
   }
 });
 ```
+
+## Listing the granted purposes
+
+::since-version{version="0.90.0" packages="@laioutr-core/frontend-core" changelog="frontend"}
+::
+
+`grantedPurposesOf(state)` is auto-imported beside `useConsentStore()`. It turns a `ConsentState` into the list of purposes the visitor granted, sorted, the way Frontend Core lists them itself:
+
+```ts
+const purposes = grantedPurposesOf(useConsentStore().state.value);
+// ['analytics', 'necessary']
+```
+
+A state in which every purpose is `false` gives an empty list. The store counts `necessary` as granted from the start, so a visitor who has decided nothing yet gives `['necessary']`.
+
+## Reading consent in a server handler
+
+::since-version{version="0.89.0" packages="@laioutr-core/frontend-core" changelog="frontend"}
+::
+
+Every orchestr request names the purposes the shopper granted, in the browser and during a server render alike. Frontend Core writes them into the request's client env under `custom.consentPurposes`, copied from the consent store, which a consent app may fill on the server from its cookie. Nothing is added while no purpose is granted.
+
+On the server, `consentPurposesOf(clientEnv)` reads them back. It is auto-imported in server code and returns the purposes it knows, each once; a missing or malformed claim gives an empty list.
+
+```ts [server/lib/personalVisitorId.ts]
+export const personalVisitorIdOf = (event: H3Event, clientEnv: ClientEnv, audience: OrchestrAudience | undefined) => {
+  if (audience !== 'visitor') return undefined;
+  if (!consentPurposesOf(clientEnv).includes('personalization')) return undefined;
+  return readAnalyticsIdentity(event).visitorToken;
+};
+```
+
+The AI Commerce app calls this from its orchestr `extendRequest`, which receives `event`, `clientEnv` and `audience`.
+
+::caution
+The purposes are the shopper's own claim. Use them only to decide what that one request receives, and give a personal answer only to a request whose answer reaches that one shopper (orchestr's `audience: 'visitor'`). Never give one to a request a shared cache may store.
+::
 
 ## How other features read consent
 
