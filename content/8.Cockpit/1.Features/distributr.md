@@ -103,7 +103,7 @@ Leaving a field unbound is not fatal. The feed still generates, that column is e
 
 ### Market values
 
-Some values are a decision rather than a fact about a product. They belong to the market, and every feed of that market uses them.
+Some values are a decision rather than a fact about a product. You set them on each feed, for the market it serves.
 
 - **Ships to** — the country a delivery offer applies to. Without it the offer is left out entirely, because a delivery price with no country applies nowhere.
 - **Service name** — what to call the delivery service, for example `Standard`.
