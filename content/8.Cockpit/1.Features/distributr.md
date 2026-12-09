@@ -5,15 +5,42 @@ seo:
   title: Distributr | Cockpit
 sitemap:
   loc: /cockpit/features/distributr
-  lastmod: 2026-09-17
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 0.8
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - apps/cockpit/src/plugins/distributr/README.md
+    - apps/cockpit/src/plugins/distributr/manifest.json
+    - apps/cockpit/src/plugins/distributr/templates/partner.json
+    - apps/cockpit/src/plugins/distributr/ui/FeedFormModal.tsx
+    - apps/cockpit/src/plugins/distributr/ui/FeedDetailPage.tsx
+    - apps/cockpit/src/plugins/distributr/ui/feedColumns.tsx
+    - apps/cockpit/src/plugins/distributr/ui/ChannelsPage.tsx
+    - apps/cockpit/messages/en.json
+  entries:
+    - distributr@2026-11-23#a-new-partner-channel-exports-the-product-and-variant-data-y
+    - distributr@2026-10-06#distributr-has-its-own-channels-and-feed-health-pages-beside
+    - distributr@2026-10-19#feed-list-columns-fit-their-content-each-row-shows-its-envi
+    - distributr@2026-10-01#a-paused-feeds-run-now-is-greyed-in-the-feed-list-open-the
+    - distributr@2026-10-15#distributr-comes-in-sizes-s-m-and-l-enterprise-can-be-boug
+    - laioutr@2026-10-07#ask-larry-sets-up-and-checks-product-feeds-for-you-showing
+    - laioutr@2026-10-08#ask-larry-checks-that-a-product-feed-is-ready-and-says-what
+    - laioutr@2026-09-16#a-feed-can-now-exclude-categories-brands-and-skus-by-list
 
 ---
 
 ## Distributr
 
 **Distributr** turns your catalogue into the file a marketing channel expects and publishes it at a web address that never changes. You set up one **feed** per channel and market; Cockpit reads your storefront on a schedule, writes the file, and the channel downloads it whenever it likes. Open **Distributr** from the project sidebar.
+
+| Page | What it shows |
+| --- | --- |
+| **Channels** | Where the product data of the environment goes: each channel in use with its feeds and how they run, and the channels you can connect. **Connect channel** leads to **Feeds**, where you create the feed |
+| **Feeds** | Every feed of the project in one list, with the **Environment** whose shop it reads, its last run and an actions menu per row |
+| **Feed health** | How the feeds of the environment ran in the last 30 days: the last run of each, its rows, and how many runs succeeded or failed |
 
 A feed reads the **same storefront your visitors see**, not the shop system behind it. So a product that is hidden, out of stock, or priced differently for one market appears that way in the feed too.
 
@@ -52,6 +79,7 @@ Each channel comes with a ready **template**: the columns that channel asks for,
 | AWIN | CSV | Variant |
 | idealo | CSV | Variant |
 | eBay File Exchange | Tab-separated | Variant |
+| Partner channel | CSV | Variant |
 
 Templates follow each channel's own published specification — including the column names that look misspelled but are not. idealo really does read `decription`, and correcting it breaks the import.
 
@@ -59,18 +87,26 @@ Templates follow each channel's own published specification — including the co
 Some channels also offer an older **legacy** template, kept for accounts already set up against it. Choose the specification template for a new feed: that is the one kept in step with the channel's current documentation.
 ::
 
+The **Partner channel** follows no marketplace's specification. It exports the product and variant data your shop provides, for a partner who maps the file to their own system. Its columns are the same whatever shop system runs behind the storefront; a field your shop does not answer stays empty.
+
 ### Creating a feed
 
-**Create feed** asks for the basics. The feed arrives with its channel's mapping already filled in, so it can generate before you change anything.
+**Create feed** asks for the basics. The feed arrives with its channel's mapping already filled in.
 
-- **Channel** — decides the columns, the file type, and whether each row is a product or a variant.
-- **Market** — decides which catalogue, prices and currency the feed reads.
-- **Storefront endpoint** — the address your storefront answers on, for example `https://shop.example.com`.
-- **Locale** — the language the feed is written in. Defaults to the market's.
-- **Currency** — leave empty to use the market's own.
-- **Format** — leave empty to use the channel's own. Only change it if your channel account expects something else.
-- **Encoding** — UTF-8, unless the channel account expects otherwise.
-- **Refresh** — how often the feed regenerates on its own.
+- **Name**: what the feed is called in the list.
+- **Channel**: decides the columns, the file type, and whether each row is a product or a variant.
+- **Market**: decides which catalogue, prices and currency the feed reads.
+- **File name**: the extension follows the format, so the name and the file cannot disagree.
+- **Encoding**: UTF-8 or ISO-8859-1. UTF-8, unless the channel account expects otherwise.
+- **Format**: leave it at the channel's own. Only change it if your channel account expects something else.
+- **Refresh**: **Manual only** (the default), or every 3, 6, 12 or 24 hours.
+
+On the feed's own page you then set where it reads from:
+
+- **Storefront endpoint**: the address your storefront answers on, for example `https://shop.example.com`. A feed without one cannot run.
+- **Product URL**: see [Product links](#product-links).
+- **Locale**: one of the project's languages, the language the feed is written in. Left empty, it is derived from the storefront endpoint.
+- **Currency**: leave empty to use the market's own.
 
 ### The feed address
 
@@ -114,13 +150,13 @@ Some values are a decision rather than a fact about a product. You set them on e
 
 ### Which products go in
 
-A feed can require products to be **in stock** or to **have an image**, set a **minimum price**, and add conditions on any other field. Separately, an **exclusion list** removes individual products by SKU — for the handful of items no rule would ever describe.
+A feed can require products to be **in stock** or to **have an image**, set a **minimum price**, and add conditions on any other field. Separately, **Exclusion lists** remove products by category, brand or SKU, one entry per line, after the filter has run. Excluding a category excludes everything under it. Use them for the items no rule would ever describe.
 
 Whatever a rule removes is counted, rule by rule. So if a feed suddenly has half the products, you can see which rule did it.
 
 ### Running a feed
 
-A feed regenerates on its **Refresh** interval, and you can also run one by hand from the list or from the feed itself. A manual run asks you to confirm: a large catalogue takes minutes, cannot be stopped once it starts, and reads your live storefront while it is serving shoppers.
+A feed regenerates on its **Refresh** interval. You can also run one by hand: with **Run now** in the row's actions menu on **Feeds**, or with **Generate** on the feed itself. A feed set to **Manual only** shows as **paused** and runs on no schedule; the list does not run it, so open it with **Edit** and choose **Generate**. A manual run asks you to confirm: a large catalogue takes minutes, cannot be stopped once it starts, and reads your live storefront while it is serving shoppers.
 
 If a run is interrupted it continues from where it stopped instead of starting over, and a feed that is already running will not start a second time. The list shows progress in the row, so you can tell a long run from a stuck one without opening it.
 
@@ -143,3 +179,13 @@ If a run had to leave something out, it says so. If it could not start at all, i
 Most channels need a web address for every product. Cockpit builds it from your own product page setup, so it matches where a visitor would actually land.
 
 If your product pages are set up in an unusual way, you can write the address pattern yourself in **Product URL** — `https://shop.example.com/p/{slug}` — and that is used as-is. Leave it empty and Cockpit works the address out for you.
+
+### What your license includes
+
+Distributr comes with its own license, in sizes. Each feed counts as one channel of its environment. **Feeds** shows how many channels the license includes and how many are in use; once all are in use, **Create feed** is greyed and a larger Distributr license allows more. The feeds you have keep running.
+
+The largest feed's products are shown against the SKUs the license includes. That number is fair use: a feed is never stopped for going over it.
+
+### Larry Copilot
+
+Larry Copilot can list your feeds, read a feed and its runs, report feed health, and check whether a feed is ready to run and what is missing, such as a storefront endpoint or a required column without a source. He creates and changes feeds once you confirm the change he shows you. Starting a run stays with you: press **Run now** or **Generate**. He does not see a feed's address, because it works like a password to the file.
