@@ -17,11 +17,22 @@ seo:
   description: Mobile off-canvas drawer for the basic header.
 sitemap:
   loc: /laioutr-ui/navigation/mobile-menu-basic
-  lastmod: 2026-05-13
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
 aliases:
   - /laioutr-ui/navigation/mobilemenu
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui-app/src/runtime/app/block/BlockMobileMenuBasic.vue
+    - packages/ui-app/src/runtime/app/shared-fields/rootMenu.ts
+    - packages/ui-app/src/runtime/app/shared-mappers/menuEntries.ts
+    - packages/ui/src/runtime/components/MobileMenuBasic/MobileMenuBasic.vue
+    - packages/canonical-types/src/entity/MenuItem/MenuItemIcon.ts
+  entries:
+    - "@laioutr-app/ui@2.33.0#menus-can-come-from-the-laioutr-cms-editors-build-a-menu-as"
 ---
 
 ## Overview
@@ -63,6 +74,13 @@ items:
   - "Main content stays visible behind the drawer so mobile users keep context on the page they came from"
 ---
 ::
+
+## Root Menu
+
+::since-version{version="2.33.0" packages="@laioutr-app/ui" changelog="ui"}
+::
+
+In Studio, the `BlockMobileMenuBasic` block (Mobile Menu (Basic)) has a `Root Menu` field. It fills the drawer from a menu, from the shop or from the `Menu` collection of the Laioutr CMS (query `navigation/menu/by-alias`), so you maintain the links once instead of typing them into the block. The menu's items come before the block's own `Menu Items`. A top-level item with children shows as a heading with its children as buttons below it, and a child's icon shows on its button. A top-level item without children shows as a single link row.
 
 ## API Reference
 
