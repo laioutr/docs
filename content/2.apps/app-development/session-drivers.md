@@ -6,9 +6,25 @@ seo:
   description: How to build a Laioutr app that brings the storefront's login by implementing the SessionDriver contract from frontend-core, so every part of the storefront reads the same user session.
 sitemap:
   loc: /apps/app-development/session-drivers
-  lastmod: 2026-12-01
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/frontend-core/src/runtime/server/imports/sealedCookie.ts
+    - packages/frontend-core/src/runtime/server/imports/sealedCookie.test.ts
+    - packages/frontend-core/src/runtime/server/lib/session/sessionCookie.ts
+    - packages/frontend-core/src/runtime/server/lib/oidc/types.ts
+    - packages/frontend-core/src/runtime/server/imports/oidcSession.ts
+    - packages/frontend-core/src/runtime/server/lib/session/driverRegistry.ts
+    - packages/core-types/src/rc/RcCoreConfig.ts
+  entries:
+    - frontend-core@0.91.0#for-connector-apps-isactivesessiondriver-name-tells-a-dri
+    - frontend-core@0.91.0#an-oidc-driver-from-configuration-defineoidcsessiondriver
+    - frontend-core@0.91.0#rccoreconfig-session-driver-names-the-storefront-session
+    - frontend-core@0.90.0#server-getusersession-endsession-and-completelogin-are-se
 ---
 
 ::since-version{version="0.90.0" packages="@laioutr-core/frontend-core" changelog="frontend"}
@@ -217,6 +233,9 @@ export default defineNuxtModule({
 
 ## While another driver runs the session
 
+::since-version{version="0.91.0" packages="@laioutr-core/frontend-core" changelog="frontend"}
+::
+
 Your app may be installed while another app's driver runs the session, or while the project turned it off. Your own login code then must not end, mark or complete a session that is not yours:
 
 ```ts
@@ -227,6 +246,9 @@ await endSession(event, { reason: 'expired', subject });
 Guard every call of `endSession`, `markSessionPresent` and `completeLogin` in your app this way, and fail a login your app's own actions would start.
 
 ## A driver for an OpenID Connect provider
+
+::since-version{version="0.91.0" packages="@laioutr-core/frontend-core" changelog="frontend"}
+::
 
 For a provider that speaks OpenID Connect, `defineOidcSessionDriver` gives the whole driver from configuration: the authorization code flow with PKCE, the issuer check of RFC 9207, a refresh on the server, the sign-out at the provider with the return page, and the visitor's identity sealed to the refresh token, so no request needs the provider to name the visitor.
 
@@ -273,6 +295,27 @@ export const acmeOidc = defineOidcSessionDriver({
 - Your own server code reads the token with `acmeOidc.accessToken(event)`. It refreshes only on a visitor request whose response has not started; elsewhere it answers the token while it is valid and throws `OidcRefreshNotAllowedError` once it has expired. While the provider cannot be reached, it answers a token that is still valid and throws once none is, so your code never takes a signed-in visitor for a guest.
 - Call `acmeOidc.notePresence(event)` from your app's orchestr initware (`extendRequest`), so a session from before your driver gets its presence cookie. The initware runs before an orchestr answer streams. A `beforeResponse` hook does not run for a streamed answer, so it misses the requests a page makes.
 - The toolkit leaves another driver's session alone by itself: its callback completes no login while it is not the active driver.
+
+## Sealed cookies
+
+Keep the provider's state your driver needs in a cookie the browser can neither read nor change. `writeSealedCookie` and `readSealedCookie` are server auto-imports.
+
+```ts [src/runtime/server/session/identity.ts]
+import type { SessionSubject } from '@laioutr-core/frontend-core/runtime';
+import type { H3Event } from 'h3';
+
+const seal = { secret: useRuntimeConfig().acmeLogin.clientSecret, info: '@acme/app-login session 1' };
+
+export const writeIdentity = (event: H3Event, subject: SessionSubject) =>
+  writeSealedCookie(event, '__Host-acme_session', subject, { ...seal, maxAge: 30 * 86_400 });
+
+export const readIdentity = (event: H3Event) => readSealedCookie<SessionSubject>(event, '__Host-acme_session', seal);
+```
+
+- `writeSealedCookie(event, name, value, { secret, info, maxAge, httpOnly })` writes `value` as JSON, encrypted with AES-256-GCM under a key derived from `secret` and `info`. The cookie is `HttpOnly` unless you pass `httpOnly: false`, `SameSite=Lax`, on the path `/`, and lives `maxAge` seconds.
+- `secret` is key material your app already holds, such as the client secret, and never reaches the browser. `info` names the purpose, so a seal written for one cookie never opens as another.
+- It answers `false` and writes nothing on a response a shared cache may store, for an empty `secret`, and for a sealed value above 3,800 bytes. Call `markVisitorResponse(event)` first on a route of your own.
+- `readSealedCookie(event, name, { secret, info })` answers the value, or `undefined` for a cookie that is missing, damaged, or sealed with another `secret` or `info`. It never throws.
 
 ## Sessions from before your driver
 
