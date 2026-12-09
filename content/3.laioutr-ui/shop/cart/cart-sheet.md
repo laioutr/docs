@@ -11,9 +11,20 @@ seo:
   description: Off-canvas mini-cart sheet.
 sitemap:
   loc: /laioutr-ui/shop/cart/cart-sheet
-  lastmod: 2026-05-15
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui/src/runtime/components/CartSheet/CartSheet.vue
+    - packages/ui-app/src/runtime/app/connected-components/ConnectedCartSheet.vue
+    - packages/ui-app/src/runtime/app/shared-mappers/subscriptionPlanLabel.ts
+    - packages/canonical-types/src/entity/CartItem/CartItemSubscription.ts
+    - packages/ui-kit/src/runtime/app/locale/en.ts
+  entries:
+    - "@laioutr-core/ui@2.37.0#a-storefront-can-read-subscription-plans-productvariantsub"
 ---
 
 ## Overview
@@ -42,6 +53,13 @@ items:
   - "One contract drives both desktop and mobile mini-cart, removing the need for separate sheet templates"
 ---
 ::
+
+## Subscription plans
+
+::since-version{version="2.37.0" packages="@laioutr-core/ui" changelog="ui"}
+::
+
+`CartSheet` passes each line's props to `CartListItem`, so a line with a `subscriptionLabel` shows its plan in the sheet. The stock cart sheet of a Laioutr storefront fills it from the cart line's optional `CartItemSubscription` component: a plan with an interval reads as the localized `cart.subscriptionEvery.*` text ("Monthly") or `cart.subscriptionEveryInterval.*` text ("Every 2 weeks"), and a plan without one shows its name. Lines whose connector serves no subscription show no plan.
 
 ## API Reference
 
