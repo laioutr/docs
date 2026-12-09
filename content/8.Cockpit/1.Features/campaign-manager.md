@@ -5,10 +5,22 @@ seo:
   title: Campaign Manager | Cockpit
 sitemap:
   loc: /cockpit/features/campaign-manager
-  lastmod: 2026-10-30
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 0.8
-
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - apps/cockpit/src/plugins/campaigns/README.md
+    - apps/cockpit/src/plugins/campaigns/business/CampaignPageAdder.ts
+    - apps/cockpit/src/plugins/campaigns/business/addedPages.ts
+    - apps/cockpit/src/plugins/campaigns/ui/ImportCampaignDialog.tsx
+    - apps/cockpit/src/plugins/campaigns/ui/CampaignPreview.tsx
+    - apps/cockpit/messages/en.json
+  entries:
+    - laioutr@2026-12-04#importing-a-campaign-file-can-now-add-only-the-pages-your-pr
+    - laioutr@2026-10-30#campaign-manager-shows-each-campaigns-home-page-as-a-live-p
 ---
 
 ## Campaign Manager
@@ -53,15 +65,19 @@ description can be changed there, and a campaign nothing uses can be deleted.
 
 #### Preview images
 
-A campaign's card shows a picture of the campaign when it has one; otherwise it is drawn from the campaign's content —
-its colours, fonts, the first heading of the home page and how many pages and global sections it has.
+A campaign's card shows a picture of the campaign when it has one. Otherwise it shows a **live preview**: the campaign's
+home page as the storefront draws it, at desktop width. The drawer's **Live preview** is only for looking; you edit the
+campaign in Studio. While a preview loads, or when the storefront cannot draw it (not deployed yet, asleep, or behind a
+protection), the card is drawn from the campaign's content instead: its colours, fonts, the first heading of the home
+page and how many pages and global sections it has. **Previews** in the Library's header switches live previews off
+for you, for a slow connection.
 
 - **Set preview image** in the drawer uploads a picture of your choice. An uploaded picture always wins.
 - **Taken from the live storefront**: once a campaign goes live on an environment and its deploy has finished, the
   Cockpit can take a screenshot of that environment's home page a minute later and use it as the picture. **Take from
   live storefront** in the drawer does the same at once for a campaign an environment shows now. This needs a
-  screenshot service set up by the platform (Configuration → Campaign Manager); without it, uploaded pictures and the
-  drawn card are used.
+  screenshot service that Laioutr sets up for the platform, and it does not work for every hosting; the drawer says
+  so. Without it, uploaded pictures and the live preview are used.
 
 ### Creating a campaign
 
@@ -130,8 +146,17 @@ access.
 lists what is in the file (pages, global sections, the apps the storefront uses) and what is not: app settings, keys and
 secrets, markets, languages, domains, redirects, CMS entries and products, and media files, which stay as addresses.
 
-**Import campaign** in the Library's header reads such a file and always creates a new campaign, on no environment. The
-preview shows what comes in, what will not resolve in this project (a market or language it lacks, media from another
+**Import campaign** in the Library's header reads such a file and offers two ways to bring it in. Nothing existing is
+replaced or removed either way.
+
+- **As a new campaign**: everything in the file becomes a campaign of its own, on no environment.
+- **Add only the missing pages**: the pages that the campaign of the environment you are working in lacks are added to
+  it; pages it has stay as they are. A page is skipped when a page already answers on its path, when the project has
+  its one page of that page type already, or when this storefront has no such page type. A global section is added
+  only when the campaign has none of that name; otherwise the added pages use the campaign's own. The added pages go
+  live once the campaign is published in Studio. This needs Studio on that environment.
+
+For a new campaign, the preview shows what comes in, what will not resolve in this project (a market or language it lacks, media from another
 host) and what is left out because this storefront cannot show it — a section it does not have, a setting no field
 takes. What was left out stays listed in the imported campaign's drawer. A file with anything that could run code is
 refused as a whole, and so is a file whose page paths do not start with a single `/` — a page always lives on the
