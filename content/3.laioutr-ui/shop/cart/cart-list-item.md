@@ -11,9 +11,19 @@ seo:
   description: Single line item row inside the cart.
 sitemap:
   loc: /laioutr-ui/shop/cart/cart-list-item
-  lastmod: 2026-05-15
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui/src/runtime/components/CartListItem/CartListItem.vue
+    - packages/ui/src/runtime/components/CartListItem/CartListItem.stories.ts
+    - packages/ui-app/src/runtime/app/connected-components/ConnectedCartSheet.vue
+    - packages/ui-app/src/runtime/app/shared-mappers/subscriptionPlanLabel.ts
+  entries:
+    - "@laioutr-core/ui@2.37.0#a-storefront-can-read-subscription-plans-productvariantsub"
 ---
 
 ## Overview
@@ -43,6 +53,24 @@ items:
   - "Themed via design tokens and a BEM root class for per-row overrides on dark or branded backgrounds"
 ---
 ::
+
+## Subscription lines
+
+::since-version{version="2.37.0" packages="@laioutr-core/ui" changelog="ui"}
+::
+
+When a line is bought as a subscription, pass its plan as `subscriptionLabel`, for example "Every 2 weeks". The row shows it under the title and subtitle, in the same style as the subtitle. Leave it out for a one-time purchase.
+
+```vue
+<CartListItem
+  item-id="line-1"
+  :image="image"
+  title="Product Title"
+  subtitle="Red, 80x80 cm"
+  subscription-label="Every 2 weeks"
+  :price="{ amount: 1999, currency: 'EUR' }"
+/>
+```
 
 ## API Reference
 
