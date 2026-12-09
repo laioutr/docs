@@ -5,15 +5,34 @@ seo:
   title: Calendar | Cockpit
 sitemap:
   loc: /cockpit/features/calendar
-  lastmod: 2026-11-06
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 0.8
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - apps/cockpit/src/plugins/calendar/README.md
+    - apps/cockpit/src/plugins/calendar/manifest.json
+    - apps/cockpit/src/plugins/calendar/business/manageLinks.ts
+    - apps/cockpit/src/plugins/calendar/business/priceText.ts
+    - apps/cockpit/src/plugins/calendar/business/emailLayout.ts
+    - apps/cockpit/src/plugins/calendar/business/bookingCsv.ts
+    - apps/cockpit/messages/en.json
+  entries:
+    - cockpit@2026-11-12#customers-cancel-a-calendar-booking-themselves-from-the-link
+    - cockpit@2026-11-17#the-bookings-csv-adds-the-customers-address-their-message
+    - cockpit@2026-11-02#services-can-show-an-approximate-price-email-templates-prev
+    - cockpit@2026-11-02#calendar-emails-get-their-own-header-and-footer-and-service
+    - cockpit@2026-11-02#calendar-emails-show-price-and-place-and-templates-follow-t
+    - cockpit@2026-11-02#booking-emails-show-the-organizations-logo-or-name-instead
+    - cockpit@2026-10-29#calendar-services-are-managed-in-the-cockpit-and-the-calend
 
 ---
 
 ## Calendar
 
-**Calendar** lets your customers book appointments on your storefront. They choose a service and a free time, and the booking arrives in the Cockpit at once — and in the calendar of the person who takes it. Calendar is an app: add it to an environment and it appears in that environment's menu with **Calendar**, **Bookings**, **Services**, **Team**, **Availability**, **Analytics** and **Settings**.
+**Calendar** lets your customers book appointments on your storefront. They choose a service and a free time, and the booking arrives in the Cockpit at once, and in the calendar of the person who takes it. Calendar is an app: add it to an environment and it appears under **Apps** in that environment's menu, with **Calendar**, **Bookings**, **Services**, **Team**, **Availability**, **Analytics** and **Settings**.
 
 ### How it fits together
 
@@ -47,12 +66,14 @@ A **service** is what a customer books. Each one has:
 
 - a name and a short description;
 - a **duration** and, if you need one, a **break after** it;
-- a **price** — free, fixed, or "from" a price;
+- a **price**: **Free**, **Fixed price**, **From a price**, **Approximate price** (a guide for services whose price depends on the effort, settled on site) or **On request**;
 - where it takes place — at your location, at the customer's, online or by phone;
 - **who offers it**;
 - whether a booking is **confirmed at once** or waits for you to accept it.
 
 **Categories** group services on the storefront. A service you switch off is not offered there.
+
+A service is written in the default language and, in a tab per language, in every other language of the environment's markets. Duration, price, location and team apply to all languages. A field left empty shows the default language's text on that storefront, and the Services page says which services are not fully translated.
 
 ### Team and working hours
 
@@ -82,6 +103,8 @@ The calendar sends every email through the environment's [Email channel](/cockpi
 - **The Essentials Mailer is needed.** The Email channel exists only where the [Essentials Mailer](/apps/essentials/mailer) app is installed. Without it the calendar sends no emails at all, and the **Notifications** tab says that emails cannot be sent from this environment, with **Add Essentials Mailer** to install it.
 - **They count.** In production, booking emails count toward the project's included emails, like forms and withdrawals. Once those are used up for the month, booking emails wait or are not sent, as the [monthly quota](/cockpit/features/channels#what-counts-and-the-monthly-quota) describes. **Send test email to me** does not count.
 - **Outside production** every calendar email goes to the Email channel's default recipients (or the Owners), not to customers, without the calendar invitation, and is not counted.
+- **Languages.** A customer's email goes in the language they booked in, a team email in your storefront's default language. Each template has your own subject and opening sentence per language of your markets; what you leave empty keeps that language's standard text.
+- **Layout.** **Edit layout** sets the header and footer of every calendar email: the logo width and alignment, a background color, a line below the header, and a footer per language with links. The logo is the one on your organization's **Branding** page, or its name until a logo is uploaded.
 
 ### Calendar sync
 
@@ -119,9 +142,11 @@ Colours and fonts follow your storefront's theme. Publish and deploy, and the se
 
 If someone else took the time in the meantime, the customer is told and asked to choose another, so a time is never booked twice.
 
+The confirmation, the reminder and the emails about a request carry **Cancel your booking** (or **Withdraw your request**), as long as the appointment is further away than the cancellation limit under **Settings → General**. The link opens a page that shows the booking and cancels it on its button. The time is free again, the customer and the team receive the cancellation emails, a confirmed booking is taken out of the person's own calendar, and the booking shows **Cancelled by the customer on** that date.
+
 ### Where a booking appears
 
-- **Bookings** lists it with its status, service, person, customer and source — *Website* for a booking made on the storefront. Opening it shows every detail and the customer's answers; you can add an internal note or **Cancel booking**, which asks first and tells the customer.
+- **Bookings** lists it with its status, service, person, customer and source (*Website* for a booking made on the storefront). Opening it shows every detail and the customer's answers; you can add an internal note or **Cancel booking**, which asks first and tells the customer. **Add appointment** records a booking made by phone or in person, and **Export CSV** downloads the list, with the customer's address, their message and one column per field of your booking form.
 - **Calendar** shows it in the week, next to the busy times read from the person's own calendar. Hours nobody works are shaded.
 - **Analytics** counts bookings, utilization, cancellations and no-shows, per person and per source, over the last 30 days up to yesterday.
 
