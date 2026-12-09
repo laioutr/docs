@@ -6,13 +6,32 @@ seo:
   description: Changelog for Assetr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/assetr-changelog
-  lastmod: 2026-12-04
+  lastmod: 2026-12-09
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Assetr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-09]
+
+### Added
+
+- **Archiv und Backup**: A project's first full backup runs day and night until it is complete; after that, each night copies only the new files.
+- **Archiv und Backup**: Set your own backup schedule on Backups → Settings: when the nightly window opens and in which time zone, how many hours it lasts, how many copies run at once and the most gigabytes copied per hour, within Laioutr's settings.
+- **Archiv und Backup**: The library's side column shows the backup beside the archive: what it holds against the package and when it last ran.
+- **Archiv und Backup**: The backup's runs are listed on the DAM's Jobs page, each with the files and gigabytes it copied and the files that failed.
+
+## [2026-12-08]
+
+### Added
+
+- **Archiv und Backup**: A project with Archiv und Backup gets a nightly backup of its DAM library and then its archive, encrypted at a second provider in the EU. DAM → Backups shows what the backup holds, where it is stored, and every run with what it copied and removed.
+- **Archiv und Backup**: Request a restore of the whole project, of folders or of a list of files, into a new folder or their original places, on Backups → Restore requests. Laioutr confirms and runs it.
+- **Archiv und Backup**: A file deleted from the library stays in the backup for 30 days. A run that would remove more files at once than the deletion guard allows waits until a Project Manager or Owner confirms.
+- **Archiv und Backup**: A held run, a run that did not finish and a finished restore are told through your organization's notifications.
+- **Archiv und Backup**: Larry Copilot and AI assistants connected over MCP can see where the backup stands and send a restore request.
 
 ## [2026-12-04]
 
@@ -46,6 +65,12 @@ All notable changes to **Assetr** are documented here, following [Keep a Changel
 ### Added
 
 - Projects with a video licence get a Video Streaming group under Assetr, with the minutes delivered per month and day, the stored minutes against the licence, and how the videos are delivered.
+
+## [2026-11-19]
+
+### Added
+
+- The DAM has a Jobs page: one list of the long-running work on the project's files, such as URL mapping imports and copies into the archive, with progress, failed items, and Stop or Resume.
 
 ## [2026-11-17]
 
