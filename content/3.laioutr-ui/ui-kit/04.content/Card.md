@@ -12,10 +12,19 @@ seo:
   description: Flexible content card with mixed media and text for marketing tiles, editorial highlights, and feature callouts.
 sitemap:
   loc: /laioutr-ui/ui-kit/content/card
-  lastmod: 2026-05-13
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
-
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui-kit/src/runtime/app/assets/css/text-break.css
+    - packages/ui-kit/src/runtime/app/assets/css/main.css
+    - packages/ui-kit/src/module.ts
+    - packages/ui-kit/src/runtime/app/components/Card/Card.vue
+  entries:
+    - "@laioutr-core/ui-kit@2.33.0#text-in-card-textgroup-and-richcontent-no-longer-wide"
 ---
 
 ## Overview
@@ -31,6 +40,8 @@ Pick a variant by the role the card plays in the layout:
 | `'haptic'`  | Elevated card with a shadow that deepens on hover. Best for hero placements that should feel tappable. |
 
 Pass `aspectRatio` (`'16/9'`, `'4:3'`, or a numeric ratio) so card grids stay aligned across cards with different image dimensions.
+
+Long words do not widen the card past the viewport: the card's text area carries the global class `text-break`. Words of ten letters or more are hyphenated in the page language, and a run with no break point, such as words joined by non-breaking spaces, breaks inside the word. You can add `text-break` to your own text containers; use it on editorial text only, since a price inside it can break mid-number. To keep long words whole, set `hyphens: manual` on `.text-break`.
 
 Related content tiles:
 

@@ -12,7 +12,7 @@ seo:
   description: A flexible hero, static block or interactive slider.
 sitemap:
   loc: /laioutr-ui/cms/slider/hero-slider
-  lastmod: 2026-05-13
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
 aliases:
@@ -22,6 +22,13 @@ links:
     icon: i-simple-icons-figma
     to: https://www.figma.com/design/QgRgNtTxBTCAxpTe1rriHM/Studio-v1.0?node-id=917-103219&t=5VvNTXN86PoYsZCc-4
     target: _blank
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui/src/runtime/components/HeroSlide/HeroSlide.vue
+  entries:
+    - "@laioutr-core/ui@2.25.1#bannerbasic-bannerintegrated-bannershowcase-and-her"
 ---
 
 ## Overview
@@ -65,6 +72,10 @@ items:
   - "Editors swap slides, media, and CTAs in Studio so seasonal heroes ship without engineering"
 ---
 ::
+
+## Accessibility
+
+When a `HeroSlide` has an `href` and no `ctas`, a link covers the whole slide. Its accessible name is the slide's `heading`, else its `subline`, else the alt text of `backgroundMedia`, so give the image of an image-only slide an alt text that says where the link goes.
 
 ## API Reference
 

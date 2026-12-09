@@ -11,9 +11,20 @@ seo:
   description: PDP price display with strikethrough original.
 sitemap:
   loc: /laioutr-ui/shop/product-detail/price-info
-  lastmod: 2026-05-15
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui/src/runtime/components/PriceInfo/PriceInfo.vue
+    - packages/ui/src/runtime/components/PriceInfo/types.ts
+    - packages/ui-app/src/runtime/app/block/BlockProductDetailPriceInfo.vue
+    - packages/ui-kit/src/runtime/app/locale/en.ts
+  entries:
+    - "@laioutr-core/ui@2.30.0#prices-without-tax-now-say-so-when-a-prices-taxincluded"
+    - "@laioutr-core/ui@2.31.0#cartsummarybox-and-priceinfo-no-longer-show-prices-as-ex"
 links:
   - label: Figma
     icon: i-simple-icons-figma
@@ -35,12 +46,15 @@ The texts around the price are overridable. Each label prop falls back to its lo
 |---|---|---|
 | `strikethroughPriceLabel` | The label before the strikethrough price (MSRP / UVP) | `pdp.msrp` |
 | `vatInfo` | The tax and legal note below the price | `pdp.vatIncluded` |
+| `vatExcludedInfo` | The tax note when `taxIncluded` is `false` | `pdp.vatExcluded` |
 | `shippingPrefix` | The text before the shipping amount | `pdp.plusShipping` |
 | `shippingSuffix` | The text after the shipping amount | `pdp.shipping` |
 
 The displayed price values themselves are never affected by these props — they only change the surrounding wording.
 
 `vatInfoVisible` controls whether the tax note renders at all. It shows by default; only an explicit `false` hides it, which is what a market with no applicable tax note needs.
+
+`taxIncluded` says whether `price` includes tax. Pass `false` for a net price, as for B2B buyers: the tax note then reads "VAT excluded." (or your `vatExcludedInfo`) instead of "VAT included.". When you leave `taxIncluded` out, the component treats it as unknown and shows the default tax note; only an explicit `false` switches to the net wording. On the product page, the Price block passes the selected variant's `prices.taxIncluded`, and Studio offers the wording for net prices as the block's **Tax note for net prices** field.
 
 ```vue
 <LPriceInfo

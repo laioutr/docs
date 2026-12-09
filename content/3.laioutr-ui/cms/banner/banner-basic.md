@@ -14,12 +14,19 @@ seo:
   description: A foundational call-to-action banner with background imagery, headline, subline, and configurable action button.
 sitemap:
   loc: /laioutr-ui/cms/banner/banner-basic
-  lastmod: 2026-05-13
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1
 jiraIssueId: LUI-18
 changelogKeys:
   - BannerBasic
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui/src/runtime/components/BannerBasic/BannerBasic.vue
+  entries:
+    - "@laioutr-core/ui@2.25.1#bannerbasic-bannerintegrated-bannershowcase-and-her"
 ---
 
 ## Overview
@@ -62,6 +69,10 @@ items:
     corners inside padded containers
 ---
 ::
+
+## Accessibility
+
+When you set `href` and no `cta`, a link covers the whole banner. Its accessible name is the `heading`, else the `subline`, else the `caption`. A banner with none of them takes the alt text of `backgroundImage`, so give the image of an image-only banner an alt text that says where the link goes.
 
 ## API Reference
 

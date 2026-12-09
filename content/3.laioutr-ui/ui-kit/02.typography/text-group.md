@@ -11,9 +11,19 @@ seo:
   description: Caption, heading, and subline composition.
 sitemap:
   loc: /laioutr-ui/ui-kit/typography/text-group
-  lastmod: 2026-05-15
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui-kit/src/runtime/app/assets/css/text-break.css
+    - packages/ui-kit/src/runtime/app/assets/css/main.css
+    - packages/ui-kit/src/module.ts
+    - packages/ui-kit/src/runtime/app/components/TextGroup/TextGroup.vue
+  entries:
+    - "@laioutr-core/ui-kit@2.33.0#text-in-card-textgroup-and-richcontent-no-longer-wide"
 ---
 
 ## Overview
@@ -21,6 +31,8 @@ sitemap:
 `TextGroup` pairs a caption, heading, and subline into the typographic shape used inside hero banners, page heroes, section headers, and content cards. The heading and subline tags are configurable via `headingAs` and `sublineAs`, so the same visual composition can render as `<h1>`-led on a page hero and `<h3>`-led inside a card without rewriting markup. The caption always renders as an eyebrow above the heading and has no tag prop.
 
 For one-off campaign treatments, the `captionColor`, `headingColor`, `sublineColor`, and `iconColor` props accept any CSS color string and inline it onto the matching element, so a single hero can repaint a heading or caption without touching tokens.
+
+Long words do not widen the block past the viewport: the text group carries the global class `text-break`. Words of ten letters or more are hyphenated in the page language, and a run with no break point, such as words joined by non-breaking spaces, breaks inside the word. You can add `text-break` to your own text containers; use it on editorial text only, since a price inside it can break mid-number. To keep long words whole, set `hyphens: manual` on `.text-break`.
 
 ## Key Business & UX Benefits
 

@@ -26,6 +26,7 @@ docsSync:
     - packages/ui-kit/src/runtime/app/components/EmailInputForm/EmailInputFormDisplay.vue
     - packages/ui-kit/src/runtime/app/components/EmailInputForm/types.ts
     - packages/ui-app/src/runtime/app/composables/useNewsletterSubscription.ts
+    - packages/ui-kit/src/runtime/app/components/Input/Input.vue
   entries:
     - "@laioutr-core/ui-kit@2.36.0#breaking-emailinputform-no-longer-simulates-a-submission-i"
 ---
@@ -36,7 +37,7 @@ docsSync:
 
 `EmailInputFormDisplay` is the display sub-component. Use it to separate the form chrome from the success or empty state when you need finer control over rendering.
 
-Both accept a `variant` prop (`'boxed' | 'plain'`), forwarded to the underlying [`Input`](/laioutr-ui/ui-kit/form/input). Pick `plain` when the signup sits on an already-colored surface — a footer or popup — so the email field renders flush via the plain `Input` styling instead of its own bordered box.
+Both accept a `variant` prop (`'subtle' | 'outline' | 'plain'`), forwarded to the underlying [`Input`](/laioutr-ui/ui-kit/form/input). Left unset, the field takes the `Input` default, `outline`. Pick `plain` when the signup sits on an already-colored surface, such as a footer or popup, so the email field uses the plain `Input` styling.
 
 ## Submitting the email
 

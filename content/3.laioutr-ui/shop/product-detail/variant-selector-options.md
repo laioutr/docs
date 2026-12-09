@@ -11,9 +11,18 @@ seo:
   description: Multi-attribute variant selector with per-attribute option tiles.
 sitemap:
   loc: /laioutr-ui/shop/product-detail/variant-selector-options
-  lastmod: 2026-05-15
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui-app/src/runtime/app/shared-mappers/variantPickerOptions.ts
+    - packages/ui-app/src/runtime/app/shared-fields/productDetailQuery.ts
+    - packages/ui-app/src/runtime/app/block/BlockProductDetailVariantSelectorOptions.vue
+  entries:
+    - "@laioutr-app/ui@2.34.0#the-product-pages-variant-pickers-variant-options-and-vari"
 ---
 
 ## Overview
@@ -23,6 +32,8 @@ sitemap:
 For text attributes it renders `OptionTileText` per value. When an option's name is `"color"` (case-insensitive), it auto-mounts `VariantSelectorOptionsImageGrid` on desktop and `VariantSelectorOptionsImageSlider` on mobile so swatches show their media thumbnails. Availability is computed per option from the `variants` list, so a value disabled by the current selection is shown as unavailable rather than hidden. If a single value is the only remaining choice for an option, it's selected automatically on mount.
 
 Selection is exposed through a `Record<string, string>` v-model keyed by option name, which plugs straight into a `Field` wrapper for required-variant validation.
+
+On the product page, the Studio block **Variant Options** feeds this component. It lists the attributes and their values in the order of the product's option groups (`ProductOptionGroups`), so a commerce app can put sizes smallest first. The block requests the option groups as optional: with a commerce app that does not provide them, attributes and values keep the order in which they first appear in the variants. Attributes and values the option groups do not list follow the listed ones.
 
 When the buy-box gets crowded, hand the variant picker off to a sheet with [`VariantSelectorMultiple`](/laioutr-ui/shop/product-detail/variant-selector-multiple). For high-consideration purchases that benefit from one-decision-at-a-time accordions, use [`VariantSelectorConfigurator`](/laioutr-ui/shop/product-detail/variant-selector-configurator).
 

@@ -11,10 +11,18 @@ seo:
   description: A group of togglable entries
 sitemap:
   loc: /laioutr-ui/ui-kit/general/accordion
-  lastmod: 2026-05-13
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
-
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui-app/src/runtime/app/block/BlockAccordion.vue
+    - packages/ui-app/src/runtime/app/utils/faqQuestions.ts
+    - packages/ui-app/src/runtime/app/utils/faqQuestions.test.ts
+  entries:
+    - "@laioutr-app/ui@2.27.0#blockaccordion-gains-a-structured-data-field-none-faq"
 ---
 
 ## Overview
@@ -62,6 +70,19 @@ items:
   - "BEM root class (`accordion--{variant}`) gives per-instance theming hooks without prop sprawl"
 ---
 ::
+
+## In Studio
+
+Editors place an accordion with the `BlockAccordion` block, labelled Accordion in Studio. It renders `LAccordion` with one `LAccordionItem` per entry. Its `Type` field sets single or multiple open items, `Items` holds the entries (each with a title, an icon and rich-text content), and `Style` in the Design group picks the variant.
+
+### Structured data
+
+::since-version{version="2.27.0" packages="@laioutr-app/ui" changelog="ui"}
+::
+
+The block's `Structured data` field marks the items up for search engines. It offers `None` (the default) and `FAQ`. With `FAQ`, the block adds a schema.org `FAQPage` to the page's structured data: each item's title becomes a question and its content the accepted answer. An item without a title, or whose content is empty, is left out of the markup but still shows in the accordion. When the page has several FAQ accordions, their questions end up in one `FAQPage`.
+
+Accordions saved before the field existed have no value for it, so they emit no FAQ markup until you choose `FAQ`.
 
 ## API Reference
 

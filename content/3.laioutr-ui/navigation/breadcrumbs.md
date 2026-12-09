@@ -13,7 +13,7 @@ seo:
   description: Hierarchical breadcrumb navigation with clickable levels.
 sitemap:
   loc: /laioutr-ui/navigation/breadcrumbs
-  lastmod: 2026-05-15
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1
   videos: []
@@ -24,6 +24,19 @@ links:
     icon: i-simple-icons-figma
     to: https://www.figma.com/design/92moLelAY8lh8mI0rhCGzy/laioutr-UI?node-id=14145-361398&t=aARHqzA1E7J0jGbx-4
     target: _blank
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui-app/src/runtime/app/section/SectionBreadcrumbs.vue
+    - packages/ui-app/src/runtime/app/utils/breadcrumbListItems.ts
+    - packages/ui-app/src/runtime/app/utils/breadcrumbListItems.test.ts
+    - packages/frontend-core/src/runtime/app/imports/useStructuredData.ts
+    - packages/frontend-core/src/runtime/app/lib/page/fields/definitionToPropsOptions.ts
+  entries:
+    - "@laioutr-app/ui@2.25.0#posts-by-topics-content-slider-and-content-grid-gain-a"
+    - "@laioutr-app/ui@2.27.0#blockaccordion-gains-a-structured-data-field-none-faq"
+    - "@laioutr-app/ui@2.28.0#sectionbreadcrumbs-no-longer-emits-a-breadcrumblist-elem"
 ---
 
 ## Overview
@@ -77,6 +90,20 @@ items:
     `items` prop or composed manually
 ---
 ::
+
+## Structured data in the Breadcrumbs section
+
+::since-version{version="2.25.0" packages="@laioutr-app/ui" changelog="ui"}
+::
+
+The Breadcrumbs section (`SectionBreadcrumbs`) adds a schema.org `BreadcrumbList` to the page's structured data, next to the visible trail. The list starts with the home page, named "Home", and follows with the section's entries in order, each with an absolute URL. The section takes its entries from its manual "Items" when there are any, otherwise from its bound breadcrumb query.
+
+- Only the last entry may go without a URL. An earlier entry with no link, a placeholder link such as `#`, or a link that cannot be parsed is left out of the structured data, while the visible trail still shows it.
+- An entry without a label is left out of the structured data.
+- A trail without entries emits nothing.
+- The list joins the page's one schema.org graph, so a page with breadcrumbs and other structured data, such as an FAQ accordion, carries a single JSON-LD script.
+
+The section's "Emit BreadcrumbList structured data" checkbox switches it. It is on for a section added in Studio. A section saved before the checkbox existed has no value for it and emits nothing until you tick the box. [Schema.org](/frontend/seo/schema-org) lists everything a page emits.
 
 ## API Reference
 

@@ -17,10 +17,20 @@ seo:
   description: Dropdown select for choosing a single option from a predefined list.
 sitemap:
   loc: /laioutr-ui/ui-kit/form/select
-  lastmod: 2026-05-13
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
-
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui-kit/src/runtime/app/components/Select/Select.vue
+    - packages/ui-kit/src/runtime/app/composables/useFieldContext.ts
+    - packages/ui-kit/src/runtime/app/locale/en.ts
+  entries:
+    - "@laioutr-core/ui-kit@2.25.5#select-always-has-an-accessible-name-a-select-without"
+    - "@laioutr-core/ui-kit@2.29.0#select-renders-an-item-with-type-label-only-as-a-grou"
+    - "@laioutr-core/ui-kit@2.29.0#select-renders-the-selected-items-label-in-the-server-htm"
 ---
 
 ## Overview
@@ -62,6 +72,20 @@ story-id: ui-kit-molecules-select--sort
 />
 ```
 ::
+
+## Headings and separators in the list
+
+Each entry in `items` takes an optional `type`. Leave it out, or set `'item'`, for an option the user can pick. Set `'label'` to render the entry's `label` as a group heading, and `'separator'` to draw a dividing line. Headings and separators are never selectable and never count as a match for the `v-model` value. Every entry still needs a unique `value`, because the list uses it as the key.
+
+## Server rendering
+
+The trigger shows the label of the item that matches `v-model` already in the server-rendered HTML, so a select with a value does not flash its placeholder and change width when the page hydrates. The trigger text carries `data-placeholder` only when no item matches the value.
+
+## Accessibility
+
+The trigger is a combobox, which takes no name from the text it shows. Select names it, in this order, from its own `label`, the `label` of a surrounding [`Field`](/laioutr-ui/ui-kit/form/field), its `placeholder`, and finally the translated default placeholder ("Select an option" in English). Set `label` whenever the visible text alone does not say what the user is choosing, for example on a sort select that shows only the current sort key.
+
+Attributes you set on `<LSelect>`, such as `aria-label`, `aria-labelledby`, `class` or `data-*`, go to the trigger button. An `aria-label` there replaces the name Select works out itself.
 
 ## Feature List
 

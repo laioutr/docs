@@ -11,11 +11,20 @@ seo:
   description: Store-locator layout combining search, filters, a list panel, and a Google Maps view. Side-by-side at desktop, tabbed at mobile, with a selected-location bottom sheet over the map.
 sitemap:
   loc: /laioutr-ui/location/location-finder
-  lastmod: 2026-05-28
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
 changelogKeys:
   - LocationFinder
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui-app/laioutr.manifest.json
+    - packages/ui-app/src/module.ts
+    - apps/cockpit/src/plugins/appsettings/manifest.json
+  entries:
+    - "@laioutr-app/ui@2.35.0#the-theme-the-theme-switcher-fonts-image-delivery-and-the"
 ---
 
 ## Overview
@@ -55,6 +64,13 @@ The Map ID is a per-section field in Studio ("Google Maps Map ID"). Advanced Mar
 The Maps script loads on the first page that shows a map, not on every page. Without a key the section keeps its search, list and filters, the map area stays empty, and the browser console names the missing option.
 
 Outside Studio, when you render `LocationFinder` yourself, pass `apiPromise` and `mapId` as props. `apiPromise` resolves to the loaded `google` namespace.
+
+### Per environment in the Cockpit
+
+::since-version{version="2.35.0" packages="@laioutr-app/ui" changelog="ui"}
+::
+
+You can set the Google Maps API key for each environment in the Cockpit instead of in `nuxt.config.ts`. Open the environment's **Settings → Package Management** in the project sidebar and choose **Configure** on the row of the `@laioutr-app/ui` app. The **Maps** section holds the **Google Maps API key** field. Left empty, the Location sections show search, list and filters without a map. Saved values reach the storefront with the environment's next deployment. See [Configuration](/cockpit/features/configuration) for how app settings work.
 
 ## Key Business & UX Benefits
 

@@ -26,16 +26,19 @@ docsSync:
     - packages/ui-app/src/runtime/app/block/BlockProductsListing.vue
     - packages/ui-app/src/runtime/app/analytics/useProductListView.ts
     - packages/ui-app/src/runtime/app/analytics/useSearchResultsView.ts
-    - packages/ui-app/src/runtime/app/analytics/listTerms.ts
-    - packages/ui-app/src/runtime/app/connected-components/ConnectedProductTileBasic.vue
     - packages/canonical-types/src/analytics/ecommerce/view-item-list.event.ts
-    - packages/canonical-types/src/analytics/ecommerce/view-search-results.event.ts
-    - packages/canonical-types/src/lib/core/result-id.meta.ts
+    - packages/ui-app/src/runtime/app/utils/productListItems.ts
+    - packages/canonical-types/src/structured-data/listItem.ts
+    - packages/ui-app/src/runtime/app/shared-mappers/productTileMapper.ts
+    - packages/ui-app/src/runtime/app/context/ProductVariantContext.ts
   entries:
     - "@laioutr-app/ui@2.40.0#viewsearchresults-viewitemlist-and-selectitem-carry-a"
     - "@laioutr-app/ui@2.40.1#the-product-slider-and-the-product-listing-read-their-answer"
     - "@laioutr-app/ui@2.42.0#a-search-or-listing-page-reports-viewsearchresults-and"
     - "@laioutr-app/ui@2.43.0#viewsearchresults-and-viewitemlist-now-carry-where-the-s"
+    - "@laioutr-app/ui@2.28.0#sectionproductdetail-and-blockproductslisting-can-emit-s"
+    - "@laioutr-app/ui@2.20.0#the-product-tile-pins-a-variant-in-its-link-only-when-the"
+    - "@laioutr-app/ui@2.18.0#a-productdetail-url-that-names-several-option-values-opens"
 ---
 
 ## Overview
@@ -92,6 +95,21 @@ When the answer of the block's query carries a result id (the query meta token `
 - `sorting`: the key of the sorting the answer came in.
 
 A product slider sends none of them, so a destination can tell a category's own results from the other lists on its page.
+
+## Structured data in the Product Grid block
+
+::since-version{version="2.28.0" packages="@laioutr-app/ui" changelog="ui"}
+::
+
+On a category page (`ecommerce/product-listing-page`) or a product search page (`ecommerce/product-search-page`), the Product Grid block adds a schema.org `CollectionPage` and an `ItemList` of the products it shows to the page's structured data, for Google's product carousel. Each entry names the product, its product page URL, image, brand and offer. A product without a name or without a price above zero is left out. Positions continue after the products of earlier pages. On any other page type the block emits nothing.
+
+The block's "Emit product list structured data" checkbox switches it. It is on for a block added in Studio. A block saved before the checkbox existed has no value for it and emits nothing until you tick the box. [Schema.org](/frontend/seo/schema-org) lists everything a page emits.
+
+## Product links
+
+The tiles of the Product Grid block link to the product page. A link names a variant in `?variant=` only when the connector authored the product's default variant (`ProductDefaultVariant.origin` is `authored`): by the variant's id, or by its option values when the connector names no id. A default the connector derived, for example from stock, stays out of the link, so a product keeps one URL while its sizes sell out. A connector that declares no origin counts as derived. The Product Slider blocks and sections build their tile links the same way.
+
+On the product page, `?variant=` with a variant id opens that variant. With option values it opens the first variant that carries all of them, so `?variant=Red&variant=XL` opens the red variant in XL. Without `?variant=`, the page opens the product's default variant.
 
 ## API Reference
 

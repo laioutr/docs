@@ -11,9 +11,21 @@ seo:
   description: Add-to-cart button with quantity, loading, and disabled states.
 sitemap:
   loc: /laioutr-ui/shop/product-detail/add-to-cart
-  lastmod: 2026-05-15
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui-app/src/runtime/app/block/BlockProductDetailCartButton.vue
+    - packages/ui-app/src/runtime/app/composables/useAddToCart.ts
+    - packages/ui-app/src/runtime/app/composables/useAddToCart.test.ts
+    - packages/ui-app/src/runtime/app/utils/cartAddFailure.ts
+    - packages/canonical-types/src/common/CartBatchResult.ts
+    - packages/ui-kit/src/runtime/app/locale/en.ts
+  entries:
+    - "@laioutr-app/ui@2.37.2#the-addtocart-buttons-on-the-product-page-and-on-product-t"
 links:
   - label: Figma
     icon: i-simple-icons-figma
@@ -26,6 +38,15 @@ links:
 `AddToCart` is the primary add-to-cart button on a product detail page. It owns the click affordance, the quantity, and the loading state; cart logic stays on your side via the `add-to-cart` event. Pass `productId` and `variantId` so the emitted payload is enough to drive your cart store without extra lookups.
 
 Auto-import tag: `<LAddToCart>`.
+
+## In Studio
+
+Editors place the button with the `BlockProductDetailCartButton` block, labelled Add to Cart in Studio. The block handles the `add-to-cart` event for you: it adds the selected variant through `CartAddItemsAction` and tells the shopper how it went.
+
+- When everything was added, it shows a success toast ("Item added to cart") and fires the `AddToCart` analytics event when the variant or the product has a price.
+- When the connector answers with a rejected item, such as a sold-out product, or the call fails, it shows an error toast ("Failed to add item to cart") and fires no `AddToCart` event. The toast's second line is the connector's `reasonLabel` for the rejected item, or the error's message when the call fails. When neither gives a text, it reads "An unknown error occurred".
+
+See the [Cart entity](/frontend/api-reference/entities/cart) for the cart actions a connector answers.
 
 ## Key Business & UX Benefits
 

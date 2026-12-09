@@ -33,9 +33,14 @@ docsSync:
     - packages/ui-app/src/runtime/app/composables/useSearchSuggestions.ts
     - packages/canonical-types/src/analytics/ecommerce/select-search-suggestion.event.ts
     - packages/canonical-types/src/entity/SuggestedSearchEntry/SuggestedSearchEntryBase.ts
+    - packages/ui-app/src/runtime/app/composables/useAccountButton.ts
+    - packages/ui-app/src/runtime/app/composables/useOauthLogin.ts
+    - packages/frontend-core/src/runtime/app/imports/useUserSession.ts
   entries:
     - "@laioutr-core/ui@2.41.0#searchautosuggest-emits-selectsuggestion-index-for-a"
     - "@laioutr-app/ui@2.41.0#the-header-asks-for-search-suggestions-from-3-characters-and"
+    - "@laioutr-app/ui@2.19.1#the-account-button-and-the-review-sections-login-prompt-red"
+    - "@laioutr-app/ui@2.43.0#the-shop-headers-account-button-follows-the-storefront-sess"
 ---
 
 ## Overview
@@ -120,6 +125,13 @@ const handleSelect = (value: SearchSuggestion, index: number) => {
   });
 };
 ```
+
+## Account button
+
+`HeaderShop` shows the account icon while `showCustomerAccount` is `true` (the default) and emits `loginClick` when it is pressed. The Shop Header section's "Show Customer Account" checkbox sets it. What the button does in the Shop Header section depends on whether an installed app brings a [session driver](/apps/app-development/session-drivers):
+
+- With a driver, the button follows the [storefront session](/frontend/features/user-session): a signed-in shopper opens their account page (`accountHref`), anyone else starts the login with `login()`, which brings them back to the current page. This needs `@laioutr-core/frontend-core` 0.90.0 or later.
+- Without a driver, the button calls the connector's [`ecommerce/auth/login-oauth`](/frontend/api-reference/ecommerce/actions) action with the current path, query and hash as `returnTo`, and the browser leaves for the address the connector answers with: its authorization URL, or a link to the account when the customer is already signed in. The customer comes back to the page only when the connector reads `returnTo`.
 
 ## API Reference
 

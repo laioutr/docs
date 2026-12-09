@@ -12,10 +12,19 @@ seo:
   description: Renders HTML or markdown coming from a CMS or product description with the theme's typography applied.
 sitemap:
   loc: /laioutr-ui/ui-kit/typography/richcontent
-  lastmod: 2026-05-15
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
-
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui-kit/src/runtime/app/assets/css/text-break.css
+    - packages/ui-kit/src/runtime/app/assets/css/main.css
+    - packages/ui-kit/src/module.ts
+    - packages/ui-kit/src/runtime/app/components/RichContent/RichContent.vue
+  entries:
+    - "@laioutr-core/ui-kit@2.33.0#text-in-card-textgroup-and-richcontent-no-longer-wide"
 ---
 
 ## Overview
@@ -23,6 +32,8 @@ sitemap:
 RichContent renders HTML or markdown coming from a CMS, product description, or any other source of formatted text. It applies the theme's typography to headings, lists, paragraphs, blockquotes, tables, and inline elements so CMS markup blends with the rest of the storefront without per-page CSS.
 
 Pass HTML through the `html` prop (or a slot for static content). The component renders the value with `v-html` and does **not** sanitize it.
+
+Long words do not widen the block past the viewport: the rendered content carries the global class `text-break`. Words of ten letters or more are hyphenated in the page language, and a run with no break point, such as words joined by non-breaking spaces, breaks inside the word. You can add `text-break` to your own text containers; use it on editorial text only, since a price inside it can break mid-number. To keep long words whole, set `hyphens: manual` on `.text-break`.
 
 :::warning
 RichContent does not sanitize input. Treat the `html` prop as a trust boundary: only pass content you have already sanitized server-side or that comes from a source you control. Passing raw user-submitted HTML opens an XSS vector.

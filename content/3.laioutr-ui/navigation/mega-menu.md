@@ -17,13 +17,26 @@ seo:
   description: Desktop mega menu compound with auto-picked promo layouts.
 sitemap:
   loc: /laioutr-ui/navigation/mega-menu
-  lastmod: 2026-05-15
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
 aliases:
   - /laioutr-ui/navigation/megamenudesktop
 changelogKeys:
   - MegaMenu
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui-app/src/runtime/app/block/BlockMegaMenu.vue
+    - packages/ui-app/src/runtime/app/shared-fields/rootMenu.ts
+    - packages/ui-app/src/runtime/app/shared-mappers/menuEntries.ts
+    - packages/frontend-core/src/runtime/app/imports/useMenuItems.ts
+    - packages/ui/src/runtime/components/MegaMenu/types.ts
+  entries:
+    - "@laioutr-app/ui@2.13.0#the-mega-menu-mobile-menu-shop-and-sidebyside-menu-blo"
+    - "@laioutr-app/ui@2.33.0#menus-can-come-from-the-laioutr-cms-editors-build-a-menu-as"
+    - "@laioutr-app/ui@2.37.1#menutreeatdepth-and-the-startlevel-field-on-the-menu-blo"
 ---
 
 ## Overview
@@ -75,6 +88,21 @@ items:
   - "Triggers, content panels, and promo slots are configured directly on the compound, with no parent wrapper to inherit"
 ---
 ::
+
+## In Studio
+
+Editors place the menu with the `BlockMegaMenu` block, labelled Mega Menu in Studio.
+
+### Root Menu
+
+`Root Menu` fills the menu from a menu of the shop or, since `@laioutr-app/ui` 2.33.0, from the `Menu` collection of Contentr, the Laioutr CMS (query `navigation/menu/by-alias`). Its items come first, then the block's `Navigation Items`, then its `Manual Menu Items`. Each top-level item becomes a trigger, and its children fill the panel. A text colour set on an item of a CMS menu colours its trigger label, as the picker does for author-typed titles.
+
+### Start Level
+
+::since-version{version="2.13.0" packages="@laioutr-app/ui" changelog="ui"}
+::
+
+`Start Level` sets how many levels the block descends into the `Root Menu` before it renders. The default `0` renders the menu as the shop or the CMS answers it, which is what a top-level navigation wants. A higher value makes every item at that depth a top-level item, which suits a menu that renders one branch, such as the section a visitor is in. A value past the deepest item renders no `Root Menu` items. `Navigation Items` and `Manual Menu Items` are not affected.
 
 ## API Reference
 

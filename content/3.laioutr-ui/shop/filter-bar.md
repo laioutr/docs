@@ -11,7 +11,7 @@ seo:
   description: Inline filter strip for product listing pages.
 sitemap:
   loc: /laioutr-ui/shop/filter-bar
-  lastmod: 2026-05-13
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
 aliases:
@@ -21,6 +21,18 @@ links:
     icon: i-simple-icons-figma
     to: https://www.figma.com/design/L5EsT6m0VoOXsqqDHXtCe3/laioutr-SHOP?node-id=82-217205&m=dev
     target: _blank
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui/src/runtime/components/FilterBar/FilterBarControls.vue
+    - packages/ui/src/runtime/components/FilterBar/types.ts
+    - packages/ui/src/runtime/components/FilterBar/FilterBar.stories.ts
+    - packages/ui-app/src/runtime/app/block/BlockFilterBar.vue
+    - packages/ui-kit/src/runtime/app/locale/en.ts
+  entries:
+    - "@laioutr-core/ui@2.24.0#filterbar-accepts-showsortinglabel-which-renders-a-tran"
+    - "@laioutr-app/ui@2.24.0#the-filter-bar-block-has-a-new-sorting-label-option-which"
 ---
 
 ## Overview
@@ -54,6 +66,18 @@ items:
   - "Sort selector integrated alongside the chips so sort and filter share one chrome rather than two separate strips"
 ---
 ::
+
+## Sorting label
+
+::since-version{version="2.24.0" packages="@laioutr-core/ui" changelog="ui"}
+::
+
+Set `showSortingLabel` to put a "Sort by" label in front of the sorting select. The text comes from the `filter.sortBy` locale message, so it follows the storefront's language. The label shows only while `availableSorting` has options: a bar with nothing to sort by renders neither the select nor the label.
+
+::component-code{:name="LFilterBar" story-id="ui-blocks-filterbar--with-sorting-label"}
+::
+
+In Studio, the Filter Bar block offers the same option as the `Sorting label` checkbox. It is off by default and appears only once `Sorting` is ticked, so existing filter bars look unchanged.
 
 ## API Reference
 

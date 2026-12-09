@@ -11,7 +11,7 @@ seo:
   description: Wizard-style variant configurator.
 sitemap:
   loc: /laioutr-ui/shop/product-detail/variant-selector-configurator
-  lastmod: 2026-05-15
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
 links:
@@ -19,6 +19,15 @@ links:
     icon: i-simple-icons-figma
     to: https://www.figma.com/design/QgRgNtTxBTCAxpTe1rriHM/Studio-v1.0?node-id=1587-118248&t=DbsEktYWA8Dj8jGj-4
     target: _blank
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui-app/src/runtime/app/shared-mappers/variantPickerOptions.ts
+    - packages/ui-app/src/runtime/app/shared-fields/productDetailQuery.ts
+    - packages/ui-app/src/runtime/app/block/BlockProductDetailVariantSelectionConfigurator.vue
+  entries:
+    - "@laioutr-app/ui@2.34.0#the-product-pages-variant-pickers-variant-options-and-vari"
 ---
 
 ## Overview
@@ -26,6 +35,8 @@ links:
 `VariantSelectorConfigurator` is the wizard-style picker for products with many configurable attributes (furniture, custom hardware, configurable bundles). Each attribute lives in its own accordion section, and renders either an options list or a swatch list depending on the attribute type. Reach for this component when a flat [`VariantSelectorOptions`](/laioutr-ui/shop/product-detail/variant-selector-options) row would overwhelm the shopper, or when a sheet handoff via [`VariantSelectorMultiple`](/laioutr-ui/shop/product-detail/variant-selector-multiple) is too coarse.
 
 The required prop is `options: selectionButton[]` (each entry models one attribute and its values). The component emits `update:modelValue` with a `{ optionId, option }` payload whenever the shopper picks a value, so the parent always knows which attribute changed and to what.
+
+On the product page, the Studio block **Variant Picker (Step-by-Step)** feeds this component, one step per entry of its **Buttons** list. Within each step, it lists the values in the order of the product's option groups (`ProductOptionGroups`), so a commerce app can put sizes smallest first. The block requests the option groups as optional: with a commerce app that does not provide them, values keep the order in which they first appear in the variants. With **Display Prices** on, the first value in that order shows no price and every other value shows its difference to it.
 
 Auto-import tag: `<LVariantSelectorConfigurator>`.
 

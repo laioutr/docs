@@ -22,8 +22,11 @@ docsSync:
     - packages/ui/src/runtime/components/CartListItem/CartListItem.stories.ts
     - packages/ui-app/src/runtime/app/connected-components/ConnectedCartSheet.vue
     - packages/ui-app/src/runtime/app/shared-mappers/subscriptionPlanLabel.ts
+    - packages/ui-kit/src/runtime/app/types/locale.ts
+    - packages/ui-kit/src/runtime/app/locale/en.ts
   entries:
     - "@laioutr-core/ui@2.37.0#a-storefront-can-read-subscription-plans-productvariantsub"
+    - "@laioutr-core/ui@2.16.0#the-cart-sheet-marks-a-line-whose-merchandise-cannot-be-boug"
 ---
 
 ## Overview
@@ -71,6 +74,19 @@ When a line is bought as a subscription, pass its plan as `subscriptionLabel`, f
   :price="{ amount: 1999, currency: 'EUR' }"
 />
 ```
+
+## Sold-out lines
+
+::since-version{version="2.16.0" packages="@laioutr-core/ui, @laioutr-core/ui-kit" changelog="ui"}
+::
+
+A line can stay in the cart while its merchandise can no longer be bought. Set `isSoldOut` on such a line: the row shows an "Out of stock" badge under the title and carries a `data-unavailable` attribute on its root element, so you can style the whole row, for example dim it. The quantity picker, price and delete control stay as they are, so the shopper can still remove the line.
+
+:component-code{name="LCartListItem" story-id="ui-blocks-cartlistitem--sold-out"}
+
+The cart sheet sets `isSoldOut` for you: a line counts as sold out when its availability status is `outOfStock`.
+
+The badge text comes from the translation key `cart.itemSoldOut`. The built-in languages (English, German, French, Spanish, Italian, Dutch and Polish) include it. If your project ships its own UI language file, add `cart.itemSoldOut` to it, since the key is required.
 
 ## API Reference
 
