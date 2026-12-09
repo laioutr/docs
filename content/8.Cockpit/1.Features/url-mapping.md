@@ -5,14 +5,34 @@ seo:
   title: URL mapping | Cockpit
 sitemap:
   loc: /cockpit/features/url-mapping
-  lastmod: 2026-11-12
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 0.8
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - apps/cockpit/src/plugins/urlmapping/manifest.json
+    - apps/cockpit/src/plugins/urlmapping/ui/UrlMappingPage.tsx
+    - apps/cockpit/src/plugins/urlmapping/ui/RunControls.tsx
+    - apps/cockpit/src/plugins/urlmapping/ui/ProblemsTab.tsx
+    - apps/cockpit/src/plugins/urlmapping/ui/NewFilePathsField.tsx
+    - apps/cockpit/src/plugins/urlmapping/ui/AemPathsImport.tsx
+    - apps/cdn-legacy-redirect/src/engine/fields.ts
+    - apps/cockpit/messages/en.json
+  entries:
+    - assetr@2026-11-17#url-mapping-imports-that-move-files-can-be-stopped-and-resum
+    - assetr@2026-11-17#a-replacing-url-mapping-import-says-on-its-check-step-and-in
+    - assetr@2026-11-13#url-mappings-problems-offers-take-originals-from-aem-whi
+    - assetr@2026-11-13#with-more-than-one-import-url-mappings-overview-shows-all
+    - assetr@2026-11-13#url-mapping-asks-for-confirmation-before-read-assets-from-ae
+    - assetr@2026-11-12#a-url-mapping-host-can-fit-images-asked-without-a-preset-to
+    - assetr@2026-12-02#a-files-details-list-the-old-urls-that-still-lead-to-it-ea
 ---
 
 ## URL mapping
 
-**URL mapping** moves the images and files of an old DAM, such as Adobe Dynamic Media (Scene7), into the project's Assetr library, and keeps every old URL working on its old address once the old DAM is switched off. Links in old emails, marketplaces, PDFs and search results keep working. Images uploaded to Assetr afterwards can answer on old-style addresses too. Open it from the project sidebar under **Assetr → URL mapping**, or go to [URL mapping](https://cockpit.laioutr.cloud/o/_/p/_/urlmapping).
+**URL mapping** moves the images and files of an old DAM, such as Adobe Dynamic Media (Scene7), into the project's Assetr library, and keeps every old URL working on its old address once the old DAM is switched off. Links in old emails, marketplaces, PDFs and search results keep working. Images uploaded to Assetr afterwards can answer on old-style addresses too. Open it from the project sidebar under **DAM → Import**, or go to [URL mapping](https://cockpit.laioutr.cloud/o/_/p/_/urlmapping).
 
 The old DAM keeps serving visitors until the DNS switch at the end, so nothing changes for the shop while the files move. The storefront, the shop and their stored URLs need no change.
 
@@ -53,6 +73,7 @@ The first row names the columns. Their order does not matter, and a column with 
 | Tags | No | `tags`, `tag`, `category`, `categories`, `kategorie`, `keywords`, `schlagworte` | Written onto the file in Assetr; several separated by a comma, semicolon or vertical bar, up to 50 | `sofa; living room` |
 | Title | No | `title`, `name`, `titel`, `bezeichnung` | Kept with the old URL's row | `31250100_01` |
 | Old asset ID | No | `asset_id`, `id`, `old_asset_id`, `asset`, `file_id`, `media_id` | Kept with the old URL's row; can build the old URL in the mapping step | `31250100_01` |
+| External ID | No | `external_id`, `ext_id`, `external_key`, `externe_id` | The old DAM's own key of the asset. A row whose asset this project already holds under another old URL, or that an earlier row names, gets its own old URL that answers with that same file: nothing is copied twice | `31250100` |
 
 A tags cell that holds a comma must be quoted, as CSV always requires: `"sofa, living room"`.
 
@@ -98,40 +119,44 @@ https://media.example.com/is/content/acme/803313 montage,,assembly instructions
 
 ### Run the import
 
-Nothing is fetched until you press **Start**, and once started the import runs by itself: you can close the page at any step.
+Nothing is fetched until you press **Start migration**, and once started the import runs by itself: you can close the page at any step.
 
-1. **Upload.** Import → New import, and drop the CSV.
+1. **Source & destination.** **New import**, choose **CSV or JSON manifest** under From and **DAM** under To, and drop the file. A JSON manifest is an array of objects with `url` (required), `title`, `alt`, `tags` and `externalId`, read as UTF-8; its `name` and `folder` are not used, because Laioutr decides where a file goes and what it is called.
 2. **Mapping.** The separator, encoding and header row are detected; change them if the preview looks wrong. Columns with a familiar name are matched already. With **Use this mapping for the next file** on, the next CSV of the same layout is mapped for you.
-3. **Check.** Every row is read; nothing is moved yet. You see every host and path prefix the URLs use, with how many URLs each holds; untick what should not be migrated, and confirm what each path holds, images or files. You also see how many files will be migrated, how many an earlier import moved already, duplicates and rows that are not a usable URL, the presets the old URLs ask for, and how long it will take.
-4. **Start.** For each old URL the file is fetched from the old DAM, stored in Assetr in a folder of its own for this import (`Migrated/<file name> <date>`), and its new URL is checked before the row counts as migrated.
+3. **Dry run.** Every row is read; nothing is moved yet. You see every host and path prefix the URLs use, with how many URLs each holds; untick what should not be migrated, and confirm what each path holds, images or files. You also see how many files will be migrated, how many an earlier import moved already, duplicates and rows that are not a usable URL, the presets the old URLs ask for, and how long it will take.
+4. **Import.** **Start migration** asks you to confirm. Then, for each old URL, the file is fetched from the old DAM, stored in Assetr in a folder of its own for this import (`Migrated/<file name> <date>`), and its new URL is checked before the row counts as migrated.
 
-While it runs, **Overview** shows the share migrated, the chunks and the time left. **Old URLs** lists every row with its state and new file, and **Export** downloads the list as filtered. A passing failure, such as a busy old DAM or a timeout, is tried again by itself before the row is marked failed.
+While it runs, the **URL mapping** tab shows the share migrated, the chunks and the time left. **Stop** halts it after the chunk under way: everything moved so far stays, and each old URL keeps answering as it does. **Move on** continues with the files still waiting and tries again the failures a later try can change. Both ask you to confirm. With more than one import, the tab shows all of the project's old URLs together and a table of every import with what its own run moved and failed. **Old URLs** lists every row with its state and new file, and **Export** downloads the list as filtered. A passing failure, such as a busy old DAM or a timeout, is tried again by itself before the row is marked failed.
 
-A file migrated once is never moved again, except by an [AEM import](#from-adobe-experience-manager), which replaces it with the original. Importing the same or a larger list later only adds what is new and retries what failed.
+A file migrated once is never moved again, except by an [AEM import](#from-adobe-experience-manager), which replaces it with the original. In the DAM, a file's details list the old URLs that still lead to it, each with a copy button. Importing the same or a larger list later only adds what is new and retries what failed.
 
 ### From Adobe Experience Manager
 
 If your old DAM is AEM with Dynamic Media (Scene7), Laioutr reads the assets from AEM itself — no CSV.
 
 1. Install the [Adobe Experience Manager](/apps/app-docs/aem) app on an environment of the project, fill in its settings under the environment's **Configuration** (an access token, or OAuth Server-to-Server keys; **Test connection** checks them) and deploy it.
-2. In URL mapping, open **New import**, choose **AEM** under From, pick the environment and press **Read assets from AEM**. When the project has migrated files already (from a CSV, say), **Only replace the originals of the files already migrated** is ticked: the import then brings only the originals of those old URLs and leaves every other asset AEM has out.
+2. In URL mapping, open **New import**, choose **AEM Assets connector** under From, pick the environment, press **Read assets from AEM** and confirm. When the project has migrated files already (from a CSV, say), **Only replace the originals of the files already migrated** is ticked: the import then brings only the originals of those old URLs and leaves every other asset AEM has out.
 3. Laioutr reads every asset AEM published to Dynamic Media, in pages, in the background; the page shows how many it has read. The old URL of each asset is the one Dynamic Media answered on (`/is/image/…` for images, `/is/content/…` for PDFs and SVGs), on the Dynamic Media host set in the app.
-4. Once all are read, the import opens at **Check** — there is no mapping to do — and runs like any other.
+4. Once all are read, the import opens at its **Dry run**: there is no mapping to do, and it runs like any other.
 
 **Assets taken off Dynamic Media.** AEM keeps assets that were published to Dynamic Media once and taken off it later, and they keep their Dynamic Media file name — often tens of thousands of them. Configuration → **Assets not published on Dynamic Media** decides what happens to them:
 
-- **Skip them** (the default): they are not imported or moved. The Check says how many were skipped and why.
+- **Skip them** (the default): they are not imported or moved. The dry run says how many were skipped and why.
 - **Bring their originals into the library**: their originals are moved into Assetr too, but their old URLs keep answering 404, as they did on Dynamic Media — nothing taken off becomes public again.
 
 Read AEM again after changing it: the next import follows the new choice.
 
 The storefront you pick must answer from the internet without a password while the import runs: each original is fetched through it.
 
-Each original is taken from AEM itself, never the smaller copy Dynamic Media served. An old URL that an earlier import moved already (from a Dynamic Media CSV, say) is moved again with the AEM original: it keeps answering with the earlier file until the original is stored, and the earlier file stays in your Assetr library, for you to delete when you no longer need it.
+Each original is taken from AEM itself, never the smaller copy Dynamic Media served. An old URL that an earlier import moved already (from a Dynamic Media CSV, say) is moved again with the AEM original: it keeps answering with the earlier file until the original is stored, and the original takes the earlier file's folder and name. The earlier file stays in your Assetr library next to it, for you to delete when you no longer need it.
+
+**Re-import from AEM paths (CSV)**, on the AEM source, is for old URLs migrated from the wrong AEM asset: upload a CSV with the columns `aem_path` and `old_url`. Laioutr reads each named asset from AEM and opens an import of exactly those old URLs; at its **Start migration**, each original replaces the file its old URL answers with now. An old URL whose file someone gave by hand keeps that file.
 
 ### Problems, and what to do about each
 
-The **Problems** tab groups failed files by reason. **Retry all that can be retried** sends back every failure a later try can change, and **Export** downloads the failed rows with their reason. One old URL's drawer offers **Retry**, **Upload by hand** (choose a replacement file; it then answers that old URL) and **Mark as gone**.
+The **Problems** tab groups failed files by reason. **Retry _n_ files that can be retried** sends back every failure a later try can change, and **Export** downloads the failed rows with their reason. One old URL's drawer offers **Retry**, **Upload by hand** (choose a replacement file; it then answers that old URL) and **Mark as gone**. Retrying every file that can be retried and marking an old URL as gone ask you to confirm first; **Retry** in the drawer starts at once.
+
+Where a storefront of the project has the AEM app, **Take originals from AEM** looks up each failed old URL's file in AEM (up to 500 at once) and opens an import of the originals it finds, for those very old URLs. Nothing moves until you press **Start migration** at its check.
 
 | Reason | What happened | What to do |
 | --- | --- | --- |
@@ -163,7 +188,7 @@ On the **Configuration** tab, for every old host of the project:
 | Format | As stored | AVIF or WebP where the browser takes them, else JPEG |
 | Best for | Few images per page, or when the new address should become the known one | Pages with many images, such as category pages |
 
-Rewrite resizes every image on each call, which is charged per call, so it is switched on by Laioutr on request: press **Request rewrite** on its card, and the team gets back to you with what it would cost. Until then every old URL is answered with a 308. In rewrite mode, SVG files, files that are no image and originals over 20 MB are still answered with a 308. **Browsers keep the answer for** 1 hour, 1 day (default) or 7 days; choose a short time while you test.
+Rewrite resizes every image on each call, which is charged per call, so it is switched on by Laioutr on request: press **Request rewrite** on its card and confirm, and the team gets back to you with what it would cost. Until then every old URL is answered with a 308. In rewrite mode, SVG files, files that are no image and originals over 20 MB are still answered with a 308. **Browsers keep the answer for** 1 hour, 1 day (default) or 7 days; choose a short time while you test.
 
 **Presets.** Scene7 sizes an image by a named preset in the query, wrapped in dollar signs: `?$sm$`, also written `?%24sm%24`, sometimes followed by other parameters (`?$sm$&cb=1`). The table comes filled with the common set, square at quality 85:
 
@@ -171,7 +196,7 @@ Rewrite resizes every image on each call, which is charged per call, so it is sw
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Size (px) | 36 | 72 | 100 | 140 | 280 | 480 | 780 | 1080 | 1420 | 1640 | 2160 |
 
-Presets found in your imports are listed with the size the old DAM gave them, and **Add** puts one into the table. Size parameters such as `?wid=280&hei=280` work too, in any order, once a preset of that name is added. A preset that is not configured answers the original image, and the **Log** lists every preset that was asked for and not configured.
+Presets found in your imports are listed with the size the old DAM gave them, and **Add** puts one into the table. Size parameters such as `?wid=280&hei=280` work too, in any order, once a preset of that name is added. **Images asked without a preset** decides what an old image URL with no preset, or with one that is not in the table, answers: **The original** (the default), or the image fitted within 1024, 1280 (as Scene7 did), 1600 or 2048 pixels, keeping its aspect ratio and never enlarged. The **Log** lists every preset that was asked for and not configured.
 
 **Square images with white bars.** An image is fitted inside its preset: a 425 × 850 image asked as `$md$` (480 × 480) answers as 240 × 480. Old DAMs often padded it to the preset's full size instead. With **Pad images to the preset's full size in white** on, it answers as 480 × 480 with white bars, as Scene7 did; a transparent image is filled with white too. A padded preset enlarges a smaller file to fill the box, so fetch the originals at full size (above).
 
@@ -184,6 +209,8 @@ After the move, new images go straight into Assetr. With an **old-path pattern**
 | Pattern | The old path a file gets. `{name}` is the file name without its extension, `{ext}` the extension, `{folder}` the file's folders in Assetr. Empty: new files get no old address | `/is/image/acme/{name}` |
 | Library folder | `{folder}` counts from this Assetr folder, and only files inside it get an old address | `image` |
 | Write the path in lowercase | For an old DAM whose paths were all lowercase | `Photo.JPG` → `photo` |
+| Pattern for PDFs and SVGs | Files that are no photo take this pattern, as Scene7 kept them under `/is/content/`. Empty: they take the pattern above | `/is/content/acme/{name}` |
+| Clean names as Scene7 did | In `{name}`, the characters `+ , & $ # ;` become `_`, and spaces at the start and end are dropped | `Montagehandleiding+Albany-c1.pdf` → `Montagehandleiding_Albany-c1` |
 
 With `/is/image/acme/{name}`, an image `35029302_01.jpg` uploaded to Assetr answers on `https://media.example.com/is/image/acme/35029302_01`, with every preset (`?$md$` …) and the same answer as the migrated images. While you type, the files of your library show the old address each would get, and every old host says whether the pattern reaches its paths.
 
@@ -209,7 +236,7 @@ Browsers and CDNs may keep images from the old DAM for as long as its cache head
 **Before the switch**
 
 - [ ] Every source of old URLs is in an import: DAM export, shop product data, CMS pages, emails and PDFs.
-- [ ] Overview shows the migration complete; Problems holds nothing that is still needed.
+- [ ] The **URL mapping** tab shows the migration complete; Problems holds nothing that is still needed.
 - [ ] The presets the old URLs ask for are in the table, at the right sizes.
 - [ ] The answer mode is settled: 308, or rewrite after a request to Laioutr.
 - [ ] If new uploads should keep old-style addresses: the pattern is saved, the preview shows the right addresses, and Reindex ran once.
