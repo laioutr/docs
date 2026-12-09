@@ -105,6 +105,8 @@ const pageHref = (page: number) => (products ? buildQueryUrl(products, { page })
 </script>
 ```
 
+To add the next page to the list in place instead of a link that replaces it, see [Loading More Pages](/apps/app-development/loading-more-pages).
+
 Sort, limit, and filter changes automatically reset the page to 1; you do not need to pass `page: 1` explicitly. For the full modifier reference (range filters, partial filter replacement, page-reset opt-out), see [URL Query Parameters → Building URLs](/frontend/orchestr/url-query-params#building-urls-with-buildqueryurl).
 
 ::tip
