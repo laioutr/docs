@@ -7,9 +7,27 @@ seo:
   description: Queries fetch entities by input (e.g. a slug or search term). Links resolve relationships between entities (e.g.…
 sitemap:
   loc: /frontend/orchestr/queries
-  lastmod: 2026-04-08
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1.0
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/core-types/src/orchestr/queryMetaToken/defineQueryMetaToken.ts
+    - packages/orchestr/src/runtime/server/lib/query/queryMeta.ts
+    - packages/orchestr/src/runtime/app/imports/queryMetaOf.ts
+    - packages/orchestr/src/runtime/server/lib/query/queryRunner.ts
+    - packages/orchestr/src/runtime/server/imports/runQuery.ts
+    - packages/orchestr/src/runtime/app/imports/useEntityQuery.ts
+    - packages/app-ai-commerce/src/runtime/server/orchestr/product/search.query.ts
+    - packages/ui-app/src/runtime/app/shared-fields/blogPostsByTopicsFields.ts
+  entries:
+    - "@laioutr-core/orchestr@0.85.0#a-query-handler-can-return-typed-metadata-with-its-answer-d"
+    - "@laioutr-core/orchestr@0.86.0#a-query-result-is-plain-data-again-it-passes-through-the-pa"
+    - "@laioutr-core/orchestr@0.89.0#a-query-handler-that-cannot-answer-returns-passon-as-it"
+    - "@laioutr-core/orchestr@0.89.0#an-apps-server-code-can-run-another-apps-query-with-runqu"
+    - "@laioutr-core/orchestr@0.72.0#a-query-field-can-request-an-entity-component-as-optional"
 
 ---
 
@@ -169,6 +187,7 @@ There are two syntax forms for `defineMyAppQuery`. The short form passes `(token
 | `context`             | always          | Middleware-provided context (API clients, config, etc.).                                  |
 | `$entity`             | always          | Type-safe entity builder, same as in component resolvers.                                 |
 | `notFound`            | always          | Return `notFound()` when the thing the input names does not exist.                        |
+| `passOn`              | always          | Return `passOn()` to let another app answer. See [Passing on](#passing-on-to-another-app) |
 
 `pagination` has the same shape when the request names a page and when it names an offset. For a page, Orchestr computes the offset from the limit of the request, or from the `defaultLimit` of the token. Each link in `requestedLinks` carries its `pagination` as `{ offset, limit }`, computed the same way with the `defaultLimit` of the link token, so a handler can load a link together with its query. A link with no pagination in the request has none.
 
@@ -216,6 +235,144 @@ On a page, a not-found answer of the page's subject query makes the page answer 
 ::note
 A handler in a dist built against an older orchestr can still answer a single query with no id. orchestr treats that as before — an empty result, a page with status 200 and a cache entry with the full `ttl` — and logs a deprecation warning once per handler that names it.
 ::
+
+### Query metadata
+
+::since-version{version="0.85.0" packages="@laioutr-core/orchestr, @laioutr-core/core-types" changelog="orchestr"}
+::
+
+A query handler can return typed metadata beside its ids: a provider's own id for the answer, for example, that analytics events later send back to that provider. Each piece of metadata has a token. Define it with `defineQueryMetaToken`, a name, a Zod schema and an `audience`:
+
+```ts [canonical-types/src/lib/core/result-id.meta.ts]
+import { defineQueryMetaToken } from '@laioutr-core/core-types/orchestr';
+import { AnalyticsResultId } from '../../analytics/shared/AnalyticsResultId';
+
+export const QueryResultId = defineQueryMetaToken('resultId', {
+  schema: AnalyticsResultId,
+  audience: 'visitor',
+});
+```
+
+The name may contain only letters, digits, `_`, `-` and `/`; any other name throws. `audience` is required:
+
+| Audience    | Meaning                                                                                                                                                      |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `'visitor'` | The value belongs to one answer for one visitor. Orchestr's query cache stores the answer without it, and a page rendered for a shared cache gets none. |
+| `'shared'`  | The value is the same for everyone, and caches keep it.                                                                                                      |
+
+Return the values under `meta`, keyed by token, in any single or multi answer:
+
+```ts [server/orchestr/product/search.query.ts]
+return {
+  ids: result.ids,
+  total: result.total,
+  ...(result.resultId === undefined ? {} : { meta: { [QueryResultId]: result.resultId } }),
+};
+```
+
+In development, orchestr checks each value against its token's schema and leaves out a value the schema refuses, with a warning that names the handler. A key that no token defines is left out the same way. Production skips the schema check. A value always reaches the page as the handler returned it, so a schema that transforms or defaults a value is not applied.
+
+In a component, read one value with the auto-imported `queryMetaOf(entitySet, Token)` (since 0.86.0). It is typed by the token's schema, and it answers `undefined` when the answer carries no value for the token, and always for the entity set of a link:
+
+```ts
+const resultId = queryMetaOf(props.products, QueryResultId); // string | undefined
+```
+
+A query result stays plain data: the metadata is a record on the entity set, so the result passes through the payload, `structuredClone` and `JSON.stringify` unchanged.
+
+### Passing on to another app
+
+::since-version{version="0.89.0" packages="@laioutr-core/orchestr" changelog="orchestr"}
+::
+
+When more than one app implements a query, a handler that cannot answer a request returns `passOn()`, the way it returns `notFound()`. Orchestr then runs the handler that would answer if this app were not there, with the same arguments, and that handler's answer is the query's answer. Its links, component resolvers and metadata come from the app that answered.
+
+`passOn({ filter })` gives the next handler another filter, and `passOn({ filter: undefined })` gives it none. Without a `filter` key, the next handler gets the same filter.
+
+```ts [server/orchestr/product/search.query.ts]
+export default defineAiCommerceQuery({
+  implements: ProductSearchQuery,
+  order: ORDER_BELOW_OTHER_PROVIDERS,
+  run: async ({ input, filter, passOn }) => {
+    const query = input.query.trim();
+    // A blank search is always the shop's.
+    if (query === '') return passOn();
+
+    // A filter from the shop's facets means only the shop can apply it.
+    const { own, shop } = filtersByOwner(filter);
+    if (shop) return passOn({ filter: shop });
+
+    // ...
+  },
+});
+```
+
+- Nothing is cached for a pass-on. The next handler runs with its own middlewares and caches under its own key.
+- Pass on before you write to `passthrough`: the next handler reads the same store.
+- Each app that passes on is left out for the rest of the run. When every app passes on, the query fails with an error.
+
+### Running another app's query
+
+::since-version{version="0.89.0" packages="@laioutr-core/orchestr" changelog="orchestr"}
+::
+
+Your server code can run a query through whichever app implements it, for example to turn a slug into a product id through the project's commerce app. `runQuery(token, input, { event, clientEnv })` is auto-imported on the server:
+
+```ts [server/lib/productIdOf.ts]
+import { runQuery } from '#imports';
+import { ProductBySlugQuery } from '@laioutr-core/canonical-types/ecommerce';
+import type { ClientEnv } from '#orchestr/types';
+import type { H3Event } from 'h3';
+
+export async function productIdOf(slug: string, event: H3Event, clientEnv: ClientEnv): Promise<string | undefined> {
+  try {
+    const answer = await runQuery(ProductBySlugQuery, { slug }, { event, clientEnv });
+    return 'entity' in answer ? answer.entity.id : answer.id;
+  } catch (error) {
+    console.warn(`[ai-commerce] the page's product could not be read: ${String(error)}`);
+    return undefined;
+  }
+}
+```
+
+The query runs inside the current request, with its context, middlewares and cache, as if it had come over the wire asking for no components and no links. Orchestr parses `input` with the token's schema and uses the token's `defaultLimit` for the pagination. `runQuery` answers what the handler answered: `{ id }`, `{ entity }`, `{ ids }`, `{ entities }` or a not-found answer, which has no id. A handler that passes on is followed as on the wire. Some handlers throw for input that names nothing, so catch errors where a missing entity must not fail your own handler.
+
+### Running a query from a component
+
+::since-version{version="0.56.0" packages="@laioutr-core/orchestr" changelog="orchestr"}
+::
+
+A section usually gets its data from a query bound on the page. When the section decides the input itself, for example from its static props, run the query with the auto-imported `useEntityQuery`. Pass it a wire query, or a ref or getter that returns one:
+
+```ts [ui-app/src/runtime/app/shared-fields/blogPostsByTopicsFields.ts]
+import { BlogPostsByTopics } from '@laioutr-core/canonical-types/blog';
+import { BlogPostBase, BlogPostMedia } from '@laioutr-core/canonical-types/entity/blog-post';
+import { unwrapToken } from '@laioutr-core/core-types/orchestr';
+import type { QueryWireRequestQuery } from '#orchestr/types';
+
+export const buildBlogPostsByTopicsQuery = ({ id, topicSlugs, limit }: { id: string; topicSlugs: string[]; limit: number }) =>
+  ({
+    id,
+    queryName: unwrapToken(BlogPostsByTopics),
+    arguments: { topicSlugs },
+    components: [BlogPostBase, BlogPostMedia],
+    pagination: { offset: 0, limit },
+  }) satisfies QueryWireRequestQuery;
+```
+
+```ts [ui-app/src/runtime/app/section/SectionContentGrid.vue]
+const topicsQuery = computed(() => {
+  if (topicSlugs.value.length === 0) return undefined;
+  return buildBlogPostsByTopicsQuery({ id: 'content-grid:posts-by-topics', topicSlugs: topicSlugs.value, limit: props.limit });
+});
+
+const { result: topicsResult } = useEntityQuery(topicsQuery);
+const blogPosts = computed(() => topicsResult.value?.entities ?? []);
+```
+
+`useEntityQuery` returns `{ result, isPending, error, refresh }`. `result` stays `undefined` until the query has answered. While the query is `undefined`, nothing runs. The result lands in the Orchestr store like a page query's, so its entities are cached and shared, and the query runs once on the server and hydrates on the client.
+
+To request a component that may have no app serving it, list it as `{ name: Component, optional: true }` in `components`. The answer then leaves the component out instead of failing the query, and the typed result marks it as possibly `undefined`.
 
 ## Links
 
