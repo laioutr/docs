@@ -13,7 +13,7 @@ seo:
   description: E-commerce header with mega menu / side-by-side / dropdown navigation, cart, account, wishlist, and search.
 sitemap:
   loc: /laioutr-ui/navigation/header-shop
-  lastmod: 2026-05-15
+  lastmod: 2026-12-09
   changefreq: monthly
   priority: 1
   videos: []
@@ -24,13 +24,25 @@ links:
     icon: i-simple-icons-figma
     to: https://www.figma.com/design/92moLelAY8lh8mI0rhCGzy/laioutr-UI?node-id=13254-120608&t=gY1zYbY2NWGSIZKZ-4
     target: _blank
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - packages/ui/src/runtime/components/HeaderShop/HeaderShop.vue
+    - packages/ui-app/src/runtime/app/section/SectionHeaderShop.vue
+    - packages/ui-app/src/runtime/app/composables/useSearchSuggestions.ts
+    - packages/canonical-types/src/analytics/ecommerce/select-search-suggestion.event.ts
+    - packages/canonical-types/src/entity/SuggestedSearchEntry/SuggestedSearchEntryBase.ts
+  entries:
+    - "@laioutr-core/ui@2.41.0#searchautosuggest-emits-selectsuggestion-index-for-a"
+    - "@laioutr-app/ui@2.41.0#the-header-asks-for-search-suggestions-from-3-characters-and"
 ---
 
 ## Overview
 
 `HeaderShop` is the full-featured e-commerce header for stores with sizeable catalogs. The utility row carries the logo, an inline desktop search bar (`SearchAutoSuggest`), and icon buttons for customer account, wishlist, cart, and the mobile menu trigger. Cart and wishlist icons render a numeric badge driven by the `cartCount` and `wishlistCount` props.
 
-Composition is slot-based. The `desktop` and `mobile` named slots accept any menu component; typical fills are [`MenuSideBySide`](/laioutr-ui/navigation/menu-side-by-side) or [`MegaMenu`](/laioutr-ui/navigation/mega-menu) for desktop and [`MobileMenuShop`](/laioutr-ui/navigation/mobile-menu-shop) for the mobile drawer. The header itself emits `search`, `loginClick`, `cartClick`, and `menuClick`, and exposes a `v-model:searchTerm` for the search input.
+Composition is slot-based. The `desktop` and `mobile` named slots accept any menu component; typical fills are [`MenuSideBySide`](/laioutr-ui/navigation/menu-side-by-side) or [`MegaMenu`](/laioutr-ui/navigation/mega-menu) for desktop and [`MobileMenuShop`](/laioutr-ui/navigation/mobile-menu-shop) for the mobile drawer. The header itself emits `search`, `select`, `loginClick`, `cartClick`, and `menuClick`, and exposes a `v-model:searchTerm` for the search input.
 
 When `sticky` is enabled (default), the header uses `useScroll` to track vertical position: after the user scrolls past \~150px it switches into a fixed off-screen state, and on scroll-up it slides back into view via a translate transition. A sentinel reserves the original space so the layout does not jump.
 
@@ -71,10 +83,43 @@ items:
     into view on scroll-up, with a sentinel reserving space
   - "`searchBarMobile` of `'search-icon'` or `'visible-search'` switches between
     an icon trigger and an inline `InputSearch` on phones"
-  - "`v-model:searchTerm` plus `search`, `loginClick`, `cartClick`, and
+  - "`v-model:searchTerm` plus `search`, `select`, `loginClick`, `cartClick`, and
     `menuClick` emits give the section full control of the chrome"
 ---
 ::
+
+## Search suggestions
+
+::since-version{version="2.41.0" packages="@laioutr-core/ui" changelog="ui"}
+::
+
+`HeaderShop` passes `searchSuggestions` and `searchSuggestionsLoading` to its [`SearchAutoSuggest`](/laioutr-ui/navigation/search-auto-suggest) and forwards the dropdown's `select(suggestion, index)` event. The suggestion's own link opens the page, so `select` is only the moment to report the pick.
+
+### In the Shop Header section
+
+::since-version{version="2.41.0" packages="@laioutr-app/ui" changelog="ui"}
+::
+
+The Shop Header section (`SectionHeaderShop`) fills the suggestions from the connector's [suggested search query](/frontend/api-reference/suggested-search/queries). It asks once the trimmed term has at least 3 characters and the visitor has paused typing for 120 ms, so a typed word asks once, not once per key. During that pause the dropdown already shows its loading state.
+
+A suggestion picked by click or by Enter is reported as `ecommerce/select_search_suggestion` with:
+
+- `query`: what the visitor typed, trimmed.
+- `suggestion`: its `text`, its `type` and its `position` among the suggestions of the same type, counted from 0.
+- `resultId`: the provider's id for the answer that showed the suggestions, when the answer carries one.
+
+A suggestion without a `type` is not reported. A submitted search, without a pick, is reported as `ecommerce/search` and opens the product search page.
+
+```ts [section/SectionHeaderShop.vue]
+const handleSelect = (value: SearchSuggestion, index: number) => {
+  if (!value.type) return;
+  track(SelectSearchSuggestion, {
+    query: searchTerm.value.trim(),
+    suggestion: { text: value.text, type: value.type, position: suggestionPositionOf(searchSuggestions.value ?? [], index) },
+    ...(resultId.value && { resultId: resultId.value }),
+  });
+};
+```
 
 ## API Reference
 
