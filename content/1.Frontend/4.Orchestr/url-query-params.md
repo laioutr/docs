@@ -3,6 +3,18 @@ title: URL Query Parameters
 description: How Orchestr maps pagination, sorting, and filters to URL query parameters, and how to customize URL generation with hooks.
 sitemap:
   loc: /frontend/orchestr/url-query-params
+  lastmod: 2026-12-09
+docsSync:
+  verified: 2026-12-09
+  commit: 5b6c72624fff
+  sources:
+    - apps/cockpit/src/features/project/studio/ui/fields/Query/QueryEditModal.tsx
+    - apps/cockpit/src/features/project/studio/utils/query/rootQueryRivals.ts
+    - apps/cockpit/src/features/project/studio/store/projectGetters.ts
+    - apps/cockpit/src/features/project/studio/errors/RootQueryNotAllowedError.ts
+    - apps/cockpit/messages/en.json
+  entries:
+    - laioutr@2026-12-08#mark-a-query-as-the-main-query-of-its-page-in-studios-query-di
 ---
 
 A customer lands on your category page, applies a color filter, sorts by price, and clicks to page 3. The URL now reads `/shoes?products[p]=3&products[s]=price:asc&products[f][color]=red`. If they share that link, the next visitor sees the same filtered, sorted, page-3 view. Orchestr handles this mapping between URL query strings and the wire request sent to your query handlers.
@@ -33,6 +45,8 @@ For pages with a single primary query, you can drop the prefix entirely by marki
 :orchestr-url{url="/shoes?p=3&s=price:asc&f[color]=red"}
 
 Root queries set `isRoot: true` on the query identity. See [Query URL Identity](#query-url-identity) below.
+
+In Studio, you mark a root query in the query dialog with the **Main query of the page** checkbox. Each variant of a page has one main query at most: when you mark a query, the other main queries of the page and of its variant lose the flag. For a query that belongs to the page itself, those are the main queries of every variant. The dialog names the queries that stop being the main query before you save. A query of a global section has no such checkbox. The storefront merges the queries of a global section into every page that references the section, so its root query would take the parameters without a prefix on each of those pages.
 
 ### Link prefixes
 
