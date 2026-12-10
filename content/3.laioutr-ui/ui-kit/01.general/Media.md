@@ -15,7 +15,7 @@ seo:
   description: The dispatcher that renders a Media value through nuxt-image (images) and built-in native players (video, audio) you can override with your own renderer.
 sitemap:
   loc: /laioutr-ui/ui-kit/general/media
-  lastmod: 2026-12-09
+  lastmod: 2026-12-10
   changefreq: monthly
   priority: 1
   videos: []
@@ -92,7 +92,7 @@ items:
 
 ## Sizing images with the `sizes` prop
 
-Without a hint, the browser assumes an image fills the whole viewport and downloads the largest variant that could fit, even when the image occupies only part of the screen. The `sizes` prop tells the browser how wide the image actually renders at each breakpoint, so nuxt-image generates a matching `srcset` and the browser picks the smallest adequate file.
+Without a hint, the browser assumes an image fills the whole viewport and downloads the largest variant that could fit, even when the image occupies only part of the screen. The `sizes` prop tells the browser how wide the image actually renders at each breakpoint, so `Media` generates a matching `srcset` and the browser picks the smallest adequate file.
 
 ```vue
 <template>
@@ -108,11 +108,25 @@ Read that as: the image is `100vw` wide by default, `50vw` from the `sm` breakpo
 
 - A value with no breakpoint prefix is the base size, applied from the smallest viewport up.
 - Each prefixed pair applies from its breakpoint upward and overrides the previous one (mobile-first).
-- Widths accept any unit a CSS `sizes` attribute understands, such as `vw` and `px`.
+- A width is a number with `vw`, `px` or [`cmw`](#the-cmw-unit). A plain number counts as `px`. Other CSS units, such as `em` or `%`, and `calc()` do not work.
+- To start a size at a width that is not a breakpoint, use that width in pixels as the prefix: `1024:50vw`.
 
 `sizes="100vw md:50vw xl:600px"` is `100vw` below `md`, `50vw` from `md` to just under `xl`, and `600px` from `xl` up.
 
 A single viewport-relative value is shorthand for that width on every breakpoint. `sizes="50vw"` becomes 50vw across all viewports.
+
+### Not the HTML `sizes` syntax
+
+The prop looks like the HTML `sizes` attribute, but it is not the same format. `Media` cannot read media conditions such as `(min-width: 800px)`, so do not copy a `sizes` value from plain HTML or from another framework. Write the same layout with breakpoint prefixes:
+
+| HTML `sizes` attribute | `Media` `sizes` prop |
+| --- | --- |
+| `(min-width: 800px) 50vw, 100vw` | `100vw md:50vw` |
+| `(min-width: 1280px) 25vw, (min-width: 800px) 33vw, 50vw` | `50vw md:33vw lg:25vw` |
+| `(max-width: 799px) 100vw, 600px` | `100vw md:600px` |
+| `(min-width: 1024px) 50vw, 100vw` | `100vw 1024:50vw` |
+
+The HTML attribute lists its conditions from the widest screen down and ends with the default. The `sizes` prop starts with the default and goes up from there.
 
 ### The `cmw` unit
 
@@ -124,7 +138,7 @@ A single viewport-relative value is shorthand for that width on every breakpoint
 </template>
 ```
 
-`50cmw` resolves to half of the content max-width configured for that breakpoint. `Media` looks up the breakpoint's content max-width in your theme and rewrites the `cmw` value to the equivalent `px` before handing the string to nuxt-image; with the default theme, `md:50cmw` becomes roughly `640px`.
+`50cmw` resolves to half of the content max-width configured for that breakpoint. `Media` looks up the breakpoint's content max-width in your theme and rewrites the `cmw` value to the equivalent `px` before it builds the `srcset`; with the default theme, `md:50cmw` becomes roughly `640px`.
 
 ### High-density screens
 
