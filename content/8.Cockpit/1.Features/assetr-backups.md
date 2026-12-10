@@ -1,11 +1,11 @@
 ---
 title: Assetr backups
-description: A nightly, encrypted copy of your Assetr library and archive at a second provider in the EU, with every run on record, a schedule you can set and restores on request.
+description: A nightly, encrypted copy of your Assetr library and archive at a second provider in the EU, with every run on record, a schedule you can set and restores you start yourself.
 seo:
   title: Backups | Assetr | Cockpit
 sitemap:
   loc: /cockpit/features/assetr-backups
-  lastmod: 2026-12-09
+  lastmod: 2026-12-10
   changefreq: monthly
   priority: 0.8
 docsSync:
@@ -40,12 +40,12 @@ docsSync:
 
 An import empties the wrong folder, or a sync deletes hundreds of product images overnight, and nobody notices for a week. The [trash](/cockpit/features/assetr) brings back a file someone deleted a moment ago; the **backup** is for everything else. Every night it copies your project's Assetr library, and then its archive, to separate storage at a second provider in the EU, so the files can be restored after a loss of data.
 
-Open it from the project sidebar under **DAM → Backups**, or go to [Backups](https://cockpit.laioutr.cloud/o/_/p/_/assetbackup). It has four pages: **Overview**, **Backup runs**, **Restore requests** and **Settings**.
+Open it from the project sidebar under **DAM → Backups**, or go to [Backups](https://cockpit.laioutr.cloud/o/_/p/_/assetbackup). It has four pages: **Overview**, **Backup runs**, **Restores** and **Settings**.
 
 | Who | What they can do |
 | --- | --- |
-| Content Manager and above | See the backup, its runs, its schedule and the restore requests |
-| Project Manager and Owner | Also change the schedule, request a restore and confirm a removal the deletion guard held |
+| Content Manager and above | See the backup, its runs, its schedule and its restores |
+| Project Manager and Owner | Also change the schedule, start or stop a restore and confirm a removal the deletion guard held |
 
 ### Get the backup
 
@@ -105,18 +105,27 @@ A run removes files from the backup only once they have been gone from the libra
 A held run shows on **Backup runs** with how many files would leave. Then:
 
 - **The deletion was intended:** press **Removal is intended** and confirm. A run starts at once and removes those files from the backup; they cannot be restored afterwards.
-- **The deletion was a mistake:** do not confirm. The files are still in the backup, so [request a restore](#restore-files).
+- **The deletion was a mistake:** do not confirm. The files are still in the backup, so [restore them](#restore-files).
 
 ### Restore files
 
-**Files deleted a moment ago** come back from Assetr's **Trash** straight away, without a request. For anything else, open **Backups → Restore requests** and fill in **New request**:
+**Files deleted a moment ago** come back from the DAM's **Trash** straight away. For anything else, open **Backups → Restores**, or choose **Restore from backup…** in the ⋮ menu of a folder in the library or the archive, which opens the page with that folder chosen.
 
-1. **What to restore.** **The whole project** brings back every file of the library and the archive in the backup; archive files go back to their own place in the archive. **Folders** brings back folders with everything below them, one path per line (`Library / Campaigns 2026`). **A list of files** takes file names, one per line or separated by commas. Folders and file lists name library folders and files.
-2. **Where to put it.** **Into a new folder** (recommended) puts the files side by side with what is there now, in their own folders below a new one, named `Restored <date>` unless you name it. **Into the original place** brings back the files the library no longer has where they were; files it still has are left as they are.
-3. **What happened.** An optional note for Laioutr.
-4. **Send request** and confirm.
+1. **What to restore.**
+   - **The whole project** brings back every file of the library and the archive in the backup.
+   - **Folders** shows the backup's folders of the library and of the archive, including folders the library no longer has, each with how many files it holds and how many of them are gone. Tick the folders to bring back with everything below them, up to 200.
+   - **A list of files** lists the backup's library files, with a search, a folder filter and **Only files no longer in the library**, which is on at first. Tick the files to bring back, up to 200. A single archive file comes back with its folder or the whole project.
+2. **Where to put it.**
+   - **Into a new folder in the library** (recommended) puts the files side by side with what is there now, in their own folders below a new one, named `Restored <date>` unless you name it.
+   - **Into a new folder in the archive** does the same in the archive, out of the library and the storefront. It is offered when the project's Archive licence includes it and has room for what comes back.
+   - **Into the original place** brings back the files that are gone, each into its own store: the library's into the library, the archive's into the archive. Files still there are left as they are.
+3. **What happened.** An optional note, kept with the restore.
 
-Laioutr confirms the request and runs the restore. The files are read from the backup, checked by their checksum and put back. The **Requests** table shows each request's scope, target and status (**Requested**, **Running**, **Completed**, **Failed** or **Cancelled**), and how many files came back, were already there or failed. A project has one request waiting or running at a time.
+Below the form, a summary counts what your selection brings back from the backup: how many files, how large, and where they go. It also says when files change store: an archive file brought into the library becomes a library file, served on the CDN and counted against the Image CDN package, and a video brought into the library is copied into Bunny Stream like an uploaded video, paid per minute stored and delivered.
+
+**Start restore…** opens a last check of exactly what will run: the folders by path or the files by name, where they go and the counted files and size. **Start the restore** stays off while the count runs. Cancel changes nothing. Once you start it, the restore runs at once in the background: the files are read from the backup, checked by their checksum and put back.
+
+The **Restores** table shows each restore with who started it, its scope, target and status (**Running**, **Completed**, **Failed** or **Cancelled**), and how many files came back, were already there or failed. A project runs one restore at a time. **Stop** ends a running restore after the files it is bringing back at that moment; files already restored stay where they are.
 
 ### Notifications
 
@@ -130,4 +139,4 @@ The backup tells you through your organization's notifications: the bell, and em
 
 ### Ask Larry
 
-[Larry Copilot](/larry-ai/larry-copilot) and AI assistants connected over [Laioutr MCP](/agent-api/laioutr-mcp) can tell you where the backup stands (what it holds, its recent runs, the next run and the recent restore requests) and send a restore request for you. Like a request you send yourself, nothing is restored until Laioutr starts it.
+[Larry Copilot](/larry-ai/larry-copilot) and AI assistants connected over [Laioutr MCP](/agent-api/laioutr-mcp) can tell you where the backup stands (what it holds, its recent runs, the next run and its recent restores) and start a restore for you. They show you the restore on a card first, and nothing runs until you confirm it there; then it runs as if you had started it yourself.
