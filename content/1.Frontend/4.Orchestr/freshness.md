@@ -1,9 +1,9 @@
 ---
 title: Freshness
-description: When the browser fetches the answer of a query again. Set the stale time of a query token with staleTime, or of all queries with the orchestr module option client.staleTime.
+description: When the browser fetches the answer of a query again. Set the stale time of a query token with staleTime.
 seo:
   title: Freshness
-  description: When the browser fetches the answer of a query again, and how to set the stale time of a query token or of all queries.
+  description: When the browser fetches the answer of a query again, and how to set the stale time of a query token.
 sitemap:
   loc: /frontend/orchestr/freshness
   lastmod: 2026-12-10
@@ -11,10 +11,9 @@ sitemap:
   priority: 0.9
 docsSync:
   verified: 2026-12-10
-  commit: 74b6a54092d8
+  commit: fef7dad913f8
   sources:
     - packages/core-types/src/orchestr/queryToken/QueryToken.ts
-    - packages/orchestr/src/module.ts
     - packages/orchestr/src/runtime/shared/const/staleTime.ts
     - packages/orchestr/src/runtime/app/utils/orchestrFacade.ts
     - packages/orchestr/src/runtime/app/engine/facade.ts
@@ -26,7 +25,7 @@ docsSync:
 
 A visitor leaves a page open in a tab and comes back later. Or the visitor goes back to a page that the browser still has. The [client store](/frontend/orchestr/client-store) then shows the answers it got before. The **stale time** of a query decides when the browser fetches such an answer again.
 
-The stale time is the number of milliseconds from an answer until that answer is old. An old answer stays on the screen. At the next trigger, the browser fetches the query again in the background, and the new values replace the old values when they arrive. The page shows no loading state for this fetch.
+The stale time is the number of milliseconds from an answer until that answer is old. A query has a stale time only when its query token sets one. Without one, the browser keeps the answer and never fetches it again by itself. An old answer stays on the screen. At the next trigger, the browser fetches the query again in the background, and the new values replace the old values when they arrive. The page shows no loading state for this fetch.
 
 ## When the browser fetches a query again
 
@@ -51,8 +50,6 @@ Nothing is fetched again in these cases:
 
 ## Set the stale time
 
-### For one query token
-
 Set `staleTime` on the query token. Each query of this token gets this stale time, whichever app answers it:
 
 ```ts
@@ -73,25 +70,7 @@ export const ProductStockQuery = defineQueryToken('my-app/product/stock', {
 | `0` | at once: each trigger fetches the query again. |
 | A number of milliseconds | after that time. |
 | `Infinity` | never: the browser does not fetch the query again by itself. |
-| Not set | after the time of the module option `client.staleTime`. |
-
-### For all other queries
-
-The module option `client.staleTime` sets the stale time of each query token that sets none. The default is `30000`, 30 seconds:
-
-```ts [nuxt.config.ts]
-export default defineNuxtConfig({
-  orchestr: {
-    client: {
-      staleTime: 60_000,
-    },
-  },
-});
-```
-
-The environment variable `NUXT_PUBLIC_ORCHESTR_CLIENT_STALE_TIME` sets it at runtime. Both take the same values as `staleTime` on a token. With a value that is not a number of milliseconds from `0` up, the browser writes a warning to its console and uses `30000`.
-
-To stop the fetches in the background for each query that sets no stale time of its own, set the option to `Infinity`.
+| Not set | never, as with `Infinity`. |
 
 A short stale time shows newer data and sends more requests to your backend: each visitor who comes back after the stale time sends one request.
 
