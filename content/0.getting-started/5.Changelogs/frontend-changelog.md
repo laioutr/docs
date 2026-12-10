@@ -14,6 +14,20 @@ sitemap:
 
 All notable changes to the **Laioutr frontend** (Nuxt based storefront, Frontend Core integration, and built in frontend features) will be documented in this file.
 
+## [0.96.0] - 2026-12-09
+
+### Minor Changes
+
+- Add tasks: functions of an app or a project that run outside a request, with a typed input, retries and a time limit. Define one with `task()` or `durableTask()` on your app's orchestr chain, and start it from server code with `startTask()`.
+
+  **Defining tasks.** An app lists its task folders as `taskDirs` in `registerLaioutrApp`; a project lists its own in `nuxt.config` under `laioutr.tasks.dirs`. Each file exports one definition. A task's `run` gets its input and a task context, never the request: the chain gives a task its `.meta()` only. A durable task runs other tasks as steps, sleeps and waits for events, and replays from its first line after a wait or a restart, with the results of its finished steps.
+
+  **Starting tasks.** `startTask()`, `emitTaskEvent()` and `tasksAvailable()` are server auto-imports, and a definition can also declare a cron or an event that starts it. In a production build on a host that runs no tasks, `startTask()` and `emitTaskEvent()` throw `TasksUnavailableError`; in `nuxi dev` with tasks off they log a warning once and start nothing. `startTask()` throws `TaskInputError` for an input that does not match the schema, and both throw `TaskStartError` when the start is not confirmed. The errors and the definition types come from `@laioutr-core/core-types/tasks`.
+
+  **Testing and local runs.** `runTaskForTest` from `@laioutr-core/frontend-core/testing` runs a task in your test process, without an engine. Tasks are off in `nuxi dev` until you turn them on in `nuxt.config` or with `LAIOUTR_TASKS_DEV=1`; the local engine then lists its runs at `/__laioutr/tasks`.
+
+  **Build.** `nuxt build` checks every task file and fails with one line per problem, each naming its file. The build writes its task list to `.output/laioutr/build-manifest.json`, typed in `@laioutr-core/core-types/build-manifest`.
+
 ## [0.94.0] - 2026-12-08
 
 ### Minor Changes

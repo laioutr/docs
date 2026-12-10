@@ -6,7 +6,7 @@ seo:
   description: Changelog for Cockpit, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/cockpit-changelog
-  lastmod: 2026-12-08
+  lastmod: 2026-12-10
   changefreq: weekly
   priority: 1.0
 
@@ -15,6 +15,23 @@ sitemap:
 All notable changes to **Cockpit** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Studio and Hosting changes are on the [Laioutr changelog](/getting-started/changelogs/laioutr-changelog).
+
+## [2026-12-10]
+
+### Changed
+
+- Developers can now add, set up, pause and remove the organization's agents too, while credit limits and approving credits automatically stay with Owners.
+
+### Removed
+
+- The built-in SEO, Performance and Content agents are no longer offered to add; their checks stay available to Larry and to your own AI tools, and agents from your marketplace repositories take their place.
+
+## [2026-12-09]
+
+### Changed
+
+- Laioutr's agents now appear on your organization's Agents page beside your other agents, where you switch each one on or off per project.
+- The Operations Center now shows only the agents from your marketplace repositories, each with the cards its own description declares, such as its problems by severity with a link to the full report.
 
 ## [2026-12-08]
 

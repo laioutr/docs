@@ -14,6 +14,12 @@ sitemap:
 
 All notable changes to **Laioutr UI** (`@laioutr-core/ui`, the commerce-specific organism components built on UI Kit) are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.44.2] - 2026-12-09
+
+### Patch Changes
+
+- The AI descriptions of the Load more and Load previous blocks now say that a query with no limit uses the default page size of its data source. Before, they said that such a query gets no button, which is only true when the source has no default page size either.
+
 ## [2.44.0] - 2026-12-08
 
 ### Minor Changes
