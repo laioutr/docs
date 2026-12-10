@@ -38,6 +38,8 @@ The store exists once for each Nuxt app: once for each server render, and once i
 
 To load more pages into a list, use `useOrchestrQueryState`, described in [Loading More Pages](/apps/app-development/loading-more-pages).
 
+The page renderer and `useEntityQuery` fetch an old answer again when the visitor comes back to it. [Freshness](/frontend/orchestr/freshness) describes when.
+
 ## `useOrchestrStore()`: queries and their results
 
 `useOrchestrStore()` returns a plain object (since Orchestr 0.93.0 it is no Pinia store) with these members:
