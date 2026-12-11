@@ -6,13 +6,25 @@ seo:
   description: Changelog for Assetr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/assetr-changelog
-  lastmod: 2026-12-09
+  lastmod: 2026-12-10
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Assetr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-10]
+
+### Added
+
+- **Archiv und Backup**: Choose what to restore from the backup's own lists: a tree of its folders in the library and the archive, including folders the library no longer has, and its files with a search and **Only files no longer in the library**. A folder's ⋮ menu in the library or the archive opens **Restore from backup…** with that folder chosen.
+- **Archiv und Backup**: Restore into a new folder of the library, a new folder of the archive (with the Archive license), or the files' original places, each file back into its own store.
+
+### Changed
+
+- **Archiv und Backup**: You start a restore yourself on Backups → Restores, after a last check of exactly what runs: the folders or files, where they go, and the counted files and size. It runs at once, one at a time per project, and you can stop it; files already brought back stay. Larry Copilot and AI assistants connected over MCP start one after you confirm it on their card.
+- **Archiv und Backup**: The Jobs page shows how far a backup round is.
 
 ## [2026-12-09]
 
