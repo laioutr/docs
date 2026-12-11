@@ -113,7 +113,7 @@ A segment holds every profile its conditions describe, for example customers in 
 
 - **Save as draft** keeps it without counting it every day.
 - **Publish** asks you to confirm; a published segment is counted once a day over the project's profiles. **Back to draft** stops that.
-- **Used in** lists where Laioutr's products use the segment. Published segments can show content on the storefront to the customers in them.
+- **Used in** lists where Laioutr's products use the segment.
 - **Delete** removes the segment and the sizes counted for it, after you confirm.
 
 [Larry Copilot](/larry-ai/larry-copilot) can count a rule and draft a segment for you. He shows his draft as a card, saves it only once you confirm, and saves it only as a draft: you open it, check its size and publish it yourself. Larry answers about your customers in counts only, never with names or addresses.
