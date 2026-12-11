@@ -5,12 +5,12 @@ seo:
   title: Package Management | Cockpit
 sitemap:
   loc: /cockpit/features/package-management
-  lastmod: 2026-12-09
+  lastmod: 2026-12-11
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-09
-  commit: 5b6c72624fff
+  verified: 2026-12-11
+  commit: e17ae1ce0932
   sources:
     - apps/cockpit/src/plugins/environments/manifest.json
     - apps/cockpit/src/plugins/environments/ui/PackageManagementPage.tsx
@@ -29,6 +29,7 @@ docsSync:
     - cockpit@2026-11-25#the-settings-group-in-the-project-menu-now-opens-on-package-
     - cockpit@2026-11-26#an-apps-settings-open-in-one-place-the-configure-panel-in-
     - cockpit@2026-10-02#package-management-shows-when-an-apps-settings-have-not-rea
+    - cockpit@2026-12-11#an-app-your-organization-publishes-to-the-laioutr-registry-n
 ---
 
 ## Package Management
@@ -64,7 +65,7 @@ The table lists everything installed in the environment, with **Name**, **Versio
 | Badge | Meaning |
 | --- | --- |
 | **Settings missing** | Required settings of the app are still empty |
-| **Settings not released** | The installed version declares settings the Cockpit has not received yet |
+| **Settings invalid** | The installed version declares settings in its `laioutr.manifest.json` that do not validate, so the Cockpit cannot offer them. The app's publisher fixes the manifest and publishes a new version, and runs `laioutr app release` for it if the app is on npmjs.org |
 | **needs another platform version** | A newer version of the app needs another Laioutr Core version |
 | **deprecated** | The publisher marked this version as deprecated |
 
