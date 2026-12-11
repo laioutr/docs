@@ -5,12 +5,12 @@ seo:
   title: Jobs | Assetr | Cockpit
 sitemap:
   loc: /cockpit/features/assetr-jobs
-  lastmod: 2026-12-09
+  lastmod: 2026-12-11
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-09
-  commit: f9f2ea4f08cd
+  verified: 2026-12-11
+  commit: e17ae1ce0932
   sources:
     - apps/cockpit/src/plugins/assetr/README.md
     - apps/cockpit/src/plugins/assetr/manifest.json
@@ -18,10 +18,12 @@ docsSync:
     - apps/cockpit/src/plugins/assetr/ui/jobs/JobsTable.tsx
     - apps/cockpit/src/plugins/urlmapping/business/UrlMappingJobSource.ts
     - apps/cockpit/src/plugins/assetbackup/business/BackupJobSource.ts
+    - apps/cockpit/src/plugins/assetbackup/business/roundTotal.ts
     - apps/cockpit/messages/en.json
   entries:
     - assetr@2026-11-19#the-dam-has-a-jobs-page-one-list-of-the-long-running-work-o
     - assetr@2026-12-09#the-backups-runs-are-listed-on-the-dams-jobs-page-each-wi
+    - assetr@2026-12-10#the-jobs-page-shows-how-far-a-backup-round-is
 ---
 
 ## Assetr jobs
@@ -37,7 +39,7 @@ Open it from the project sidebar under **DAM → Jobs**, or go to [Jobs](https:/
 | URL mapping · import from a CSV | An import of old URLs that moves files into the library ([URL mapping](/cockpit/features/url-mapping)) | Yes |
 | URL mapping · import from AEM | An import that reads the assets from AEM | Yes |
 | Copy to archive | A copy of a DAM into the project's [archive](/cockpit/features/assetr-archive), with the gigabytes copied so far | Yes |
-| Backup round | The [backup's](/cockpit/features/assetr-backups) last five runs, with the files and gigabytes each copied | No: the backup runs by itself |
+| Backup round | The [backup's](/cockpit/features/assetr-backups) last five runs, with how far each is and the files and gigabytes it copied | No: the backup runs by itself |
 | Duplicate check, Image metadata | One-time passes over files stored before Assetr checked uploads for duplicates or read the embedded metadata of images | Yes |
 
 The two one-time passes appear only where Laioutr offers them for the project's library. Above the list, a card for each says how many files it would read; starting one shows what it reads and about how long it takes, and asks you to confirm. A pass stores only each file's fingerprint or metadata: no file, name, address or folder changes.
@@ -47,6 +49,8 @@ An import you have not started yet (uploaded, mapped or checked) stays on the UR
 ### Read a job's row
 
 Each row shows the job's title, a line with its figures (done, failed, when it started and who started it), its type, a progress bar with its percentage, and its status: **Queued**, **Running**, **Stopped**, **Finished** or **Failed**. The title opens the job on its own page: an import or a copy on the URL mapping page, a backup run in **Backup runs**. A backup run the deletion guard held shows as **Stopped** until it is confirmed on **Backup runs**.
+
+A backup run counts, once at its start, the files it has to cover: the files the backup already holds, which it checks, and each file still to copy twice, because it is copied and then checked. Its progress is the files it copied, failed and checked against that count. A run that ends with files left for the next night stays below 100 %. A run that could not count its files at its start, and every run from before this count existed, shows no figure.
 
 ### Stop, resume and report
 
