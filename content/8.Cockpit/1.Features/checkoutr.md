@@ -5,7 +5,7 @@ seo:
   title: Checkoutr | Cockpit
 sitemap:
   loc: /cockpit/features/checkoutr
-  lastmod: 2026-12-09
+  lastmod: 2026-12-10
   changefreq: monthly
   priority: 0.8
 docsSync:
@@ -101,7 +101,7 @@ On **Tax** and **Discounts** you can also set a remote source: a service of your
 
 ### API and agents
 
-**API and agents** lists what Larry Copilot and your own AI assistant over MCP may do in Checkoutr, and which role each action needs. They act as the person they work for, and a change runs only once that person confirms it. A payment link they create is copied on the order's page. See [Larry Copilot](/larry-ai).
+**API and agents** lists what Larry Copilot and your own AI assistant over MCP may do in Checkoutr: read the checkout's figures, search orders, show an order and explain its total, list the capture deadlines, failed handovers and payment methods, and create a payment link for what an order has not taken yet. They act as the person they work for and reach only what that person may see. Larry creates a payment link only once you confirm it on his card, and the link is copied on the order's page. Refunds, captures and cancellations are done on the order's page, not by an assistant. See [Larry Copilot](/larry-ai).
 
 ### API access
 
