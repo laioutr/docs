@@ -14,6 +14,14 @@ sitemap:
 
 All notable changes to the **Laioutr frontend** (Nuxt based storefront, Frontend Core integration, and built in frontend features) will be documented in this file.
 
+## [0.96.1] - 2026-12-10
+
+### Patch Changes
+
+- An app's module build no longer writes empty `.vue.d.ts` files for sections and blocks whose props name a type behind a module alias, such as the filter names of a list query field. The build printed "cannot be named without a reference … This is likely not portable" and still succeeded. Update `@laioutr-core/frontend-core` in the app and rebuild it to get complete type files.
+
+  Generated declarations and editor import suggestions name a type from a module's package by the module's alias, such as `#orchestr/types`, rather than by its package name or a `node_modules` path.
+
 ## [0.96.0] - 2026-12-09
 
 ### Minor Changes

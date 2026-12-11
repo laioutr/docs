@@ -14,6 +14,12 @@ sitemap:
 
 All notable changes to **Orchestr** (`@laioutr-core/orchestr`), the Laioutr data-fetching and query orchestration layer, will be documented in this file.
 
+## [0.96.1] - 2026-12-10
+
+### Patch Changes
+
+- Reads from the client entity cache are faster, `useOrchestrEntities().bySlug` and `linkedIds` most of all. A server render of a large page spends about 1 ms less CPU in the cache.
+
 ## [0.96.0] - 2026-12-09
 
 ### Minor Changes

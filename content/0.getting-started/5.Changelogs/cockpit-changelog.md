@@ -6,7 +6,7 @@ seo:
   description: Changelog for Cockpit, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/cockpit-changelog
-  lastmod: 2026-12-10
+  lastmod: 2026-12-11
   changefreq: weekly
   priority: 1.0
 
@@ -15,6 +15,12 @@ sitemap:
 All notable changes to **Cockpit** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Studio and Hosting changes are on the [Laioutr changelog](/getting-started/changelogs/laioutr-changelog).
+
+## [2026-12-11]
+
+### Fixed
+
+- **Project Settings**: An app your organization publishes to the Laioutr registry now shows its settings form in Package Management without being listed in the app catalog, and Configure says why a version cannot be edited as JSON.
 
 ## [2026-12-10]
 
@@ -25,6 +31,11 @@ Studio and Hosting changes are on the [Laioutr changelog](/getting-started/chang
 ### Removed
 
 - The built-in SEO, Performance and Content agents are no longer offered to add; their checks stay available to Larry and to your own AI tools, and agents from your marketplace repositories take their place.
+
+### Fixed
+
+- **Operations Center**: The AI Developer's work now reaches the Cockpit when it finishes, so its tasks and test runs no longer stay running forever.
+- **Operations Center**: A design task you reopen in the Design Manager now replaces the sections it built instead of adding them again, and never removes a section it did not create.
 
 ## [2026-12-09]
 
