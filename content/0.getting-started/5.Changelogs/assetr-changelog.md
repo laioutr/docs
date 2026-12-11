@@ -6,13 +6,23 @@ seo:
   description: Changelog for Assetr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/assetr-changelog
-  lastmod: 2026-12-10
+  lastmod: 2026-12-11
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Assetr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-11]
+
+### Added
+
+- **Folder sharing**: Restrict a folder of the library to chosen roles of the project, each at view, edit or manage, from **Share folder** under the tree or **Share…** in the folder's ⋮ menu. Owners and Project Managers always see every folder. See [Assetr folder sharing](/cockpit/features/assetr-folder-sharing).
+
+### Changed
+
+- **Folder sharing**: The Studio media picker, the storefront's media endpoints, AI assistants connected over MCP and the library's API keys no longer see a restricted folder, its subfolders or its files.
 
 ## [2026-12-10]
 

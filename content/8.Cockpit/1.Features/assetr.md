@@ -102,7 +102,7 @@ The header offers **Download**, **Copy URL** and **Delete…**.
 
 **Move files.** Choose **Move to…** and pick a folder, then **Move here**. You can also drag files onto a folder in the tree or onto a folder tile; while you drag, a label says what moves and where.
 
-**Folders.** **New folder** at the foot of the folder column creates one in the open folder. A folder's menu offers **Create subfolder**, **Rename**, **Move to…** and **Delete**. You can also drag a folder in the tree onto another folder, or onto the top row to move it to the top level.
+**Folders.** **New folder** at the foot of the folder column creates one in the open folder. A folder's menu offers **Create subfolder**, **Rename**, **Move to…**, **Share…** and **Delete**; **Share…** restricts the folder to chosen roles ([folder sharing](/cockpit/features/assetr-folder-sharing)). You can also drag a folder in the tree onto another folder, or onto the top row to move it to the top level.
 
 ## Delete and restore
 
