@@ -6,10 +6,30 @@ seo:
   description: Define tasks and durable tasks in a Laioutr app or project, start them from a cron, an event, Cockpit or server code, and test and run them locally.
 sitemap:
   loc: /apps/app-development/tasks
-  lastmod: 2026-12-07
+  lastmod: 2026-12-11
   changefreq: monthly
   priority: 1
+changelogKeys:
+  - startTask
+docsSync:
+  verified: 2026-12-11
+  commit: e17ae1ce0932
+  sources:
+    - packages/core-types/src/tasks/types.ts
+    - packages/frontend-core/src/runtime/lib/tasks/limits.ts
+    - packages/frontend-core/src/runtime/lib/tasks/catalogue.ts
+    - packages/frontend-core/src/runtime/server/imports/tasks.ts
+    - packages/frontend-core/src/runtime/server/lib/tasks/hatchet/context.ts
+    - packages/frontend-core/src/module/tasks.ts
+    - packages/frontend-core/src/runtime/lib/tasks/testing/runTaskForTest.ts
+    - packages/frontend-core/src/module/tasksDevEngine.ts
+  entries:
+    - frontend-core@0.96.0#add-tasks-functions-of-an-app-or-a-project-that-run-outside
+    - orchestr@0.96.0#add-tasks-functions-of-an-app-or-a-project-that-run-outside
 ---
+
+::since-version{version="0.96.0" packages="@laioutr-core/frontend-core, @laioutr-core/orchestr" changelog="frontend"}
+::
 
 ## What a task is
 
@@ -492,8 +512,8 @@ describe('publish-export', () => {
 What it does:
 
 - It checks the input against the schema and throws `TaskInputError` when it does not match.
-- It replays a durable task from its first line after each new step, as the engine does, so a test sees the effect of
-  code between steps.
+- It replays a durable task from its first line after each new `ctx.run`, `ctx.sleep` or `ctx.waitForEvent`, as the
+  engine does, so a test sees the effect of code between steps. A `ctx.now()` does not start a replay.
 - `ctx.run` runs the child task directly. `ctx.sleep` moves a virtual clock and does not wait. `ctx.now()` reads that
   clock.
 - `ctx.waitForEvent` takes the first payload in `events[name]` that matches `match`. With none, it returns `undefined`
@@ -554,12 +574,13 @@ In `nuxi dev` with tasks off, or when the local engine could not start:
 - `startTask()` still checks the input. It then logs one warning and returns a handle with `started: false`. Its
   `result()` rejects with `TasksUnavailableError`.
 - `emitTaskEvent()` logs one warning and does nothing.
+- The two share that warning: the dev server logs it once, for whichever of them is called first.
 
 A built storefront never does this: without a task engine, both throw `TasksUnavailableError`.
 
 ### When the local engine does not start
 
-The dev server never fails because of tasks. When the engine cannot start, it logs one warning that names the cause,
+The dev server never fails because the engine cannot start. When it cannot, it logs one warning that names the cause,
 and runs on with tasks off:
 
 | Cause | Fix |
@@ -586,10 +607,14 @@ and runs on with tasks off:
   to a task whose input does not accept `{}`;
 - two apps have the same app segment, or a project task folder is `server/tasks`.
 
-In `nuxi dev` the same problems are warnings, and the tasks without a problem still run.
+In `nuxi dev` the problems of a task file are warnings, and the tasks without a problem still run. Two problems stop
+`nuxi dev` as well: two apps with the same app segment, and a project task folder named `server/tasks`.
 
 Every build writes `.output/laioutr/build-manifest.json`, which lists its tasks for Cockpit. It may be 256 KiB at
 most; above that the build fails and says how large the task part is. Shorten task descriptions or input schemas.
+
+A build with tasks on a Nitro preset that does not run on Node writes no build manifest and checks no task file. It
+logs a warning, and none of its tasks run.
 
 ## Logs and traces
 

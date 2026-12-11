@@ -523,3 +523,13 @@ precompressAssets:
     note: >-
       Production builds compress static assets ahead of time. Turn it off with
       `laioutr.precompressAssets: false`.
+
+startTask:
+  - version: 0.96.0
+    type: added
+    changelog: frontend
+    note: >-
+      New. Tasks are functions of an app or a project that run outside a request,
+      with a typed input, retries and a time limit. Define one with `task()` or
+      `durableTask()` on the orchestr chain and start it from server code with
+      `startTask()`.
