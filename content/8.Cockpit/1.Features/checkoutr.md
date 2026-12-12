@@ -5,12 +5,12 @@ seo:
   title: Checkoutr | Cockpit
 sitemap:
   loc: /cockpit/features/checkoutr
-  lastmod: 2026-12-10
+  lastmod: 2026-12-12
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-09
-  commit: 5b6c72624fff
+  verified: 2026-12-12
+  commit: 819ea8cfd821
   sources:
     - packages/app-checkoutr/laioutr.manifest.json
     - apps/checkoutr-api/admin/src/messages/en.json
@@ -19,11 +19,12 @@ docsSync:
     - apps/checkoutr-api/admin/src/features/api/ApiAccessPage.tsx
     - apps/checkoutr-api/src/plugins/payments/manifest.json
     - apps/checkoutr-api/src/plugins/shipping-table/manifest.json
-    - apps/cockpit/src/plugins/checkoutr/manifest.json
+    - apps/checkoutr-api/src/plugins/pricing/manifest.json
   entries:
     - checkoutr@2026-12-08#larry-and-your-own-ai-assistant-over-mcp-can-now-do-in-check
     - checkoutr@2026-12-07#process-systems-that-receive-every-webhook-type-now-also-get
     - checkoutr@2026-12-07#moving-between-checkoutrs-pages-in-the-menu-no-longer-reloa
+    - checkoutr@2026-12-11#checkout-starts-with-the-tax-classes-standard-rate-reduced-r
 ---
 
 ## Checkoutr
@@ -94,7 +95,7 @@ On a payment app's page, an Owner connects the app through the provider's own pa
 - **General**: the **Checkout type**, whether a market's **Prices** include tax, **Guest checkout**, the **Order numbers** (a **Prefix** and which number leads) and the **Shop name** used in the order emails. Order emails go through the project's [Email channel](/cockpit/features/channels).
 - **Payments**: the **Capture timing**, **Immediately**, **Manually, on the order** or **At shipment**. An order keeps the timing it was placed under.
 - **Shipping**: what the buyer pays when an order is split into several deliveries, what a method's free-from value is compared with, and the **Shipping methods**. Each method has a **Name**, a **Price** and **Currency**, a **Free from** value or **Never free**, what it **Carries**, the countries it **Delivers to**, a delivery estimate in working days and, if you like, a **Carrier**. Without a method that carries a line, that line cannot be ordered.
-- **Tax**: the **Tax classes**, the **Tax Basic** switch with its rates per country, and the **Registrations** (an own VAT ID or a One Stop Shop registration).
+- **Tax**: the **Tax classes**, the **Tax Basic** switch with its rates per country, and the **Registrations** (an own VAT ID or a One Stop Shop registration). The checkout starts with the classes **Standard rate**, **Reduced rate** and **Not taxable**; an environment that already stores its own classes keeps them. The first class of the list is the class of every line whose catalogue names none, so such a product is taxed at the delivery country's standard rate once Tax Basic is switched on and has a rate and a registration for that country.
 - **Discounts**: how discount amounts are allocated and handed on, and who calculates discounts.
 
 On **Tax** and **Discounts** you can also set a remote source: a service of your own that answers the tax of a line, or the promotions and codes of a cart. Type its https address and key, then **Test typed** to check them before you **Save source**; **Test** checks the source already held. The key is never shown again; **Replace key** and **Remove** ask for confirmation first.
