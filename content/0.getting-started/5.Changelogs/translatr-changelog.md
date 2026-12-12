@@ -6,13 +6,20 @@ seo:
   description: Changelog for Translatr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/translatr-changelog
-  lastmod: 2026-11-05
+  lastmod: 2026-12-11
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Translatr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-11]
+
+### Fixed
+
+- New and changed products are now translated by the schedule soon after they are brought in, even while the shop keeps changing during the day.
+- Products brought in during the day are now translated into every language soon after, not only the first, while the shop is being checked.
 
 ## [2026-11-05]
 

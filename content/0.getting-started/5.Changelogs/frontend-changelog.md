@@ -14,6 +14,14 @@ sitemap:
 
 All notable changes to the **Laioutr frontend** (Nuxt based storefront, Frontend Core integration, and built in frontend features) will be documented in this file.
 
+## [0.97.0] - 2026-12-11
+
+### Minor Changes
+
+- A project can let a shared cache (a CDN, or a reverse proxy in front of the storefront) answer every page whose content only a deployment changes, so those pages are served without the storefront running. Set `sharedCachePages: true` in the project environment's config, which is the only place it is read from. It is off otherwise. A page qualifies when neither it, nor any of its variants, nor any global section declares a query, and a deployment ends the stored copies.
+
+  A section or block that fetches during the render, or that reads anything belonging to one visitor, declares `rendering: { sharedCache: false }` and every page that renders it is left out. The build reads that from the file, so both the flag and the definition's `component` have to be written there as literals. One definition the build cannot follow leaves every page of the project out of the cache, and says which file it was. A content-preview URL, the Studio preview frame, and any response that sets a cookie are kept out already. A route that carries an `isr`, `cache` or `swr` rule of its own keeps that rule's lifetime, unchanged.
+
 ## [0.96.1] - 2026-12-10
 
 ### Patch Changes

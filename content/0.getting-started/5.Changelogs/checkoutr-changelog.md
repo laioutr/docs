@@ -6,13 +6,19 @@ seo:
   description: Changelog for Checkoutr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/checkoutr-changelog
-  lastmod: 2026-12-08
+  lastmod: 2026-12-11
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Checkoutr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-11]
+
+### Changed
+
+- Checkout starts with the tax classes Standard rate, Reduced rate and Not taxable, so a product that names none is taxed at the standard rate once Tax Basic has its rates.
 
 ## [2026-12-08]
 

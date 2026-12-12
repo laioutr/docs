@@ -14,6 +14,14 @@ sitemap:
 
 All notable changes to **Laioutr UI** (`@laioutr-core/ui`, the commerce-specific organism components built on UI Kit) are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.44.4] - 2026-12-11
+
+### Patch Changes
+
+- `Media` no longer serves an image narrower than its box when `sizes` lists several sizes, such as `100vw md:50vw`. Each size gets an image as wide as the widest screen it covers, a size without a prefix starts at the smallest screen instead of adding a 1px image, and a size that starts at a breakpoint now applies at exactly that width too.
+
+  `Media` cannot read the HTML syntax `(min-width: 800px) 50vw, 100vw`. It now uses the last plain size, here `100vw`, for every screen and warns, instead of loading the image 1px wide or at full size. A `sizes` value with nothing it can read sizes the image as `100vw`, with the same warning.
+
 ## [2.44.2] - 2026-12-09
 
 ### Patch Changes

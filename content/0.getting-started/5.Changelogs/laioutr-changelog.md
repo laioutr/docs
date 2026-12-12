@@ -6,13 +6,23 @@ seo:
   description: Changelog for Laioutr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/laioutr-changelog
-  lastmod: 2026-12-09
+  lastmod: 2026-12-11
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Laioutr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-11]
+
+### Added
+
+- **Orchestr & Connectors**: Products you put online, change or take offline in your shop now reach AI Commerce search and recommendations within minutes instead of the next night.
+
+### Changed
+
+- Agentic Operations shows each group's cards together, whichever agent measures them.
 
 ## [2026-12-09]
 

@@ -18,6 +18,10 @@ Studio and Hosting changes are on the [Laioutr changelog](/getting-started/chang
 
 ## [2026-12-11]
 
+### Added
+
+- **AI Search & Discovery**: The AI Commerce page shows when your shop's latest product changes reached AI Commerce, and how many removals wait for the nightly export.
+
 ### Fixed
 
 - **Project Settings**: An app your organization publishes to the Laioutr registry now shows its settings form in Package Management without being listed in the app catalog, and Configure says why a version cannot be edited as JSON.
