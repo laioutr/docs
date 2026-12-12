@@ -3,9 +3,18 @@ title: Section Definitions
 description: How to create and register section definitions that appear in Laioutr Studio.
 sitemap:
   loc: /apps/app-development/section-definitions
-  lastmod: 2026-04-08
+  lastmod: 2026-12-12
   changefreq: monthly
   priority: 1
+docsSync:
+  verified: 2026-12-12
+  commit: 819ea8cfd821
+  sources:
+    - packages/core-types/src/frontend/definitions/SectionDefinition.ts
+    - packages/core-types/src/frontend/definitions/BlockDefinition.ts
+    - packages/kit/src/definitionModules/readSharedCache.ts
+  entries:
+    - frontend-core@0.97.0#a-project-can-let-a-shared-cache-a-cdn-or-a-reverse-proxy-in
 ---
 
 You have a Laioutr app and you want editors to place a new section on pages through Studio. Every section starts with a **definition**: a TypeScript object that declares the component name, Studio metadata, configurable fields, and slots for blocks.
@@ -58,7 +67,7 @@ Every section definition needs these properties:
 
 ## Rendering options
 
-The `rendering` property controls how the section behaves at the CSS level.
+The `rendering` property controls how the section behaves at runtime: its CSS stacking context, and whether a shared cache may keep the pages that render it.
 
 ```ts twoslash
 import type { SectionDefinition } from '@laioutr-core/core-types/frontend';
@@ -77,7 +86,13 @@ export const definition = defineSection({
   :::field{default="true" name="isolate" type="boolean"}
   When `true`, the section gets its own CSS stacking context via `isolation: isolate`. Z-index values inside the section cannot leak out and affect sibling sections. Set to `false` for sections with sticky or fixed elements that must remain visible above subsequent sections. See [Z-Ordering](/laioutr-ui/getting-started/z-ordering) for details.
   :::
+
+  :::field{default="true" name="sharedCache" type="boolean"}
+  Whether a page that renders this section may be kept by a shared cache, in a project that sets `sharedCachePages`. Set to `false` for a section that fetches during the render, or that reads anything belonging to one visitor. The build reads this value from the file, so write it as `true` or `false`, and write `component` as a string. Available from `@laioutr-core/frontend-core` 0.97.0. See [Pages a shared cache keeps until the next deployment](/frontend/features/ssr-and-caching#pages-a-shared-cache-keeps-until-the-next-deployment).
+  :::
 ::
+
+A block definition takes the same `sharedCache` flag under its own `rendering` property.
 
 ## The studio object
 
