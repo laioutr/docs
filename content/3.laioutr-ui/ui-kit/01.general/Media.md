@@ -15,17 +15,18 @@ seo:
   description: The dispatcher that renders a Media value through nuxt-image (images) and built-in native players (video, audio) you can override with your own renderer.
 sitemap:
   loc: /laioutr-ui/ui-kit/general/media
-  lastmod: 2026-12-10
+  lastmod: 2026-12-12
   changefreq: monthly
   priority: 1
   videos: []
   images: []
 docsSync:
-  verified: 2026-12-09
-  commit: 5b6c72624fff
+  verified: 2026-12-12
+  commit: 819ea8cfd821
   sources:
     - packages/ui-kit/src/runtime/app/components/Media/MediaImage.vue
     - packages/ui-kit/src/runtime/app/components/Media/types.ts
+    - packages/ui-kit/src/runtime/app/components/Media/utils/sizes.ts
     - packages/ui-kit/src/runtime/app/components/Media/utils/densities.ts
     - packages/ui-kit/src/module.ts
     - packages/ui-app/src/module.ts
@@ -35,6 +36,7 @@ docsSync:
     - "@laioutr-core/ui-kit@2.29.0#media-can-show-a-blurred-preview-of-an-image-while-it-lo"
     - "@laioutr-core/ui-kit@2.29.0#media-removes-a-solid-placeholder-color-when-its-image"
     - "@laioutr-core/ui-kit@2.20.0#an-above-the-fold-image-emits-its-preload-link-with-fetchpr"
+    - ui@2.44.4#media-no-longer-serves-an-image-narrower-than-its-box-when-s
 ---
 
 ## Overview
@@ -115,6 +117,10 @@ Read that as: the image is `100vw` wide by default, `50vw` from the `sm` breakpo
 
 A single viewport-relative value is shorthand for that width on every breakpoint. `sizes="50vw"` becomes 50vw across all viewports.
 
+Up to the largest breakpoint, `Media` offers each size an image as wide as the widest screen that size covers. With `sizes="100vw md:50vw"`, the `100vw` part gets images up to the width of the `md` breakpoint. The `50vw` part gets an image for each range between two breakpoints from `md` up, at half the width of the range's upper breakpoint, ending at half the width of the largest breakpoint. So on a window up to the largest breakpoint, the image is never narrower than its box.
+
+`Media` ignores a part of `sizes` that it cannot read, such as an unknown breakpoint name or a width of `0`, and logs one warning per `sizes` value that names the ignored parts. When no part can be read, the image is sized as `100vw`.
+
 ### Not the HTML `sizes` syntax
 
 The prop looks like the HTML `sizes` attribute, but it is not the same format. `Media` cannot read media conditions such as `(min-width: 800px)`, so do not copy a `sizes` value from plain HTML or from another framework. Write the same layout with breakpoint prefixes:
@@ -127,6 +133,8 @@ The prop looks like the HTML `sizes` attribute, but it is not the same format. `
 | `(min-width: 1024px) 50vw, 100vw` | `100vw 1024:50vw` |
 
 The HTML attribute lists its conditions from the widest screen down and ends with the default. The `sizes` prop starts with the default and goes up from there.
+
+If an HTML value reaches the prop anyway, `Media` reads only its plain sizes and warns about the rest. For `(min-width: 800px) 50vw, 100vw` it reads `50vw` and then `100vw`, so the last one, `100vw`, applies to every screen.
 
 ### The `cmw` unit
 

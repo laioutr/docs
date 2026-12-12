@@ -293,6 +293,16 @@ MediaLibrary:
       server-side type filtering), and logs a one-time warning at registration.
 
 MediaComponent:
+  - version: 2.44.4
+    type: fixed
+    changelog: ui
+    note: >-
+      With several sizes in `sizes`, such as `100vw md:50vw`, each size now gets
+      an image as wide as the widest screen it covers, up to the largest
+      breakpoint. A part of `sizes` that
+      `Media` cannot read, such as an HTML media condition, is ignored with a
+      warning. See
+      [Sizing images with the `sizes` prop](/laioutr-ui/ui-kit/general/media#sizing-images-with-the-sizes-prop).
   - version: 2.12.0
     type: changed
     changelog: ui
