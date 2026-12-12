@@ -6,29 +6,30 @@ seo:
   description: How the Laioutr frontend uses SSR, how to enable CDN caching with route rules, and how to handle multi-market setups…
 sitemap:
   loc: /frontend/features/ssr-and-caching
-  lastmod: 2026-12-09
+  lastmod: 2026-12-12
   changefreq: monthly
   priority: 1.0
 changelogKeys:
   - keepOutOfRouteCaches
   - useOrchestrStore
   - cachedNotFoundPage
+  - sharedCachePages
   - entryScript
   - pageChunks
   - prefetch
   - precompressAssets
 docsSync:
-  verified: 2026-12-09
-  commit: 5b6c72624fff
+  verified: 2026-12-12
+  commit: 819ea8cfd821
   sources:
     - packages/kit/src/routeCache/keepOutOfRouteCaches.ts
     - packages/orchestr/src/runtime/app/stores/orchestr.ts
-    - packages/orchestr/src/runtime/app/engine/entityCache.ts
     - packages/core-types/src/rc/RcCoreConfig.ts
     - packages/frontend-core/src/module.ts
-    - packages/frontend-core/src/runtime/lib/head/entryScriptTags.ts
     - packages/kit/src/hooks/laioutrImports.ts
-    - packages/frontend-core/src/module/precompressAssets.ts
+    - packages/frontend-core/src/runtime/server/lib/cacheablePages.ts
+    - packages/frontend-core/src/runtime/server/lib/sharedCacheHeader.ts
+    - packages/kit/src/definitionModules/readSharedCache.ts
   entries:
     - frontend@0.93.0#new-keepoutofroutecachesroutes-keeps-the-server-routes-of-a-mo
     - frontend@0.93.0#a-broad-caching-route-rule-of-the-project-no-longer-reaches-th
@@ -40,6 +41,7 @@ docsSync:
     - frontend@0.66.1#configentryscripthints-accepts-with-entry-for-projects
     - frontend@0.49.0#a-pages-render-config-is-now-cacheable-and-it-arrives-befo
     - frontend@0.50.0#compress-the-builds-javascript-and-css-ahead-of-time-by-wh
+    - frontend-core@0.97.0#a-project-can-let-a-shared-cache-a-cdn-or-a-reverse-proxy-in
 
 ---
 
@@ -333,6 +335,80 @@ The storefront reads the project file at build time, so the change applies with 
 
 ---
 
+## Pages a shared cache keeps until the next deployment
+
+::since-version{version="0.97.0" packages="@laioutr-core/frontend-core" changelog="frontend"}
+::
+
+An imprint, an "about us" page or a landing page built only from static sections renders the same HTML for every visitor until the next deployment. Set `sharedCachePages` in the `config` section of `laioutrrc.json`, and the storefront answers these pages with a `Cache-Control` header that lets a shared cache (a CDN, or a reverse proxy in front of the storefront) keep them. The cache then answers without the storefront running.
+
+```json [laioutrrc.json]
+{
+  "config": {
+    "sharedCachePages": true
+  }
+}
+```
+
+The setting is off by default, and only the value `true` turns it on. The storefront reads it from the project file at build time, and no environment variable overrides it. A stored page reaches every visitor of its path, for up to a year, and only a deployment ends the stored copies. That is why a project has to say so itself.
+
+### Which pages qualify
+
+A page qualifies when all of this holds:
+
+- The page declares no query, and none of its variants does.
+- No global section of the project declares a query. One query in one global section leaves every page of the project out.
+- No variant of the page renders a section or block whose definition sets `rendering.sharedCache` to `false`, directly or through a global section it references.
+- The page is not the 404 page (page type `core/404`).
+
+Two pages scoped to different markets can answer the same path. That path qualifies only when both pages do.
+
+### What the storefront sends
+
+For a qualifying page, the storefront sends this header:
+
+```http
+Cache-Control: public, max-age=0, must-revalidate, s-maxage=31536000, stale-while-revalidate=2678400
+```
+
+The browser asks again on every visit, and a shared cache reads `s-maxage`.
+
+The header is written after the render, so the response itself can still keep the page out. The storefront sends no shared-cache header when:
+
+- the request is not a `GET` or `HEAD` request,
+- the status is anything other than 200, 404, 410, 301, 302, 307 or 308,
+- the response sets a cookie,
+- the response sends `Vary` with a header other than `Accept-Encoding`,
+- the response already carries a `Cache-Control` header, for example `private, no-store` on a [content preview](/frontend/features/content-preview) URL,
+- the request comes from the Studio preview frame,
+- the render called `setResponseCachedDownstream(event, false)` (see [Orchestr Caching](/frontend/orchestr/caching)).
+
+A route that carries an `isr`, `cache` or `swr` rule of its own keeps that rule and its lifetime.
+
+### Keeping a section or block out
+
+A section or block that fetches during the render, or that reads anything belonging to one visitor, declares `rendering: { sharedCache: false }` in its definition. Every page that renders it is then left out. A hero banner that greets a signed-in customer by name is such a section:
+
+```vue [app/sections/SectionHeroBanner.vue]
+<script lang="ts">
+export const definition = defineSection({
+  component: 'SectionHeroBanner',
+  rendering: { sharedCache: false },
+  studio: { label: 'Hero Banner' },
+  slots: [],
+  schema: [],
+});
+</script>
+```
+
+The build reads the flag from the `.vue` file, before anything of the app runs. Write the definition as an object literal passed to `defineSection` or `defineBlock`, with `component` as a string and `sharedCache` as `true` or `false`. The build cannot follow a spread, a variable in place of `rendering`, a re-exported definition or a `<script src>`.
+
+::warning
+One definition that the build cannot read leaves every page of the project out of the shared cache. The build warns with `No page of this build may be kept by a shared cache:`, followed by the file, the line and the reason.
+::
+
+---
+
 ## Handling personalized and time-sensitive content
 
 For CDN caching to work, the SSR HTML for a given URL (and locale/market) must be the same for every user. Move personalized or session-specific content to the client:
@@ -523,6 +599,7 @@ export default defineNuxtConfig({
 | **Multi-market cache keys** | Hostname or URL-based locale prefix               | Built in: hostname and path                        |
 | **Orchestr data cache**     | Per-handler `strategy`, `ttl`, `buildCacheKey`    | See [Orchestr Caching](/frontend/orchestr/caching) |
 | **Stored 404 page**         | `laioutrrc.json` → `config.cachedNotFoundPage`    | On from frontend-core 0.83.0, off under `nuxt dev` |
+| **Shared cache pages**      | `laioutrrc.json` → `config.sharedCachePages`      | Off                                                |
 | **Client store**            | Automatic, in memory for the session              | Always on                                          |
 | **Entry script**            | `laioutrrc.json` → `config.entryScript`           | `eager`, `siblings`                                |
 | **Page chunks**             | `laioutrrc.json` → `config.pageChunks`            | Off                                                |

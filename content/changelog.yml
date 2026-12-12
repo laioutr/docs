@@ -482,6 +482,16 @@ cachedNotFoundPage:
       A storefront can answer unknown paths from a stored 404 page, turned on
       with `config.cachedNotFoundPage: true`.
 
+sharedCachePages:
+  - version: 0.97.0
+    type: added
+    changelog: frontend
+    note: >-
+      New `config.sharedCachePages: true` lets a shared cache keep every page
+      that declares no query until the next deployment. A section or block
+      keeps its pages out with `rendering: { sharedCache: false }`. See
+      [Pages a shared cache keeps until the next deployment](/frontend/features/ssr-and-caching#pages-a-shared-cache-keeps-until-the-next-deployment).
+
 entryScript:
   - version: 0.82.0
     type: changed
