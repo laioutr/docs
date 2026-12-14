@@ -5,12 +5,12 @@ seo:
   title: Assetr | Cockpit
 sitemap:
   loc: /cockpit/features/assetr
-  lastmod: 2026-12-09
+  lastmod: 2026-12-14
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-09
-  commit: 5b6c72624fff
+  verified: 2026-12-14
+  commit: 39f06a286b60
   sources:
     - apps/cockpit/src/plugins/assetr/README.md
     - apps/cockpit/src/plugins/assetr/manifest.json
@@ -21,6 +21,7 @@ docsSync:
     - apps/cockpit/src/lib/media/manifest.json
     - apps/cockpit/messages/en.json
   entries:
+    - assetr@2026-12-10#larry-copilot-and-other-ai-agents-can-now-create-whole-folde
     - assetr@2026-12-04#files-and-folders-dragged-from-your-computer-onto-the-librar
     - assetr@2026-12-02#an-open-file-has-its-own-link-so-a-shared-cockpit-link-open
     - assetr@2026-12-02#the-grid-view-shows-the-open-folders-subfolders-as-tiles-a
@@ -64,7 +65,7 @@ The folder column on the left shows the library's folder tree. Select a folder t
 
 - **Search.** Type into **Search files…**. With **Search in all folders** on (the default), the search covers the whole library, not only the open folder.
 - **Filters.** Narrow the list by **Type** (**Images**, **Videos**, **Audio**, **Files**) and by **Tags**. **Reset filters** clears the search, the type and the tags.
-- **Sort.** **Newest first**, **Oldest first**, **Name A–Z** or **Largest first**.
+- **Sort.** **Newest first**, **Oldest first**, **Name A–Z**, **Name Z–A** or **Largest first**.
 - **View.** **Grid** shows each file as a card with its picture, and the open folder's subfolders as tiles. **List** shows a table with **Name**, **Alt text**, **Type** and **Size**. An image without alt text is marked **Missing**.
 
 A search, a filter and the open file belong to their folder: opening another folder starts without them.
@@ -103,6 +104,13 @@ The header offers **Download**, **Copy URL** and **Delete…**.
 **Move files.** Choose **Move to…** and pick a folder, then **Move here**. You can also drag files onto a folder in the tree or onto a folder tile; while you drag, a label says what moves and where.
 
 **Folders.** **New folder** at the foot of the folder column creates one in the open folder. A folder's menu offers **Create subfolder**, **Rename**, **Move to…**, **Share…** and **Delete**; **Share…** restricts the folder to chosen roles ([folder sharing](/cockpit/features/assetr-folder-sharing)). You can also drag a folder in the tree onto another folder, or onto the top row to move it to the top level.
+
+**With an AI assistant.** Larry Copilot and an assistant connected over [Laioutr MCP](/agent-api/laioutr-mcp/supported-tools) can sort the Laioutr CDN library in batches, with the same right to change the library that the page asks for:
+
+- `assetr_create_folder_paths` creates every missing folder along up to 100 paths in one call. A path names up to 8 folders, top first, and one call creates at most 200 new folders. A folder that is already there is used as it is; names are compared trimmed and without regard to case.
+- `assetr_move_files` moves up to 500 files into up to 50 folders in one call. Every file and folder is checked before anything moves, and the files keep their delivery URLs.
+
+A move into or out of a folder [shared with chosen roles](/cockpit/features/assetr-folder-sharing) changes who sees the files. The assistant's call is refused until you agree to the change.
 
 ## Delete and restore
 
