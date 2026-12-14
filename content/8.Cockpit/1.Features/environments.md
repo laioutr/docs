@@ -5,12 +5,12 @@ seo:
   title: Environments | Cockpit
 sitemap:
   loc: /cockpit/features/environments
-  lastmod: 2026-12-09
+  lastmod: 2026-12-14
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-09
-  commit: 5b6c72624fff
+  verified: 2026-12-14
+  commit: 39f06a286b60
   sources:
     - apps/cockpit/src/plugins/environments/ui/EnvironmentCard.tsx
     - apps/cockpit/src/plugins/environments/ui/EnvironmentDetailPage.tsx
@@ -26,6 +26,7 @@ docsSync:
     - cockpit@2026-11-26#an-apps-settings-open-in-one-place-the-configure-panel-in
     - laioutr@2026-09-23#copying-app-versions-between-environments-now-carries-what-t
     - laioutr@2026-09-24#copying-into-an-environment-says-when-app-versions-cannot-mo
+    - drift@2026-12-14
 
 ---
 
@@ -104,7 +105,11 @@ App versions travel as **what the source last built with**, not what it is set t
 
 ### Undo
 
-Every copy writes a restore point first, and **History** offers **Undo** for copies that still have one.
+When a copy includes pages and sections, the dialog offers to keep a backup of the target's pages and sections first. The box is ticked when the dialog opens.
+
+With the backup kept, the target environment's page shows a **Backup** card. It says which environment the copy came from, when and by whom, and until which date the backup is kept; after that date it is deleted. **Roll back** on the card, or **Undo** on the copy in **History**, puts the pages and sections back after you confirm. Both are shown to those who may copy into the environment. Edits made on the environment since the copy are lost.
+
+An environment has one backup: the one from its last copy of pages and sections that kept one. A copy of pages and sections made without a backup cannot be rolled back, and it deletes the backup the environment has from an earlier copy. A copy that leaves pages and sections out does not touch the backup.
 
 ::callout{type="warning"}
 **Undo restores the pages and sections only.** Markets, languages, redirects, app versions and the platform version stay exactly as the copy left them. If you need those back, set them again by hand.
