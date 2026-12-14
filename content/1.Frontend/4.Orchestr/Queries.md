@@ -370,7 +370,7 @@ const { result: topicsResult } = useEntityQuery(topicsQuery);
 const blogPosts = computed(() => topicsResult.value?.entities ?? []);
 ```
 
-`useEntityQuery` returns `{ result, isPending, error, refresh }`. `result` stays `undefined` until the query has answered. While the query is `undefined`, nothing runs. The result lands in the Orchestr store like a page query's, so its entities are cached and shared, and the query runs once on the server and hydrates on the client.
+`useEntityQuery` returns `{ result, isPending, error, refresh }`. `result` stays `undefined` until the query has answered. While the query is `undefined`, nothing runs. The result lands in the Orchestr store like a page query's, so its entities are cached and shared, and the query runs once on the server and hydrates on the client. When the answer is older than the stale time of its query, `useEntityQuery` fetches it again in the background, for example when the tab becomes visible again. See [Freshness](/frontend/orchestr/freshness).
 
 To request a component that may have no app serving it, list it as `{ name: Component, optional: true }` in `components`. The answer then leaves the component out instead of failing the query, and the typed result marks it as possibly `undefined`.
 
