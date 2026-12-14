@@ -1,59 +1,24 @@
 ---
-title: Assetr Changelog
-description: Changelog for Assetr, following Keep a Changelog.
+title: DAM Changelog
+description: Changelog for DAM, following Keep a Changelog.
 seo:
-  title: Assetr Changelog
-  description: Changelog for Assetr, following Keep a Changelog.
+  title: DAM Changelog
+  description: Changelog for DAM, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/assetr-changelog
-  lastmod: 2026-12-11
+  lastmod: 2026-12-10
   changefreq: weekly
   priority: 1.0
 
 ---
 
-All notable changes to **Assetr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-
-## [2026-12-11]
-
-### Added
-
-- **Folder sharing**: Restrict a folder of the library to chosen roles of the project, each at view, edit or manage, from **Share folder** under the tree or **Share…** in the folder's ⋮ menu. Owners and Project Managers always see every folder. See [Assetr folder sharing](/cockpit/features/assetr-folder-sharing).
-
-### Changed
-
-- **Folder sharing**: The Studio media picker, the storefront's media endpoints, AI assistants connected over MCP and the library's API keys no longer see a restricted folder, its subfolders or its files.
+All notable changes to **DAM** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [2026-12-10]
 
 ### Added
 
-- **Archiv und Backup**: Choose what to restore from the backup's own lists: a tree of its folders in the library and the archive, including folders the library no longer has, and its files with a search and **Only files no longer in the library**. A folder's ⋮ menu in the library or the archive opens **Restore from backup…** with that folder chosen.
-- **Archiv und Backup**: Restore into a new folder of the library, a new folder of the archive (with the Archive license), or the files' original places, each file back into its own store.
-
-### Changed
-
-- **Archiv und Backup**: You start a restore yourself on Backups → Restores, after a last check of exactly what runs: the folders or files, where they go, and the counted files and size. It runs at once, one at a time per project, and you can stop it; files already brought back stay. Larry Copilot and AI assistants connected over MCP start one after you confirm it on their card.
-- **Archiv und Backup**: The Jobs page shows how far a backup round is.
-
-## [2026-12-09]
-
-### Added
-
-- **Archiv und Backup**: A project's first full backup runs day and night until it is complete; after that, each night copies only the new files.
-- **Archiv und Backup**: Set your own backup schedule on Backups → Settings: when the nightly window opens and in which time zone, how many hours it lasts, how many copies run at once and the most gigabytes copied per hour, within Laioutr's settings.
-- **Archiv und Backup**: The library's side column shows the backup beside the archive: what it holds against the package and when it last ran.
-- **Archiv und Backup**: The backup's runs are listed on the DAM's Jobs page, each with the files and gigabytes it copied and the files that failed.
-
-## [2026-12-08]
-
-### Added
-
-- **Archiv und Backup**: A project with Archiv und Backup gets a nightly backup of its DAM library and then its archive, encrypted at a second provider in the EU. DAM → Backups shows what the backup holds, where it is stored, and every run with what it copied and removed.
-- **Archiv und Backup**: Request a restore of the whole project, of folders or of a list of files, into a new folder or their original places, on Backups → Restore requests. Laioutr confirms and runs it.
-- **Archiv und Backup**: A file deleted from the library stays in the backup for 30 days. A run that would remove more files at once than the deletion guard allows waits until a Project Manager or Owner confirms.
-- **Archiv und Backup**: A held run, a run that did not finish and a finished restore are told through your organization's notifications.
-- **Archiv und Backup**: Larry Copilot and AI assistants connected over MCP can see where the backup stands and send a restore request.
+- Larry Copilot and other AI agents can now create whole folder trees and move files into many folders in one step, and the library can be sorted by name from Z to A.
 
 ## [2026-12-04]
 
@@ -87,12 +52,6 @@ All notable changes to **Assetr** are documented here, following [Keep a Changel
 ### Added
 
 - Projects with a video licence get a Video Streaming group under Assetr, with the minutes delivered per month and day, the stored minutes against the licence, and how the videos are delivered.
-
-## [2026-11-19]
-
-### Added
-
-- The DAM has a Jobs page: one list of the long-running work on the project's files, such as URL mapping imports and copies into the archive, with progress, failed items, and Stop or Resume.
 
 ## [2026-11-17]
 
