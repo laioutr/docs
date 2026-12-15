@@ -14,6 +14,14 @@ sitemap:
 
 All notable changes to the **Laioutr frontend** (Nuxt based storefront, Frontend Core integration, and built in frontend features) will be documented in this file.
 
+## [0.97.1] - 2026-12-14
+
+### Patch Changes
+
+- Studio can load a project and its preview when the Cockpit is open on `https://partners.laioutr.cloud`. Until now a storefront accepted only `https://cockpit.laioutr.cloud`, so the browser blocked every call to `/api/laioutr/*` from the partners host.
+
+  If your storefront sends its own `frame-ancestors` policy, add `https://partners.laioutr.cloud` to it, or the preview stays blocked there.
+
 ## [0.97.0] - 2026-12-11
 
 ### Minor Changes

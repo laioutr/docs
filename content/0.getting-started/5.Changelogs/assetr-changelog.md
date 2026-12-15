@@ -6,13 +6,19 @@ seo:
   description: Changelog for DAM, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/assetr-changelog
-  lastmod: 2026-12-10
+  lastmod: 2026-12-14
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **DAM** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-14]
+
+### Changed
+
+- The DAM is called Assetr again in the Cockpit's menu, pages, archive, trash, backup and URL mapping.
 
 ## [2026-12-10]
 

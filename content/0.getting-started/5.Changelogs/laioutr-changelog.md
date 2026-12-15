@@ -6,13 +6,32 @@ seo:
   description: Changelog for Laioutr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/laioutr-changelog
-  lastmod: 2026-12-11
+  lastmod: 2026-12-14
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Laioutr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-14]
+
+### Added
+
+- **Hosting & Deployment**: Environments on Laioutr Cloud have a Developer menu whose Overview shows right away whether the last deploy made errors or response times worse.
+- **Hosting & Deployment**: Logs, Traces and Tasks take typed filters such as level:error or status:failed in the search field, with suggestions, and every filter stays in the link you share.
+- **Hosting & Deployment**: The Logs page shows how many lines of each level were written over time, and opens the moment you select in the chart.
+- **Hosting & Deployment**: The Metrics page shows the page views of an environment, marks each deploy in the charts, and zooms into the stretch you drag over.
+
+### Changed
+
+- **Hosting & Deployment**: A traced request opens on a page of its own, with a timeline you can zoom, the details of each step and the log lines written during the request.
+- **Hosting & Deployment**: Snapshots of an environment are now taken and restored on the environment's own page.
+- **Hosting & Deployment**: Tasks show every run in one list, with its input, its answer and the person who started it.
+
+### Fixed
+
+- **Hosting & Deployment**: An AI assistant connected over MCP can now read the build log of a Laioutr Cloud deployment, where it was told that the deployment does not exist.
 
 ## [2026-12-11]
 

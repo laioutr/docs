@@ -6,13 +6,19 @@ seo:
   description: Changelog for Contentr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/contentr-changelog
-  lastmod: 2026-11-04
+  lastmod: 2026-12-14
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Contentr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-14]
+
+### Changed
+
+- The CMS is called Contentr again in the Cockpit's menu, licences and pages.
 
 ## [2026-11-04]
 

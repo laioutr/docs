@@ -14,6 +14,12 @@ sitemap:
 
 All notable changes to **Laioutr UI** (`@laioutr-core/ui`, the commerce-specific organism components built on UI Kit) are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.44.5] - 2026-12-14
+
+### Patch Changes
+
+- `Media` no longer starts a video by itself when `paused` is not bound. Such a video used to play, with sound, as soon as it came near the viewport, even without `autoplay`. It now waits for the visitor unless `autoplay` or `playback="background"` asks for playback, and a background video stays paused for visitors who prefer reduced motion.
+
 ## [2.44.4] - 2026-12-11
 
 ### Patch Changes

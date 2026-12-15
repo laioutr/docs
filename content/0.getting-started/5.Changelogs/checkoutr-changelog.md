@@ -6,13 +6,23 @@ seo:
   description: Changelog for Checkoutr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/checkoutr-changelog
-  lastmod: 2026-12-11
+  lastmod: 2026-12-14
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Checkoutr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-14]
+
+### Added
+
+- Your systems can now follow when an order expires unpaid or when lines are cancelled, and every webhook says which project and environment it belongs to.
+
+### Changed
+
+- Checkout is called Checkoutr again in the Cockpit, on its own pages, in its menu and in Studio.
 
 ## [2026-12-11]
 
