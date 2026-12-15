@@ -5,12 +5,12 @@ seo:
   title: Checkoutr | Cockpit
 sitemap:
   loc: /cockpit/features/checkoutr
-  lastmod: 2026-12-12
+  lastmod: 2026-12-15
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-12
-  commit: 819ea8cfd821
+  verified: 2026-12-15
+  commit: 961bb99c9c6c
   sources:
     - packages/app-checkoutr/laioutr.manifest.json
     - apps/checkoutr-api/admin/src/messages/en.json
@@ -25,13 +25,15 @@ docsSync:
     - checkoutr@2026-12-07#process-systems-that-receive-every-webhook-type-now-also-get
     - checkoutr@2026-12-07#moving-between-checkoutrs-pages-in-the-menu-no-longer-reloa
     - checkoutr@2026-12-11#checkout-starts-with-the-tax-classes-standard-rate-reduced-r
+    - checkoutr@2026-12-14#checkout-is-called-checkoutr-again-in-the-cockpit-on-its-own
+    - checkoutr@2026-12-14#your-systems-can-now-follow-when-an-order-expires-unpaid-or
 ---
 
 ## Checkoutr
 
 **Checkoutr** is the project's own checkout. In the Cockpit you follow its orders, act on them, see which payment and shipping methods each market offers, and set the checkout up. What Checkoutr is and what it does for buyers is described on the [Checkoutr product page](/offering/products/checkout).
 
-Open Checkoutr in the project sidebar under **Checkout**, or go to [Checkoutr](https://cockpit.laioutr.cloud/o/_/p/_/appadmin/checkoutr). Its pages are **Overview**, **Orders**, **Payments**, **Shipping and tax**, **Apps**, **API and agents**, **API access**, **Buyer data**, **Settings** and **Health**.
+Open Checkoutr in the project sidebar under **Checkoutr**, or go to [Checkoutr](https://cockpit.laioutr.cloud/o/_/p/_/appadmin/checkoutr). Its pages are **Overview**, **Orders**, **Payments**, **Shipping and tax**, **Apps**, **API and agents**, **API access**, **Buyer data**, **Settings** and **Health**.
 
 Every page shows the environment you chose in the Cockpit's menu. To look at another environment, switch it there. An environment appears once the Checkoutr app is installed in it and the project's license includes Checkoutr; until then the page says it is not shown here.
 
@@ -110,7 +112,7 @@ On **Tax** and **Discounts** you can also set a remote source: a service of your
 
 - **Add a process system** with a name, for every market or only some. The markets are chosen once and cannot be changed later.
 - **Issue token** gives the system an API token with the scopes you choose and a validity in days. A token that captures or refunds needs **Amount limits** per call and per day. The token is shown once; copy it then.
-- **Webhook** sets the https address that receives the webhook types you choose, signed as Standard Webhooks. **New secret** replaces the signing secret.
+- **Webhook** sets the https address that receives the webhook types you choose, signed as Standard Webhooks. **New secret** replaces the signing secret. The types and what each webhook carries are listed under [Webhooks](/checkout#webhooks).
 - The webhook deliveries are listed with their status. A delivery given up on can be sent again with **Send again**; the system may receive it twice and drops the repeat by its webhook id.
 - **Revoke** ends a token, and **Remove system** revokes all of its tokens and stops its webhook. Neither can be undone.
 
