@@ -5,12 +5,12 @@ seo:
   title: Content (Collections) | Cockpit
 sitemap:
   loc: /cockpit/features/content-collections
-  lastmod: 2026-12-09
+  lastmod: 2026-12-15
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-09
-  commit: 5b6c72624fff
+  verified: 2026-12-15
+  commit: 961bb99c9c6c
   sources:
     - apps/cockpit/src/plugins/contentr/README.md
     - apps/cockpit/src/plugins/contentr/manifest.json
@@ -26,11 +26,12 @@ docsSync:
     - contentr@2026-10-27#collections-now-live-under-contentr-in-the-project-menu
     - contentr@2026-10-27#an-entry-now-shows-how-far-each-language-is-filled-in
     - contentr@2026-10-19#a-menu-can-be-published-before-it-has-items
+    - contentr@2026-12-14#the-cms-is-called-contentr-again-in-the-cockpits-menu-licenc
 ---
 
 ## Content (Collections)
 
-The **CMS** group in the project sidebar is where you work with **structured content** that belongs to your storefront project, similar to a lightweight **CMS** inside the Cockpit. It lists the **content types** your storefront declares (for example blog posts, recipes or authors) and their **entries** (the individual items of each type).
+The **Contentr** group in the project sidebar is where you work with **structured content** that belongs to your storefront project, similar to a lightweight **CMS** inside the Cockpit. It lists the **content types** your storefront declares (for example blog posts, recipes or authors) and their **entries** (the individual items of each type).
 
 Content types are not created in Cockpit. Developers declare them in the storefront's configuration; see [Content Collections](/apps/app-development/content-collections) for how.
 
@@ -38,7 +39,7 @@ Content types are not created in Cockpit. Developers declare them in the storefr
 
 ## Where to click
 
-In the project sidebar, open **CMS**. It holds three pages: **Collections**, **Schemas** and **Menus**. You need permission to edit content in the project (Content Manager and above), and the CMS must be on for the project. It is on for every project, unless the project's licence leaves it out.
+In the project sidebar, open **Contentr**. It holds three pages: **Collections**, **Schemas** and **Menus**. You need permission to edit content in the project (Content Manager and above), and Contentr must be on for the project. It is on for every project, unless the project's licence leaves it out.
 
 Content belongs to the whole project, not to one environment: an entry published while you are in a test environment is live on the production storefront too.
 
