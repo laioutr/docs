@@ -5,12 +5,12 @@ seo:
   title: Customr | Cockpit
 sitemap:
   loc: /cockpit/features/customr
-  lastmod: 2026-12-09
+  lastmod: 2026-12-15
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-09
-  commit: 5b6c72624fff
+  verified: 2026-12-15
+  commit: 961bb99c9c6c
   sources:
     - apps/cockpit/src/plugins/customr/README.md
     - apps/cockpit/src/plugins/customr/manifest.json
@@ -31,17 +31,18 @@ docsSync:
     - customr@2026-11-25#locking-or-unlocking-a-profile-now-asks-for-confirmation-fir
     - customr@2026-11-23#a-profile-is-erased-only-once-its-name-is-typed-to-confirm
     - customr@2026-11-23#customrs-pages-data-sources-and-rules-and-privacy-included
+    - customr@2026-12-14#the-cdp-is-called-customr-again-on-its-pages-in-the-cockpit
 ---
 
 ## Customr
 
 **Customr** keeps every customer of your storefront exactly once: one profile with the email, customer number and phone they are known by, their addresses, their consents and a timeline of what they did. In the Cockpit you look customers up, group them into segments, decide which profiles belong to the same person, and answer a person who asks for their data or its deletion. What Customr offers as a product is described on the [Customr product page](/offering/products/customr).
 
-Open Customr from the project sidebar under **CDP**, or go to [Customr](https://cockpit.laioutr.cloud/o/_/p/_/appadmin/customr). The group holds **Overview**, **Profiles**, **Segments**, **Data sources** and **Rules and privacy**.
+Open Customr from the project sidebar under **Customr**, or go to [Customr](https://cockpit.laioutr.cloud/o/_/p/_/appadmin/customr). The group holds **Overview**, **Profiles**, **Segments**, **Data sources** and **Rules and privacy**.
 
 ### What a project needs
 
-- **The Customr storefront app.** Add Customr from the Marketplace, which installs its storefront app. One environment carrying the app opens Customr for the whole project; without it, the **CDP** group is not shown. See [Apps](/cockpit/features/apps).
+- **The Customr storefront app.** Add Customr from the Marketplace, which installs its storefront app. One environment carrying the app opens Customr for the whole project; without it, the **Customr** group is not shown. See [Apps](/cockpit/features/apps).
 - **A license that includes Customr.** Usage is counted in active profiles per month. The **Overview** shows "Active profiles this month" against what your license includes. Going past it stops nothing.
 
 Customr keeps only the production environment's events. Every project's customers are kept apart, even when two projects hold the same email.
@@ -70,7 +71,7 @@ While a project has no profiles yet, the page offers the import.
 
 **Profiles** lists every person and every company account once. Search by **Name, email or customer no.**, narrow the list with the chips (**All**, **With customer account**, **Without customer account**, **Visitors**, **Company accounts**) and the column filters, and choose the columns under **Columns**.
 
-- **Views** saves the filters, the columns and the page size as a view, never the search. Tick **Share with everyone who sees the CDP in this project** to share it.
+- **Views** saves the filters, the columns and the page size as a view, never the search. Tick **Share with everyone who sees Customr in this project** to share it.
 - **Export** downloads the list as a CSV in the columns shown, the latest profiles first, with the list's filters and search. Each export is recorded in the audit log.
 - **Import** reads a CSV file of customers or contacts, for example from a CRM, a shop or a spreadsheet. Each row needs a customer number or an email. You match each column to a field, see how many rows are valid and how many profiles are new, and download the refused rows to correct them. A row may also state marketing consents with their date.
 
