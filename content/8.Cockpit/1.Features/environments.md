@@ -5,12 +5,12 @@ seo:
   title: Environments | Cockpit
 sitemap:
   loc: /cockpit/features/environments
-  lastmod: 2026-12-14
+  lastmod: 2026-12-15
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-14
-  commit: 39f06a286b60
+  verified: 2026-12-15
+  commit: 961bb99c9c6c
   sources:
     - apps/cockpit/src/plugins/environments/ui/EnvironmentCard.tsx
     - apps/cockpit/src/plugins/environments/ui/EnvironmentDetailPage.tsx
@@ -18,8 +18,8 @@ docsSync:
     - apps/cockpit/src/plugins/environments/ui/EnvironmentAppsCard.tsx
     - apps/cockpit/src/plugins/environments/ui/PromoteDialog.tsx
     - apps/cockpit/src/plugins/environments/business/PromotedVersions.ts
-    - apps/cockpit/src/plugins/campaigns/ui/EnvironmentCardCampaign.tsx
     - apps/cockpit/messages/en.json
+    - apps/cockpit/src/lib/snapshots/ui/SnapshotsCard.tsx
   entries:
     - laioutr@2026-10-30#the-environments-page-shows-each-environments-campaign-as-a
     - laioutr@2026-10-16#an-app-in-package-management-can-follow-latest-and-update-on
@@ -27,6 +27,7 @@ docsSync:
     - laioutr@2026-09-23#copying-app-versions-between-environments-now-carries-what-t
     - laioutr@2026-09-24#copying-into-an-environment-says-when-app-versions-cannot-mo
     - drift@2026-12-14
+    - laioutr@2026-12-14#snapshots-of-an-environment-are-now-taken-and-restored-on-th
 
 ---
 
@@ -118,6 +119,15 @@ An environment has one backup: the one from its last copy of pages and sections 
 ## History
 
 **History** lists everything done to an environment—created, deployed, copied, migrated—with who did it and when, newest first. A copy appears in the history of both environments, read from the side you are on: **replaced by stage** on the target, **copied onto dev** on the source.
+
+## Snapshots
+
+The **Snapshots** card on an environment's page keeps saved states of that environment's Studio content. Take one before a large change, and restore it if the change goes wrong. The card is shown to everyone who may use Studio in the project.
+
+- **Snapshot now** takes a snapshot of the content as it is. A label is optional, for example `before launch`.
+- The list shows the newest 50 snapshots with their label, when they were taken and by whom. A snapshot the system took carries an **Automatic** badge and is named after what it was taken before: **Before a restore**, **Before a cleanup** or **Before a migration**. Any other one is named **Taken by the system**.
+- **Restore** asks you to confirm. The content of now is saved as a snapshot first and then replaced by the one you chose, so a restore can be undone the same way. People editing in Studio are disconnected while the restore runs.
+- **Delete** is offered for snapshots a person took. A deleted snapshot cannot be restored.
 
 ## Appearance and renaming
 
