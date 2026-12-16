@@ -5,22 +5,23 @@ seo:
   title: Assetr | Cockpit
 sitemap:
   loc: /cockpit/features/assetr
-  lastmod: 2026-12-14
+  lastmod: 2026-12-16
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-14
-  commit: 39f06a286b60
+  verified: 2026-12-16
+  commit: fc3e58b082fe
   sources:
     - apps/cockpit/src/plugins/assetr/README.md
     - apps/cockpit/src/plugins/assetr/manifest.json
     - apps/cockpit/src/plugins/assettrash/README.md
-    - apps/cockpit/src/plugins/assettrash/manifest.json
+    - apps/cdn-api/src/routes/upload-steps.ts
     - apps/cockpit/src/plugins/assetexport/manifest.json
     - apps/cockpit/src/plugins/imagecdn/manifest.json
     - apps/cockpit/src/lib/media/manifest.json
     - apps/cockpit/messages/en.json
   entries:
+    - assetr@2026-12-15#a-licence-can-limit-how-many-assets-a-project-stores-and-an
     - assetr@2026-12-10#larry-copilot-and-other-ai-agents-can-now-create-whole-folde
     - assetr@2026-12-04#files-and-folders-dragged-from-your-computer-onto-the-librar
     - assetr@2026-12-02#an-open-file-has-its-own-link-so-a-shared-cockpit-link-open
@@ -83,6 +84,8 @@ The arrow beside **Upload** offers more ways in:
 **Possible duplicates.** In the Laioutr CDN library, each file is checked against the files already stored before it uploads. A file whose content is already there waits as **Possible duplicate**, naming the existing file. Choose **Upload anyway** or **Skip** for each, or **Skip all duplicates**.
 
 The project's license sets how many images the library may store. Past that number a new upload is refused with the reason, and everything stored keeps loading.
+
+A license can also set how many assets of every type the project stores. Past that number an upload and an import from a URL are refused. Everything stored stays.
 
 ## Open a file
 
