@@ -6,7 +6,7 @@ seo:
   description: Changelog for Cockpit, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/cockpit-changelog
-  lastmod: 2026-12-14
+  lastmod: 2026-12-15
   changefreq: weekly
   priority: 1.0
 
@@ -15,6 +15,27 @@ sitemap:
 All notable changes to **Cockpit** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Studio and Hosting changes are on the [Laioutr changelog](/getting-started/changelogs/laioutr-changelog).
+
+## [2026-12-15]
+
+### Added
+
+- Laioutr Platform - Starter sets its own limits for every product and add-on, so a project on Starter can try Video CDN and the other add-ons before it buys them.
+- Starter is free: a project created from the day the platform sets runs on the Starter package without a licence or a purchase, and older projects keep what they have.
+
+### Changed
+
+- A product's Starter counts as its smallest size, so a paid size of the same product replaces the Starter that Laioutr Platform - Starter includes.
+- A licence package's page is split into tabs for its overview, prices, limits, features, included packages, apps and credits, and shows the default every empty limit and unnamed feature keeps.
+- A licence package's included packages are chosen from a searchable catalogue grouped by product, each showing the limits and features it brings, and every Starter can be included at once.
+- Adding a product from the Marketplace puts its licence on the project it was added for and goes straight on to installing its app; a free product asks for no card, and an environment that already runs another shop platform says which one and how to go on.
+- A project on the free Starter shows it on its licence card, with the products it includes, instead of saying it has no licence.
+
+### Fixed
+
+- A configuration choice that nothing was saved for shows as empty instead of as its first option, and a saved choice can be emptied again.
+- Every project's menu shows its products again: the licence answer no longer fails while the Cockpit loads.
+- The catalogue of packages a licence may include names each product as people read it, URL-Mapping rather than its SKU code URLMAP.
 
 ## [2026-12-14]
 

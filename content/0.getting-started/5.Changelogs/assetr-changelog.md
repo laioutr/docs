@@ -6,13 +6,19 @@ seo:
   description: Changelog for DAM, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/assetr-changelog
-  lastmod: 2026-12-14
+  lastmod: 2026-12-15
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **DAM** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-15]
+
+### Added
+
+- A licence can limit how many assets a project stores, and an upload or import past that limit is refused while everything stored stays.
 
 ## [2026-12-14]
 
