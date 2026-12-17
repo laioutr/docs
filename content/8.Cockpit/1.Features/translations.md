@@ -5,21 +5,24 @@ seo:
   title: Translations | Cockpit
 sitemap:
   loc: /cockpit/features/translations
-  lastmod: 2026-12-09
+  lastmod: 2026-12-17
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-09
-  commit: 5b6c72624fff
+  verified: 2026-12-17
+  commit: 76800ae7fbaf
   sources:
     - apps/cockpit/src/features/project/translations/TranslationsOverviewPage.tsx
     - apps/cockpit/src/features/project/translations/ui/LanguageRow.tsx
     - apps/cockpit/src/features/project/hosting/ui/NextDeployNotice.tsx
     - apps/cockpit/src/plugins/translatr/ui/TranslateButton.tsx
     - apps/cockpit/src/plugins/translatr/manifest.json
+    - apps/cockpit/src/lib/translation/business/TranslationImportService.ts
+    - apps/cockpit/src/lib/snapshots/ui/snapshotSource.ts
     - apps/cockpit/messages/en.json
   entries:
     - translatr@2026-10-09#translate-a-language-from-its-row-in-settings-in-an-editor
+    - drift@2026-12-17
 ---
 
 ## Translations
@@ -106,7 +109,7 @@ If some fields could not be read—usually because the saved content no longer m
 
 > Importing overwrites this project's configuration with the uploaded file and will disconnect anyone editing in Studio. Only proceed when Studio is closed. This cannot be undone.
 
-Close Studio before you import. The action is **destructive and not reversible** from the dialog, so treat it deliberately. As a safety net, Cockpit captures a **snapshot** of the current configuration before applying any changes; if you need to roll back, restore that `pre-translation-import` snapshot from the project's snapshots list.
+Close Studio before you import. The action is **destructive and not reversible** from the dialog, so treat it deliberately. As a safety net, Cockpit captures a **snapshot** of the current configuration before applying any changes; if you need to roll back, restore that snapshot from the **Snapshots** card on the environment's page, where it is listed with the **Automatic** badge as **Taken by the system**. See [Snapshots](/cockpit/features/environments#snapshots).
 
 Import applies values **entry by entry**, matching each one to its field by a stable identifier:
 
