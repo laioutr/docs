@@ -5,12 +5,12 @@ seo:
   title: Deployments | Cockpit
 sitemap:
   loc: /cockpit/features/deployments
-  lastmod: 2026-12-09
+  lastmod: 2026-12-17
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-09
-  commit: 5b6c72624fff
+  verified: 2026-12-17
+  commit: 76800ae7fbaf
   sources:
     - apps/cockpit/src/features/project/hosting/ProjectDeploymentsListPage.tsx
     - apps/cockpit/src/features/project/hosting/ProjectDeploymentDetailPage.tsx
@@ -18,7 +18,7 @@ docsSync:
     - apps/cockpit/src/components/molecules/DeployConfirmDialog.tsx
     - apps/cockpit/src/components/sidebars/SideBarProject.tsx
     - apps/cockpit/src/plugins/cloudmetrics/ui/MetricsNav.tsx
-    - apps/cockpit/src/lib/hosting/manifest.json
+    - apps/cockpit/src/plugins/developer/ui/DeveloperNav.tsx
     - apps/cockpit/messages/en.json
   entries:
     - cockpit@2026-11-26#the-menu-group-deployments-hosting-is-now-called-hosting
@@ -29,13 +29,15 @@ docsSync:
     - laioutr@2026-10-10#make-an-earlier-laioutr-cloud-deployment-live-again-without
     - laioutr@2026-10-11#see-an-environments-slowest-and-failed-requests-and-open-t
     - laioutr@2026-10-11#logs-follow-new-lines-live-with-colours-expandable-json-an
+    - laioutr@2026-12-14#environments-on-laioutr-cloud-have-a-developer-menu-whose-ov
+    - drift@2026-12-17
 ---
 
 ## Deployments overview
 
 In the project sidebar, open **Hosting** and then **Deployments**. The overview lists the deployments of the **environment you are working in**, newest first, in a sortable, filterable table. Switch the environment in the sidebar to see another environment's deployments; opening a deployment and going back keeps the environment you chose.
 
-The **Hosting** group also holds **Provider**, where the hosting is configured, for the roles that may configure it. On Laioutr Cloud it adds **Metrics**, **Logs** and **Traces** for the environment, for the **Developer** role and up. See [Logs](/hosting/laioutr-cloud/logs).
+The **Hosting** group also holds **Provider**, where the hosting is configured, for the roles that may configure it. On Laioutr Cloud the sidebar also has a **Developer** group for the environment. It holds **Overview**, **Logs**, **Traces** and **Metrics**, for the **Developer** role and up, and **Tasks**. See [Logs](/hosting/laioutr-cloud/logs) and [Tasks](/hosting/laioutr-cloud/tasks).
 
 Above the table, a **Delivery** card sums up how the environment has been shipping: deployments, how many succeeded, the median duration and the last deployment, over a window you choose.
 
