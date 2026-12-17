@@ -6,13 +6,19 @@ seo:
   description: Changelog for Laioutr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/laioutr-changelog
-  lastmod: 2026-12-14
+  lastmod: 2026-12-16
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Laioutr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-16]
+
+### Added
+
+- **MCP Server**: An AI assistant connected over MCP can read a project's markets, with their currencies, regions, domains and languages.
 
 ## [2026-12-14]
 

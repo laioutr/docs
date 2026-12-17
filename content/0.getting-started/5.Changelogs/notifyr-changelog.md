@@ -6,13 +6,19 @@ seo:
   description: Changelog for Notifyr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/notifyr-changelog
-  lastmod: 2026-11-04
+  lastmod: 2026-12-16
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Notifyr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-16]
+
+### Added
+
+- Channels has a Push page where your agency connects your app's Firebase project by giving an account of its own one role, with no key to hand over, and sets a test topic for staging.
 
 ## [2026-11-04]
 

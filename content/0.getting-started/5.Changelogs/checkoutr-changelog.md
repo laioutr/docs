@@ -6,13 +6,23 @@ seo:
   description: Changelog for Checkoutr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/checkoutr-changelog
-  lastmod: 2026-12-14
+  lastmod: 2026-12-16
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Checkoutr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-16]
+
+### Added
+
+- Larry and your own AI assistant can tell you this month's checkout payment volume and how much of it your license includes.
+
+### Fixed
+
+- A signed-in customer who opens a page of their orders past the last one now sees an empty page instead of an error.
 
 ## [2026-12-14]
 

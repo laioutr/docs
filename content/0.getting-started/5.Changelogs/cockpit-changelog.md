@@ -6,7 +6,7 @@ seo:
   description: Changelog for Cockpit, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/cockpit-changelog
-  lastmod: 2026-12-15
+  lastmod: 2026-12-16
   changefreq: weekly
   priority: 1.0
 
@@ -15,6 +15,14 @@ sitemap:
 All notable changes to **Cockpit** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Studio and Hosting changes are on the [Laioutr changelog](/getting-started/changelogs/laioutr-changelog).
+
+## [2026-12-16]
+
+### Added
+
+- Larry and your own AI client can now list what your website sent, change the Channels settings, and connect, test and switch your organization's notification channels.
+- Larry and your own AI client can now work with your agents: list and answer a waiting run's questions by choosing an option, follow runs, findings and Design Manager projects, and start fixes and design builds after you confirm.
+- Larry and your own AI client can now read and manage a project's environments and domains, each change only after you confirm.
 
 ## [2026-12-15]
 
