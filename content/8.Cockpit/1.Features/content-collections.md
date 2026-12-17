@@ -5,12 +5,12 @@ seo:
   title: Content (Collections) | Cockpit
 sitemap:
   loc: /cockpit/features/content-collections
-  lastmod: 2026-12-15
+  lastmod: 2026-12-17
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-15
-  commit: 961bb99c9c6c
+  verified: 2026-12-17
+  commit: 76800ae7fbaf
   sources:
     - apps/cockpit/src/plugins/contentr/README.md
     - apps/cockpit/src/plugins/contentr/manifest.json
@@ -27,6 +27,7 @@ docsSync:
     - contentr@2026-10-27#an-entry-now-shows-how-far-each-language-is-filled-in
     - contentr@2026-10-19#a-menu-can-be-published-before-it-has-items
     - contentr@2026-12-14#the-cms-is-called-contentr-again-in-the-cockpits-menu-licenc
+    - contentr@2026-12-15#a-licence-can-limit-how-many-content-entries-a-project-holds
 ---
 
 ## Content (Collections)
@@ -74,6 +75,8 @@ Content types are read from the storefront of the production environment. If it 
 The page shows the collection's name under the label **Collection**.
 
 **Add Entry** at the top right creates a new entry and opens the **entry editor**. It is disabled for a type the storefront no longer declares. A collection without entries shows **Create your first entry** with the same button.
+
+A license can set how many entries the project holds, counted across all its types, menus included. Past that number a new entry is refused, also when an AI assistant creates it. Every entry already there stays and can still be edited.
 
 ### Search and sort
 
