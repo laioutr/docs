@@ -5,12 +5,12 @@ seo:
   title: Marketplace | Cockpit
 sitemap:
   loc: /cockpit/features/marketplace
-  lastmod: 2026-12-09
+  lastmod: 2026-12-17
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-09
-  commit: 5b6c72624fff
+  verified: 2026-12-17
+  commit: 76800ae7fbaf
   sources:
     - apps/cockpit/src/plugins/appcatalog/README.md
     - apps/cockpit/src/plugins/appcatalog/manifest.json
@@ -30,6 +30,7 @@ docsSync:
     - cockpit@2026-11-30#when-an-app-would-add-something-another-app-in-the-environme
     - cockpit@2026-10-01#installing-an-app-asks-first-and-says-whether-it-fits-the-en
     - cockpit@2026-10-01#an-app-that-does-not-fit-the-environment-shows-a-greyed-add-
+    - cockpit@2026-12-15#adding-a-product-from-the-marketplace-puts-its-licence-on-th
 ---
 
 ## Marketplace
@@ -83,9 +84,11 @@ Each card shows the item's kind, its name, a short description and where it stan
 
 **Add to** opens the offer, titled **Offer for** and the project's name. It shows the item's description, its sizes under **Package** with their prices, and what it is billed to.
 
-- **Add to this project** buys the size you chose. The license reaches the organization's **Licenses** page once it is paid, and you assign it to the project there.
+- **Add to this project** buys the size you chose. Once it is paid, the license is given to the project it was bought for, for good: it cannot be moved to another project. The offer says so before you confirm. A size that is free of charge is added without asking for a card.
 - Where the project already holds a size, the button reads **Change to** and the size. The license stays on the project, and the larger size replaces the current one.
 - **See in Marketplace** takes you back to the item's tab.
+
+A product that comes with a storefront app goes on to that app. Where the purchase goes through the checkout page (a size that is free of charge always does), that page brings you back to the Marketplace as you left it. Once the license is on the project, the install dialog described under [Add an app](#add-an-app) opens by itself for the environment chosen next to **Checking for**. This happens only where the app is not in that environment yet and you may install apps there. For a product without a storefront app, the checkout page brings you back to the organization's **Licenses** page instead.
 
 ### Products that are not built yet
 
@@ -102,7 +105,7 @@ The **Apps** tab shows the apps you can install in the chosen environment, group
 A card shows **Installed in** and the environment, with **Manage**, once the app is there. Otherwise **Add to** followed by the environment's name opens the install dialog:
 
 1. The dialog asks **Install {app} into environment {environment}?** and **Check compatibility** checks whether the app fits what the environment already runs: its Laioutr Core version, its shop platform and its other apps.
-2. The answer is one of three. **Compatible with this environment.** offers **Install**. **Some things cannot be checked. It may not work here.** names each finding and needs **I understand the risk and want to install it anyway** ticked first; your acceptance is recorded in the audit log. **This app cannot be installed here.** offers no install, for example when the app is made for another shop platform or the environment already has a shop platform connector.
+2. The answer is one of three. **Compatible with this environment.** offers **Install**. **Some things cannot be checked. It may not work here.** names each finding and needs **I understand the risk and want to install it anyway** ticked first; your acceptance is recorded in the audit log. **This app cannot be installed here.** offers no install, for example when the app is made for another shop platform or the environment already has a shop platform connector. Where the environment already has a shop platform connector, the finding names the shop platform and the connector the environment uses, and gives two ways out: remove that connector there first, or use another environment. **Package Management of** followed by the environment's name opens the first. Where the dialog opened for a product and the project has more environments, **Pick another environment** moves the install to one of them.
 3. Once installed, the dialog offers **Configure** for the app's settings, **Open Package Management** and **Deploy** with the environment's name. The next deployment of the environment installs the app.
 
 An app that does not fit shows **Does not fit** and the environment's name on its card. An app that needs a license shows **Needs** and the license, with **Get license** where you may buy it.
