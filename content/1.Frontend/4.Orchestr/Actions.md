@@ -6,13 +6,16 @@ seo:
   description: Understanding the basics of Orchestr actions
 sitemap:
   loc: /frontend/orchestr/actions
-  lastmod: 2026-12-09
+  lastmod: 2026-12-18
   changefreq: monthly
   priority: 1.0
+changelogKeys:
+  - useFetchAction
 docsSync:
-  verified: 2026-12-09
-  commit: 5b6c72624fff
+  verified: 2026-12-18
+  commit: 38371a10ebc4
   sources:
+    - packages/orchestr/src/runtime/app/imports/useFetchAction.ts
     - packages/orchestr/src/runtime/shared/imports/actionErrorOf.ts
     - packages/orchestr/src/runtime/server/lib/providers/providerSelection.ts
     - packages/orchestr/src/runtime/server/lib/action/actionAvailability.ts
@@ -20,11 +23,11 @@ docsSync:
     - packages/orchestr/src/runtime/types/userland/ActionHandler.ts
     - packages/core-types/src/rc/RcProviderConfig.ts
     - packages/frontend-core/src/module.ts
-    - packages/ui-app/src/runtime/app/utils/reviewSubmitResult.ts
   entries:
     - orchestr@0.84.0#isactionavailabletoken-tells-a-component-without-a-requ
     - orchestr@0.83.0#a-typed-error-an-action-handler-throws-reaches-the-browser-w
     - orchestr@0.80.0#provider-selection-who-does-what-projects-can-configure
+    - orchestr@0.98.0#breaking-usefetchaction-types-data-as-nuxts-useas
 
 ---
 
@@ -298,6 +301,20 @@ const { data, error } = await useFetchAction(SubscribeAction, {
   email: 'test@example.com'
 });
 ```
+
+`data` and `error` hold Nuxt's empty value until they are set, which is `null` on Nuxt 3. `data` is empty until the action answers and stays empty when the action fails, so check it before you read a field of the output.
+
+::warning
+**Breaking in orchestr 0.98.0.** `useFetchAction` types `data` as `useAsyncData` does. Before, the type said the output was always there, and TypeScript now reports code that reads `data.value` without a check.
+
+```ts
+// Before
+const total = computed(() => data.value.total);
+
+// After
+const total = computed(() => data.value?.total);
+```
+::
 
 ## Action Availability
 

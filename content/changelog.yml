@@ -553,3 +553,23 @@ startTask:
       with a typed input, retries and a time limit. Define one with `task()` or
       `durableTask()` on the orchestr chain and start it from server code with
       `startTask()`.
+
+useFetchAction:
+  - version: 0.98.0
+    type: changed
+    breaking: true
+    changelog: orchestr
+    note: >-
+      `data` is typed as Nuxt's `useAsyncData` types it: it is empty until the
+      action answers and stays empty when the action fails. TypeScript reports
+      code that reads `data.value` without a check.
+    migration: |
+      Check `data.value` before you read a field of the output.
+
+      ```ts
+      // Before
+      const total = computed(() => data.value.total);
+
+      // After
+      const total = computed(() => data.value?.total);
+      ```
