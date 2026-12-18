@@ -6,9 +6,17 @@ seo:
   description: Nuxt modules and their versions that the Laioutr platform installs. Check this list before adding dependencies to your…
 sitemap:
   loc: /apps/app-development/platform-dependencies
-  lastmod: 2026-04-08
+  lastmod: 2026-12-18
   changefreq: monthly
   priority: 1.0
+docsSync:
+  verified: 2026-12-18
+  commit: 38371a10ebc4
+  sources:
+    - packages/frontend-core/package.json
+    - pnpm-workspace.yaml
+  entries:
+    - frontend-core@0.98.0#frontendcore-declares-nuxt-3162-vueusecore-1310
 
 ---
 
@@ -59,6 +67,19 @@ The Nuxt modules above pull in these libraries, so they are available at runtime
 | `zod` | 3.25.61 |
 
 If your app imports one of these directly, you still need to declare it in your own `package.json` so TypeScript can resolve the types. Add it as a `dependency` (like the App Starter does with `zod`) or as a `devDependency` if you only use it in the playground.
+
+## Peer dependencies of Frontend Core
+
+Since version 0.98.0, `@laioutr-core/frontend-core` declares the toolchain it is built with as peer dependencies:
+
+| Package | Version |
+|---|---|
+| `nuxt` | 3.16.2 |
+| `@vueuse/core` | 13.1.0 |
+| `pinia` | 3.0.2 |
+| `typescript` | ^5.7.2 |
+
+When a project installs another version of one of them, pnpm warns, and npm refuses to install unless `legacy-peer-deps` is set. Under pnpm, frontend-core uses the project's own `@vueuse/core` and `pinia`.
 
 ## Structuring your `package.json`
 
