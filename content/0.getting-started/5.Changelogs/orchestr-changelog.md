@@ -14,6 +14,24 @@ sitemap:
 
 All notable changes to **Orchestr** (`@laioutr-core/orchestr`), the Laioutr data-fetching and query orchestration layer, will be documented in this file.
 
+## [0.98.0] - 2026-12-17
+
+### Minor Changes
+
+- **Breaking:** `useFetchAction` types `data` as Nuxt's `useAsyncData` does: it is `null` until the action answers, and stays `null` when the action fails. TypeScript reports code that reads `data.value` without a check. (LAI-DJ1HTC)
+
+  ```ts
+  // Before
+  const total = computed(() => data.value.total);
+
+  // After
+  const total = computed(() => data.value?.total);
+  ```
+
+### Patch Changes
+
+- `orchestr` and `ui-kit` accept vue-router 5 as well as vue-router 4.5 as a peer dependency. (LAI-DJ1HTC)
+
 ## [0.96.1] - 2026-12-10
 
 ### Patch Changes

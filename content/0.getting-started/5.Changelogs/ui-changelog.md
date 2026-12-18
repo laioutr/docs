@@ -14,6 +14,12 @@ sitemap:
 
 All notable changes to **Laioutr UI** (`@laioutr-core/ui`, the commerce-specific organism components built on UI Kit) are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.44.6] - 2026-12-17
+
+### Patch Changes
+
+- `orchestr` and `ui-kit` accept vue-router 5 as well as vue-router 4.5 as a peer dependency. (LAI-DJ1HTC)
+
 ## [2.44.5] - 2026-12-14
 
 ### Patch Changes

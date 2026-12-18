@@ -6,13 +6,26 @@ seo:
   description: Changelog for Laioutr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/laioutr-changelog
-  lastmod: 2026-12-16
+  lastmod: 2026-12-17
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Laioutr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-17]
+
+### Added
+
+- **Hosting & Deployment**: You can search the access log of a Laioutr Cloud environment by status, method, host, path, duration, verified bot and request, and read each request in columns.
+- **Hosting & Deployment**: In the details of a task run, one click filters the runs by its task or by its status.
+- **Hosting & Deployment**: You can cancel a build on Laioutr Cloud before it finishes, and a build that failed now names its cause, such as a package version that is too new or an error in the code, with what to do about it.
+
+### Changed
+
+- **Hosting & Deployment**: In the details of a log line or a task run, the actions sit in a footer that stays in view while the details scroll.
+- **Hosting & Deployment**: The Deployments page says in plain words what is live, who deployed it and what changed, and lets you go back to an earlier version. Beside that it shows how the last 30 days of deployments went. After a deployment that failed it says what happened and what you can do. The build log, the installed packages and a link to each log line are under Technical details.
 
 ## [2026-12-16]
 

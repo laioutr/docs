@@ -14,6 +14,14 @@ sitemap:
 
 All notable changes to the **Laioutr frontend** (Nuxt based storefront, Frontend Core integration, and built in frontend features) will be documented in this file.
 
+## [0.98.0] - 2026-12-17
+
+### Minor Changes
+
+- The build manifest, `.output/laioutr/build-manifest.json`, now names the platform and every app the build installed under `packages`, each with the version Nuxt resolved. `BuildManifest` gains the optional field.
+
+- frontend-core declares `nuxt` 3.16.2, `@vueuse/core` 13.1.0, `pinia` 3.0.2 and `typescript` ^5.7.2 as peer dependencies. With other versions, pnpm warns and npm refuses to install unless `legacy-peer-deps` is set. Under pnpm, frontend-core uses the storefront's own `@vueuse/core` and `pinia`. (LAI-DJ1HTC)
+
 ## [0.97.1] - 2026-12-14
 
 ### Patch Changes

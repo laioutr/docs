@@ -6,7 +6,7 @@ seo:
   description: Changelog for Cockpit, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/cockpit-changelog
-  lastmod: 2026-12-16
+  lastmod: 2026-12-17
   changefreq: weekly
   priority: 1.0
 
@@ -15,6 +15,12 @@ sitemap:
 All notable changes to **Cockpit** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Studio and Hosting changes are on the [Laioutr changelog](/getting-started/changelogs/laioutr-changelog).
+
+## [2026-12-17]
+
+### Security
+
+- Signing in to the package registry from the command line gives a key that can publish only to people who may manage the organization's API keys.
 
 ## [2026-12-16]
 
