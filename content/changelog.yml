@@ -573,3 +573,12 @@ useFetchAction:
       // After
       const total = computed(() => data.value?.total);
       ```
+
+BuildManifest:
+  - version: 0.98.0
+    type: added
+    changelog: frontend
+    note: >-
+      New optional field `packages`. The build manifest names the platform and
+      the apps the build installed, each with its version. See
+      [Installed packages in the build manifest](/apps/app-development/tasks#installed-packages-in-the-build-manifest).

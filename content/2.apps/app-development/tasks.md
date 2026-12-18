@@ -6,14 +6,15 @@ seo:
   description: Define tasks and durable tasks in a Laioutr app or project, start them from a cron, an event, Cockpit or server code, and test and run them locally.
 sitemap:
   loc: /apps/app-development/tasks
-  lastmod: 2026-12-11
+  lastmod: 2026-12-18
   changefreq: monthly
   priority: 1
 changelogKeys:
   - startTask
+  - BuildManifest
 docsSync:
-  verified: 2026-12-11
-  commit: e17ae1ce0932
+  verified: 2026-12-18
+  commit: 38371a10ebc4
   sources:
     - packages/core-types/src/tasks/types.ts
     - packages/frontend-core/src/runtime/lib/tasks/limits.ts
@@ -21,11 +22,13 @@ docsSync:
     - packages/frontend-core/src/runtime/server/imports/tasks.ts
     - packages/frontend-core/src/runtime/server/lib/tasks/hatchet/context.ts
     - packages/frontend-core/src/module/tasks.ts
-    - packages/frontend-core/src/runtime/lib/tasks/testing/runTaskForTest.ts
-    - packages/frontend-core/src/module/tasksDevEngine.ts
+    - packages/frontend-core/src/module/buildManifestFile.ts
+    - packages/frontend-core/src/module/installedPackages.ts
   entries:
     - frontend-core@0.96.0#add-tasks-functions-of-an-app-or-a-project-that-run-outside
     - orchestr@0.96.0#add-tasks-functions-of-an-app-or-a-project-that-run-outside
+    - frontend-core@0.98.0#the-build-manifest-outputlaioutrbuildmanifestjson-n
+    - drift@2026-12-18
 ---
 
 ::since-version{version="0.96.0" packages="@laioutr-core/frontend-core, @laioutr-core/orchestr" changelog="frontend"}
@@ -613,8 +616,31 @@ In `nuxi dev` the problems of a task file are warnings, and the tasks without a 
 Every build writes `.output/laioutr/build-manifest.json`, which lists its tasks for Cockpit. It may be 256 KiB at
 most; above that the build fails and says how large the task part is. Shorten task descriptions or input schemas.
 
-A build with tasks on a Nitro preset that does not run on Node writes no build manifest and checks no task file. It
-logs a warning, and none of its tasks run.
+A build with tasks on a Nitro preset that does not run on Node writes a build manifest without a task list and
+checks no task file. It logs a warning, and none of its tasks run.
+
+### Installed packages in the build manifest
+
+::since-version{version="0.98.0" packages="@laioutr-core/frontend-core" changelog="frontend"}
+::
+
+The build manifest also names what the build installed, under `packages`: `@laioutr-core/frontend-core` and, where
+the build can resolve them, `@laioutr-core/canonical-types`, `@laioutr-core/cloud-runtime` and every app of the
+project's `laioutrrc.json`. Each entry maps the package name to the installed version. A build without tasks writes
+the manifest too, with an empty task list.
+
+```json [.output/laioutr/build-manifest.json]
+{
+  "schemaVersion": 1,
+  "tasks": [],
+  "packages": {
+    "@laioutr-core/frontend-core": "0.98.0",
+    "@acme/shop": "1.2.0"
+  }
+}
+```
+
+The type is `BuildManifest` from `@laioutr-core/core-types/build-manifest`. `packages` is optional there.
 
 ## Logs and traces
 
