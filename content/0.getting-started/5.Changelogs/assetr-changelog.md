@@ -6,13 +6,19 @@ seo:
   description: Changelog for DAM, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/assetr-changelog
-  lastmod: 2026-12-15
+  lastmod: 2026-12-18
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **DAM** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-18]
+
+### Fixed
+
+- **URL-Mapping**: Google's shopping crawler can now load images that an old image URL answers on a white background.
 
 ## [2026-12-15]
 

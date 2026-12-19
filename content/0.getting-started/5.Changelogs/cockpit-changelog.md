@@ -6,7 +6,7 @@ seo:
   description: Changelog for Cockpit, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/cockpit-changelog
-  lastmod: 2026-12-17
+  lastmod: 2026-12-18
   changefreq: weekly
   priority: 1.0
 
@@ -15,6 +15,21 @@ sitemap:
 All notable changes to **Cockpit** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Studio and Hosting changes are on the [Laioutr changelog](/getting-started/changelogs/laioutr-changelog).
+
+## [2026-12-18]
+
+### Added
+
+- Partners can now use their partner area from Larry or their own AI client: overview, clients, deals, leads and settings, plus a test email or a domain check once they confirm.
+
+### Changed
+
+- **Project Settings**: The domain page now shows what visitors see, what happens next, and checks by itself while you watch it.
+
+### Fixed
+
+- **Project Settings**: A domain no longer waits hours to go live when its address record points to Laioutr Cloud before its other records.
+- When an agent’s run cannot start because the AI model is not available, the task now says so and no credits are charged.
 
 ## [2026-12-17]
 

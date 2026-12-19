@@ -14,6 +14,27 @@ sitemap:
 
 All notable changes to the **Laioutr frontend** (Nuxt based storefront, Frontend Core integration, and built in frontend features) will be documented in this file.
 
+## [0.99.0] - 2026-12-18
+
+### Minor Changes
+
+- **Breaking:** frontend-core no longer installs `@vueuse/nuxt`, so a storefront no longer auto-imports the functions of `@vueuse/core` and `@vueuse/router`. Import them where you use them. (LAI-DJ1HTC)
+
+  ```ts
+  // Before
+  const now = useNow();
+
+  // After
+  import { useNow } from '@vueuse/core';
+  const now = useNow();
+  ```
+
+### Patch Changes
+
+- A build no longer fails because of its build manifest. Tasks with problems, or a manifest that cannot be written, now give a warning in the build log, and the build goes on with a manifest that lists no tasks, so on Laioutr Cloud no task of that build runs. Before, `The tasks of this build have problems` stopped the build on every host.
+
+- `@nuxtjs/i18n` moves to 9.5.6, `@nuxt/image` to 1.11.2 and `@nuxt/icon` to 1.15.0, the newest releases that still support Nuxt 3.16. `@nuxt/image` 1.11.2 requires `ipx` 2.1.2, which fixes GHSA-qf89-6xm4-66wm and GHSA-mm3p-j368-7jcr. A storefront serves `ipx` only when its image configuration selects it. (LAI-DJ1HTC)
+
 ## [0.98.0] - 2026-12-17
 
 ### Minor Changes

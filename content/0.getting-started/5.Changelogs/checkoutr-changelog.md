@@ -6,13 +6,19 @@ seo:
   description: Changelog for Checkoutr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/checkoutr-changelog
-  lastmod: 2026-12-16
+  lastmod: 2026-12-18
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Checkoutr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-18]
+
+### Changed
+
+- Order emails are now sent in every project with Checkoutr, also where the Mailer app is not installed, and never count against the email quota.
 
 ## [2026-12-16]
 

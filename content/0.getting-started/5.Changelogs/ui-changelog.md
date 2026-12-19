@@ -14,6 +14,28 @@ sitemap:
 
 All notable changes to **Laioutr UI** (`@laioutr-core/ui`, the commerce-specific organism components built on UI Kit) are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.45.0] - 2026-12-18
+
+### Minor Changes
+
+- Images in cards, link tiles, image variant pickers, avatars and media previews now load at the width they are shown at. Before, they loaded the original upload, so a page with a few cards could load several megabytes.
+
+  **Width from the layout.** An image without `sizes` now takes the width that the layout around it provides through the new `MediaLayoutSizesProvider`. An image with its own `sizes` keeps them, and `MediaSizesProvider` still replaces both.
+
+  **Images without a size.** In development, `Media` now logs a warning for an image that loads at its original size because nothing sets its width. Set `sizes`, or `sizes="original"` for an image that needs the whole file, such as one to zoom into.
+
+- Images in a Container section now load as wide as their column. Before, every image in it loaded at the width of the browser window, so a product grid in a Container loaded each product image up to 2048 pixels wide.
+
+  An image in a Container now also keeps its own `sizes`, which the Container replaced before. If such an image is stretched wider than its `sizes` say, it can look less sharp: raise the value, or remove it to use the width of the column.
+
+  Cards in a content grid, content slider, editorial grid and blog list, and the logos and portraits in the footer, menu, brand hero and persona quote, load at the width they are shown at too.
+
+### Patch Changes
+
+- `@nuxtjs/i18n` moves to 9.5.6, `@nuxt/image` to 1.11.2 and `@nuxt/icon` to 1.15.0, the newest releases that still support Nuxt 3.16. `@nuxt/image` 1.11.2 requires `ipx` 2.1.2, which fixes GHSA-qf89-6xm4-66wm and GHSA-mm3p-j368-7jcr. A storefront serves `ipx` only when its image configuration selects it. (LAI-DJ1HTC)
+
+- `Thumbnail` always renders an `alt` attribute on its image. Product gallery thumbnails whose image had no alt text of its own rendered `<img>` without one. The alt is empty when the thumbnail has a `label`, since the button is then already named, and otherwise falls back to the image's own alt text.
+
 ## [2.44.6] - 2026-12-17
 
 ### Patch Changes
