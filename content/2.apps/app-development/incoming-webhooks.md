@@ -20,6 +20,10 @@ docsSync:
     - packages/core-types/src/webhooks/names.ts
     - packages/frontend-core/src/runtime/server/imports/incomingWebhookUrl.ts
     - packages/frontend-core/src/runtime/lib/webhooks/catalogue.ts
+    - packages/core-types/src/tasks/types.ts
+    - packages/frontend-core/src/runtime/server/lib/tasks/hatchet/context.ts
+    - packages/frontend-core/src/runtime/server/imports/analyticsIdentity.ts
+    - packages/frontend-core/src/runtime/lib/tasks/testing/runTaskForTest.ts
 ---
 
 ## What an incoming webhook is
@@ -75,14 +79,14 @@ export default myAppBuilder.webhook({
 | Option | Meaning |
 | --- | --- |
 | `name` | Lowercase words joined by `-`, up to 63 characters. The last part of the webhook's address. Unique in the build. |
-| `description` | Shown in Cockpit. |
+| `description` | A sentence on what the webhook receives. It documents the declaration. |
 | `signature` | How the sender signs a call. See [Signatures](#signatures). |
 | `event` | A rule that gives the event of a delivery. See [Event and delivery id](#event-and-delivery-id). |
 | `deliveryId` | Optional. A rule that gives the sender's id of a delivery, kept with it for tracing. |
 
 ## Signatures
 
-A call whose signature is missing, wrong or stale is refused. Choose the scheme your sender uses.
+A call whose signature is missing, wrong or stale is refused. For `standard-webhooks`, stale means the timestamp the sender signed is more than 5 minutes from the platform's clock. `hmac` signs no timestamp, so it has no such window. Choose the scheme your sender uses.
 
 **`hmac`**: the sender signs the body with a shared secret and puts the signature in a header.
 
@@ -105,7 +109,7 @@ goes into the build output.
 `event` and `deliveryId` are `@laioutr/expression` rules. They read an object with two members:
 
 - `headers`: the request headers, with names in lower case. When a header is repeated, or its value contains a comma,
-  the value is cut at the first comma.
+  the value is cut at the first comma and trimmed of whitespace.
 - `body`: the JSON body of the call.
 
 ```ts
@@ -135,7 +139,7 @@ export default myAppBuilder.task({
   // The sender adds fields over time, so the schema accepts more than it names.
   input: z.looseObject({ id: z.number() }),
   on: { event: 'orders.created', manual: false },
-  run: async (order, { trigger, log, idempotencyKey }) => {
+  run: async (order, { trigger, log }) => {
     if (trigger.type === 'event') log.info('handling a delivery', { eventId: trigger.id });
     // Save by the order's own id, so a repeated delivery changes nothing.
     return { saved: order.id };
@@ -217,7 +221,7 @@ The sender sees these answers:
 ## Build checks
 
 The build checks every declaration. A refused one writes a warning in the build log: a bad name, too many webhooks, a
-rule the engine cannot compile, or a rule that is too large. The build then goes on, but its manifest lists **no tasks and
+rule the engine cannot compile, or a rule that is too large, two webhooks with the same name, or a file whose default export is not a webhook definition. The build then goes on, but its manifest lists **no tasks and
 no webhooks**. Read the build log after you add a webhook.
 
 A built server that cannot load fails the build and names the error. The causes are an import cycle, an error thrown at
