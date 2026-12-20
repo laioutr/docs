@@ -14,6 +14,12 @@ sitemap:
 
 All notable changes to the **Laioutr frontend** (Nuxt based storefront, Frontend Core integration, and built in frontend features) will be documented in this file.
 
+## [0.99.1] - 2026-12-19
+
+### Patch Changes
+
+- With `config.pageChunks` on, an app can replace another app's section or block with one that builds on the original's `definition`. Such a storefront used to build without an error, and then no JavaScript ran in the browser. A definition that is built from itself now stops the build with a message that names the file.
+
 ## [0.99.0] - 2026-12-18
 
 ### Minor Changes

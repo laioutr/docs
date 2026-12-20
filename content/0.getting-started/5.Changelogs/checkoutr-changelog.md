@@ -24,21 +24,16 @@ All notable changes to **Checkoutr** are documented here, following [Keep a Chan
 
 ### Added
 
-- Larry and your own AI assistant can tell you this month's checkout payment volume and how much of it your license includes.
-
-### Fixed
-
-- A signed-in customer who opens a page of their orders past the last one now sees an empty page instead of an error.
-
-## [2026-12-14]
-
-### Added
-
 - Your systems can now follow when an order expires unpaid or when lines are cancelled, and every webhook says which project and environment it belongs to.
+- Larry and your own AI assistant can tell you this month's checkout payment volume and how much of it your license includes.
 
 ### Changed
 
 - Checkout is called Checkoutr again in the Cockpit, on its own pages, in its menu and in Studio.
+
+### Fixed
+
+- A signed-in customer who opens a page of their orders past the last one now sees an empty page instead of an error.
 
 ## [2026-12-11]
 

@@ -14,6 +14,12 @@ sitemap:
 
 All notable changes to **Orchestr** (`@laioutr-core/orchestr`), the Laioutr data-fetching and query orchestration layer, will be documented in this file.
 
+## [0.99.2] - 2026-12-19
+
+### Patch Changes
+
+- A Redis cache command whose reply has already arrived is no longer counted as timed out when a busy server held the event loop past the 500 ms limit. The reply is now read before the timeout applies, so the read is a hit and the query does not run against the commerce backend again. A command whose reply has really not arrived still times out, one event-loop turn later.
+
 ## [0.98.0] - 2026-12-17
 
 ### Minor Changes

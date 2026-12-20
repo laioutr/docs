@@ -14,6 +14,12 @@ sitemap:
 
 All notable changes to **Laioutr UI** (`@laioutr-core/ui`, the commerce-specific organism components built on UI Kit) are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.45.1] - 2026-12-19
+
+### Patch Changes
+
+- **Breaking:** An SVG, or any other image whose provider does not resize it, keeps its natural size in `Media`. Where no CSS and no `width` set its size, it was drawn too small, for example a footer logo at half its width. An image that relied on `sizes` to be drawn smaller than its file now needs a `width` or CSS.
+
 ## [2.45.0] - 2026-12-18
 
 ### Minor Changes

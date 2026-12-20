@@ -41,36 +41,26 @@ Studio and Hosting changes are on the [Laioutr changelog](/getting-started/chang
 
 ### Added
 
+- The platform chooses a package for Starter, and a project on Starter gets the products and limits that package includes.
+- Laioutr Platform - Starter sets its own limits for every product and add-on, so a project on Starter can try Video CDN and the other add-ons before it buys them.
+- Starter is free: a project created from the day the platform sets runs on the Starter package without a licence or a purchase, and older projects keep what they have.
 - Larry and your own AI client can now list what your website sent, change the Channels settings, and connect, test and switch your organization's notification channels.
 - Larry and your own AI client can now work with your agents: list and answer a waiting run's questions by choosing an option, follow runs, findings and Design Manager projects, and start fixes and design builds after you confirm.
 - Larry and your own AI client can now read and manage a project's environments and domains, each change only after you confirm.
 
-## [2026-12-15]
-
-### Added
-
-- Laioutr Platform - Starter sets its own limits for every product and add-on, so a project on Starter can try Video CDN and the other add-ons before it buys them.
-- Starter is free: a project created from the day the platform sets runs on the Starter package without a licence or a purchase, and older projects keep what they have.
-
 ### Changed
 
-- A product's Starter counts as its smallest size, so a paid size of the same product replaces the Starter that Laioutr Platform - Starter includes.
-- A licence package's page is split into tabs for its overview, prices, limits, features, included packages, apps and credits, and shows the default every empty limit and unnamed feature keeps.
 - A licence package's included packages are chosen from a searchable catalogue grouped by product, each showing the limits and features it brings, and every Starter can be included at once.
-- Adding a product from the Marketplace puts its licence on the project it was added for and goes straight on to installing its app; a free product asks for no card, and an environment that already runs another shop platform says which one and how to go on.
+- A licence package's page is split into tabs for its overview, prices, limits, features, included packages, apps and credits, and shows the default every empty limit and unnamed feature keeps.
+- A product's Starter counts as its smallest size, so a paid size of the same product replaces the Starter that Laioutr Platform - Starter includes.
 - A project on the free Starter shows it on its licence card, with the products it includes, instead of saying it has no licence.
+- Adding a product from the Marketplace puts its licence on the project it was added for and goes straight on to installing its app; a free product asks for no card, and an environment that already runs another shop platform says which one and how to go on.
 
 ### Fixed
 
 - A configuration choice that nothing was saved for shows as empty instead of as its first option, and a saved choice can be emptied again.
 - Every project's menu shows its products again: the licence answer no longer fails while the Cockpit loads.
 - The catalogue of packages a licence may include names each product as people read it, URL-Mapping rather than its SKU code URLMAP.
-
-## [2026-12-14]
-
-### Added
-
-- The platform chooses a package for Starter, and a project on Starter gets the products and limits that package includes.
 
 ## [2026-12-11]
 

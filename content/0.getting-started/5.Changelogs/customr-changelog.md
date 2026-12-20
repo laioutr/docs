@@ -6,7 +6,7 @@ seo:
   description: Changelog for Customr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/customr-changelog
-  lastmod: 2026-12-14
+  lastmod: 2026-12-16
   changefreq: weekly
   priority: 1.0
 
@@ -14,7 +14,7 @@ sitemap:
 
 All notable changes to **Customr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [2026-12-14]
+## [2026-12-16]
 
 ### Changed
 

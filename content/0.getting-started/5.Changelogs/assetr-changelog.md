@@ -20,13 +20,11 @@ All notable changes to **DAM** are documented here, following [Keep a Changelog]
 
 - **URL-Mapping**: Google's shopping crawler can now load images that an old image URL answers on a white background.
 
-## [2026-12-15]
+## [2026-12-16]
 
 ### Added
 
 - A licence can limit how many assets a project stores, and an upload or import past that limit is refused while everything stored stays.
-
-## [2026-12-14]
 
 ### Changed
 
