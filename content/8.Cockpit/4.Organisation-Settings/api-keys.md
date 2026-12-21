@@ -5,12 +5,12 @@ seo:
   title: Organization API keys | Cockpit
 sitemap:
   loc: /cockpit/organisation/api-keys
-  lastmod: 2026-12-09
+  lastmod: 2026-12-21
   changefreq: monthly
   priority: 0.75
 docsSync:
-  verified: 2026-12-09
-  commit: 5b6c72624fff
+  verified: 2026-12-21
+  commit: 6b3e04437d38
   sources:
     - apps/cockpit/src/features/organization/settings/OrganizationSettingsPage.tsx
     - apps/cockpit/src/features/organization/api-keys/ui/ApiKeysCard.tsx
@@ -23,6 +23,7 @@ docsSync:
   entries:
     - cockpit@2026-10-23#products-are-set-up-step-by-step-and-api-keys-for-deploying
     - cockpit@2026-10-27#creating-a-projects-api-key-now-points-to-where-organizatio
+    - assetr@2026-12-20#breaking-an-api-key-with-the-media-delete-permission-no
 
 ---
 
@@ -60,7 +61,7 @@ The restricted scopes:
 
 - **`media:read`**: browse and search the project's connected media libraries.
 - **`media:write`**: upload assets to them, edit an asset's name, alt text and tags, move assets, and create, rename and move folders.
-- **`media:delete`**: delete assets and empty folders. A delete is permanent and does not check where an asset is used, so grant it only to a client that must delete.
+- **`media:delete`**: delete assets and empty folders. A delete is permanent and does not check where an asset is used, so grant it only to a client that must delete. The Laioutr media library refuses a delete from a key, also with this scope: its files and folders are deleted in Cockpit. See [Deleting on the Laioutr CDN](/data-api/management-api/assets#deleting-on-the-laioutr-cdn).
 
 The origins allowed to call a project's public routes are set in the same project settings, under **Allowed origins**. See [Assets](/data-api/management-api/assets).
 
