@@ -31,11 +31,16 @@ All notable changes to **Laioutr** are documented here, following [Keep a Change
 
 ### Added
 
+- **MCP Server**: An AI assistant connected over MCP can read a project's markets, with their currencies, regions, domains and languages.
+
+## [2026-12-14]
+
+### Added
+
 - **Hosting & Deployment**: Environments on Laioutr Cloud have a Developer menu whose Overview shows right away whether the last deploy made errors or response times worse.
 - **Hosting & Deployment**: Logs, Traces and Tasks take typed filters such as level:error or status:failed in the search field, with suggestions, and every filter stays in the link you share.
 - **Hosting & Deployment**: The Logs page shows how many lines of each level were written over time, and opens the moment you select in the chart.
 - **Hosting & Deployment**: The Metrics page shows the page views of an environment, marks each deploy in the charts, and zooms into the stretch you drag over.
-- **MCP Server**: An AI assistant connected over MCP can read a project's markets, with their currencies, regions, domains and languages.
 
 ### Changed
 

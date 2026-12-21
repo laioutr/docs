@@ -6,7 +6,7 @@ seo:
   description: Changelog for DAM, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/assetr-changelog
-  lastmod: 2026-12-18
+  lastmod: 2026-12-20
   changefreq: weekly
   priority: 1.0
 
@@ -14,17 +14,33 @@ sitemap:
 
 All notable changes to **DAM** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2026-12-20]
+
+### Added
+
+- **Archiv und Backup**: Folders of the archive can be deleted: a folder goes to the trash with everything in it and can be restored from there.
+
+### Fixed
+
+- A file deleted in the media picker of Studio or of a content entry now goes to the trash, where it can be restored, and files in the trash no longer show in the picker.
+
+### Security
+
+- **Breaking:** An API key with the media delete permission no longer deletes files or folders of the Laioutr media library; they are deleted in the Cockpit, where they go to the trash.
+
 ## [2026-12-18]
 
 ### Fixed
 
 - **URL-Mapping**: Google's shopping crawler can now load images that an old image URL answers on a white background.
 
-## [2026-12-16]
+## [2026-12-15]
 
 ### Added
 
 - A licence can limit how many assets a project stores, and an upload or import past that limit is refused while everything stored stays.
+
+## [2026-12-14]
 
 ### Changed
 

@@ -6,7 +6,7 @@ seo:
   description: Changelog for Contentr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/contentr-changelog
-  lastmod: 2026-12-16
+  lastmod: 2026-12-15
   changefreq: weekly
   priority: 1.0
 
@@ -14,11 +14,13 @@ sitemap:
 
 All notable changes to **Contentr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [2026-12-16]
+## [2026-12-15]
 
 ### Added
 
 - A licence can limit how many content entries a project holds, and a new entry past that limit is refused while every existing one stays.
+
+## [2026-12-14]
 
 ### Changed
 
