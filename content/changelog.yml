@@ -293,6 +293,32 @@ MediaLibrary:
       server-side type filtering), and logs a one-time warning at registration.
 
 MediaComponent:
+  - version: 2.45.1
+    type: changed
+    breaking: true
+    changelog: ui
+    note: >-
+      An SVG, or any other image whose provider does not resize it, keeps its
+      natural size. See
+      [Images that a provider does not resize](/laioutr-ui/ui-kit/general/media#images-that-a-provider-does-not-resize).
+    migration: |
+      An image that relied on `sizes` to be drawn smaller than its file is now
+      drawn at the size of the file. Set a `width` on it, or size it with CSS.
+  - version: 2.45.0
+    type: added
+    changelog: ui
+    note: >-
+      New `MediaLayoutSizesProvider`: a layout tells the images inside it how
+      wide they are, and an image with `sizes` of its own keeps them. See
+      [Sizes from the layout](/laioutr-ui/ui-kit/general/media#sizes-from-the-layout).
+  - version: 2.45.0
+    type: added
+    changelog: ui
+    note: >-
+      `sizes="original"` asks for the whole file, and in development `Media`
+      warns about an image that loads its original file because nothing sets
+      its width. See
+      [Images without a size](/laioutr-ui/ui-kit/general/media#images-without-a-size).
   - version: 2.44.4
     type: fixed
     changelog: ui

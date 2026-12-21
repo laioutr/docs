@@ -15,18 +15,20 @@ seo:
   description: The dispatcher that renders a Media value through nuxt-image (images) and built-in native players (video, audio) you can override with your own renderer.
 sitemap:
   loc: /laioutr-ui/ui-kit/general/media
-  lastmod: 2026-12-12
+  lastmod: 2026-12-21
   changefreq: monthly
   priority: 1
   videos: []
   images: []
 docsSync:
-  verified: 2026-12-12
-  commit: 819ea8cfd821
+  verified: 2026-12-21
+  commit: 6b3e04437d38
   sources:
     - packages/ui-kit/src/runtime/app/components/Media/MediaImage.vue
+    - packages/ui-kit/src/runtime/app/components/Media/MediaSizesProvider.ts
     - packages/ui-kit/src/runtime/app/components/Media/types.ts
     - packages/ui-kit/src/runtime/app/components/Media/utils/sizes.ts
+    - packages/ui-kit/src/runtime/app/components/Media/utils/missingSizes.ts
     - packages/ui-kit/src/runtime/app/components/Media/utils/densities.ts
     - packages/ui-kit/src/module.ts
     - packages/ui-app/src/module.ts
@@ -37,6 +39,8 @@ docsSync:
     - "@laioutr-core/ui-kit@2.29.0#media-removes-a-solid-placeholder-color-when-its-image"
     - "@laioutr-core/ui-kit@2.20.0#an-above-the-fold-image-emits-its-preload-link-with-fetchpr"
     - ui@2.44.4#media-no-longer-serves-an-image-narrower-than-its-box-when-s
+    - ui@2.45.0#images-in-cards-link-tiles-image-variant-pickers-avatars
+    - ui@2.45.1#breaking-an-svg-or-any-other-image-whose-provider-does
 ---
 
 ## Overview
@@ -201,6 +205,63 @@ const sizes = ref('100vw md:50cmw');
 ```
 
 A provided value overrides the `sizes` prop on the `<Media>` elements below it. So once `MediaSizesProvider` sets sizes, setting `sizes` on an individual descendant has no effect; change the provided value, or render that `<Media>` outside the provider.
+
+### Sizes from the layout
+
+::since-version{version="2.45.0" packages="@laioutr-core/ui-kit" changelog="ui"}
+::
+
+A layout that knows how wide its items are can tell the images inside it with `MediaLayoutSizesProvider`. Its value is a default: an image with a `sizes` prop of its own keeps it. `Media` uses the first value that is set, in this order:
+
+1. the value of a `MediaSizesProvider` above the image
+2. the `sizes` prop of the image
+3. the value of a `MediaLayoutSizesProvider` above the image
+
+A component sets the value for everything it renders with `provideMediaLayoutSizes`, which takes a ref. This is how a grid tells its cards how wide they are:
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { provideMediaLayoutSizes } from '#ui-kit/components/Media/MediaSizesProvider';
+
+provideMediaLayoutSizes(ref('100vw sm:50vw lg:33.34cmw xl:25cmw'));
+</script>
+```
+
+To set it for one part of a template, use the `MediaLayoutSizesProvider` component from the same file. Like `MediaSizesProvider`, it takes the sizes as a ref through its `value` prop.
+
+Several layout components of Laioutr UI set this value themselves. A `Container`, for example, provides the width of one column of its grid, or the full width where its sizing lets the items of a row grow.
+
+A component whose image fills its own box can pass the value on with `useMediaFillSizes()`. It returns a computed ref with the value of the layout around the component, or `100vw` where no layout provides one. Pass another fallback as its argument.
+
+### Images without a size
+
+::since-version{version="2.45.0" packages="@laioutr-core/ui-kit" changelog="ui"}
+::
+
+An image that gets no `sizes` from any of these sources, and has no `width` or `height`, loads its original file. In development, `Media` logs a warning for such an image. The warning names the components around the image, and each place in the component tree is reported once:
+
+```text
+[@laioutr-core/ui-kit] Media in <components> loads "<src>" at its original size, because it has no sizes. Set the width it is shown at, such as sizes="100vw md:50vw", or sizes="original" if it needs the whole file.
+```
+
+`Media` does not warn for an SVG, or for an image that the `none` provider serves.
+
+For an image that needs the whole file, such as one the visitor can zoom into, set `sizes="original"`. The image loads its original file and `Media` logs no warning:
+
+```vue
+<template>
+  <Media :media="item" sizes="original" />
+</template>
+```
+
+### Images that a provider does not resize
+
+::warning
+**Breaking in 2.45.1.** An SVG, or any other image whose provider does not resize it, keeps its natural size. An image that relied on `sizes` to be drawn smaller than its file now needs a `width` or CSS.
+::
+
+A provider that does not resize a file gives the same URL for every width. Where `sizes` and the densities ask for more than one width, `Media` writes such an image without a width in its `srcset` and without a `sizes` attribute, so the browser draws it at the size of the file wherever no CSS and no `width` set one. Up to version 2.45.0, `Media` wrote that URL with the largest width it asked for. Where no CSS and no `width` set the size, the browser then drew the image too small, for example a footer logo at half its width.
 
 ## Loading images
 
