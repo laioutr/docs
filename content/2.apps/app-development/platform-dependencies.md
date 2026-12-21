@@ -6,17 +6,20 @@ seo:
   description: Nuxt modules and their versions that the Laioutr platform installs. Check this list before adding dependencies to your…
 sitemap:
   loc: /apps/app-development/platform-dependencies
-  lastmod: 2026-12-18
+  lastmod: 2026-12-21
   changefreq: monthly
   priority: 1.0
 docsSync:
-  verified: 2026-12-18
-  commit: 38371a10ebc4
+  verified: 2026-12-21
+  commit: 6b3e04437d38
   sources:
     - packages/frontend-core/package.json
+    - packages/frontend-core/src/module.ts
     - pnpm-workspace.yaml
   entries:
     - frontend-core@0.98.0#frontendcore-declares-nuxt-3162-vueusecore-1310
+    - frontend-core@0.99.0#breaking-frontendcore-no-longer-installs-vueusenuxt
+    - frontend-core@0.99.0#nuxtjsi18n-moves-to-956-nuxtimage-to-1112-and
 
 ---
 
@@ -36,12 +39,30 @@ These modules are installed by `@laioutr-core/frontend-core`, which is present i
 
 | Module | Version |
 |---|---|
-| `@nuxt/image` | 1.9.0 |
-| `@nuxtjs/i18n` | 9.5.2 |
+| `@nuxt/image` | 1.11.2 |
+| `@nuxtjs/i18n` | 9.5.6 |
 | `@nuxtjs/robots` | ^5.4.0 |
-| `@vueuse/nuxt` | 13.1.0 |
 | `@pinia/nuxt` | 0.11.0 |
 | `@pinia/colada-nuxt` | 0.2.1 |
+
+### VueUse functions are not auto-imported
+
+::warning
+**Breaking in 0.99.0.** Frontend Core no longer installs `@vueuse/nuxt`. A storefront or app that called a function of `@vueuse/core` or `@vueuse/router` without importing it must now import it.
+::
+
+Up to version 0.98.0, `@vueuse/nuxt` made the functions of `@vueuse/core` and `@vueuse/router` available in every component without an import. From 0.99.0 on, import each function where you use it:
+
+```ts
+// Before
+const now = useNow();
+
+// After
+import { useNow } from '@vueuse/core';
+const now = useNow();
+```
+
+`@vueuse/core` is still installed in every project, see [Other runtime libraries](#other-runtime-libraries). Frontend Core does not install `@vueuse/router` any more. If your app imports from it, add it to your own `package.json`.
 
 ## Installed by the UI packages
 
@@ -50,7 +71,7 @@ Projects that use the Laioutr UI kit (most projects) get these additional module
 | Module | Version |
 |---|---|
 | `@nuxt/fonts` | 0.10.3 |
-| `@nuxt/icon` | 1.13.0 |
+| `@nuxt/icon` | 1.15.0 |
 | `@nuxtjs/color-mode` | 3.5.2 |
 | `@unocss/nuxt` | 66.2.3 |
 | `nuxt-swiper` | 1.2.2 (pinned to 1.x intentionally) |
