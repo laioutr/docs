@@ -6,15 +6,15 @@ seo:
   description: Define tasks and durable tasks in a Laioutr app or project, start them from a cron, an event, Cockpit or server code, and test and run them locally.
 sitemap:
   loc: /apps/app-development/tasks
-  lastmod: 2026-12-18
+  lastmod: 2026-12-21
   changefreq: monthly
   priority: 1
 changelogKeys:
   - startTask
   - BuildManifest
 docsSync:
-  verified: 2026-12-18
-  commit: 38371a10ebc4
+  verified: 2026-12-21
+  commit: 6b3e04437d38
   sources:
     - packages/core-types/src/tasks/types.ts
     - packages/frontend-core/src/runtime/lib/tasks/limits.ts
@@ -29,6 +29,7 @@ docsSync:
     - orchestr@0.96.0#add-tasks-functions-of-an-app-or-a-project-that-run-outside
     - frontend-core@0.98.0#the-build-manifest-outputlaioutrbuildmanifestjson-n
     - drift@2026-12-18
+    - frontend-core@0.99.0#a-build-no-longer-fails-because-of-its-build-manifest-tasks
 ---
 
 ::since-version{version="0.96.0" packages="@laioutr-core/frontend-core, @laioutr-core/orchestr" changelog="frontend"}
@@ -145,7 +146,7 @@ export default defineMediaSync.task({
 ```
 
 The chain gives a task its `.meta()` and nothing else: the app it belongs to and its label. A chain whose `app` names
-another package than the app whose folder holds the file fails the build. A task has no request, so the chain's
+another package than the app whose folder holds the file is a [build problem](#build-checks). A task has no request, so the chain's
 `.use()` middlewares and `.extendRequest()` initwares do not run for it, and `run` gets no orchestr context. It gets
 its input and `ctx`.
 
@@ -197,7 +198,7 @@ This task's id is `project.cleanup`.
 | `on.manual` | yes | yes | Whether Cockpit offers **Run now**. Default `true`. |
 | `concurrency` | yes | yes | `{ max, by?, whenFull? }`. See [Concurrency](#concurrency). |
 
-`runtime` is reserved. Setting it fails the build.
+`runtime` is reserved. Setting it is a [build problem](#build-checks).
 
 ## Input and output
 
@@ -207,8 +208,8 @@ This task's id is `project.cleanup`.
   field refuses it. Use `z.coerce.date()`, or a string you convert in `run`.
 - **A run whose input does not match fails at once, without retries.** Another attempt would get the same input. This
   is how a wrong event payload or a wrong **Run now** input shows up.
-- **A task with a cron starts with the input `{}`.** Every field needs a default or must be optional. The build fails
-  otherwise and names the fields.
+- **A task with a cron starts with the input `{}`.** Every field needs a default or must be optional. The build reports a
+  [problem](#build-checks) otherwise and names the fields.
 
 The output is what `run` returns. It must be JSON, at most 1,000,000 bytes of it. A larger output fails the attempt:
 store a large result elsewhere and return a reference. A task may return nothing.
@@ -371,7 +372,7 @@ on: { cron: ['0 6 * * 1-5', { expression: '0 12 * * *', timeZone: 'America/New_Y
 - A cron has five fields: minute, hour, day of month, month and day of week.
 - A cron written as a string runs in UTC. Give a time zone, as an IANA name, for a schedule that must keep its local
   time when the clocks change.
-- Two runs of one cron are at least 5 minutes apart. A shorter interval fails the build.
+- Two runs of one cron are at least 5 minutes apart. A shorter interval is a [build problem](#build-checks).
 - A cron run starts with the input `{}`.
 - Crons run only in production environments. In other environments and in local development they are off; see
   [Environments](/hosting/laioutr-cloud/tasks#environments) and [Run tasks locally](#run-tasks-locally).
@@ -597,7 +598,7 @@ and runs on with tasks off:
 
 ## Build checks
 
-`nuxt build` checks every task file and fails with one line per problem, each naming its file. It fails when:
+`nuxt build` checks every task file and reports one line per problem, each naming its file. It reports a problem when:
 
 - a file's default export is not a task definition;
 - a name is not lowercase words joined by `-`, or two tasks have the same id;
@@ -607,14 +608,24 @@ and runs on with tasks off:
 - a timeout is not a duration of 1 second to 1 hour, or `retries` is not a whole number of 0 or more;
 - `concurrency.max` is not a whole number of 1 or more, or `concurrency.by` is not a field of the input;
 - a cron does not have five fields, is not valid in its time zone, runs more often than every 5 minutes, or belongs
-  to a task whose input does not accept `{}`;
-- two apps have the same app segment, or a project task folder is `server/tasks`.
+  to a task whose input does not accept `{}`.
 
-In `nuxi dev` the problems of a task file are warnings, and the tasks without a problem still run. Two problems stop
-`nuxi dev` as well: two apps with the same app segment, and a project task folder named `server/tasks`.
+Since version 0.99.0, a problem in a task file does not stop the build. The build log gets a warning that says
+`The build goes on, but its build manifest lists no tasks, so no task of this build runs.`, followed by
+`The tasks of this build have problems:` and the problem lines. The build manifest is then written without a task
+list, so no task of that build runs, including the tasks without a problem. Up to version 0.98.0, the same problems
+failed the build on every host.
+
+Two problems still stop the build: two apps with the same app segment, and a project task folder named
+`server/tasks`.
+
+In `nuxi dev` the problems of a task file are warnings, and the tasks without a problem still run. The two problems
+that stop the build stop `nuxi dev` as well.
 
 Every build writes `.output/laioutr/build-manifest.json`, which lists its tasks for Cockpit. It may be 256 KiB at
-most; above that the build fails and says how large the task part is. Shorten task descriptions or input schemas.
+most. Above that, the build logs the same warning, which says how large the task part is, and writes the manifest
+without a task list. Shorten task descriptions or input schemas. When the manifest cannot be written at all, the
+build removes the file, logs a warning and goes on, and no task of that build runs.
 
 A build with tasks on a Nitro preset that does not run on Node writes a build manifest without a task list and
 checks no task file. It logs a warning, and none of its tasks run.
@@ -627,7 +638,8 @@ checks no task file. It logs a warning, and none of its tasks run.
 The build manifest also names what the build installed, under `packages`: `@laioutr-core/frontend-core` and, where
 the build can resolve them, `@laioutr-core/canonical-types`, `@laioutr-core/cloud-runtime` and every app of the
 project's `laioutrrc.json`. Each entry maps the package name to the installed version. A build without tasks writes
-the manifest too, with an empty task list.
+the manifest too, with an empty task list. When the build cannot read what it installed, it logs a warning and writes
+the manifest without `packages`.
 
 ```json [.output/laioutr/build-manifest.json]
 {

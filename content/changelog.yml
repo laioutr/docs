@@ -575,6 +575,14 @@ useFetchAction:
       ```
 
 BuildManifest:
+  - version: 0.99.0
+    type: changed
+    changelog: frontend
+    note: >-
+      A problem in a task file, or a manifest that cannot be written, no longer
+      fails the build. The build logs a warning and goes on. Its manifest lists
+      no tasks, or is missing, so no task of that build runs. See
+      [Build checks](/apps/app-development/tasks#build-checks).
   - version: 0.98.0
     type: added
     changelog: frontend
