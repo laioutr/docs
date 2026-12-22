@@ -160,6 +160,8 @@ The prefix also makes it clear in Studio and in Vue devtools whether a component
 
 ## Paths and routes
 
+Before you register a route for your own components to call, use an [Orchestr action](/apps/app-development/best-practice#use-orchestr-actions-for-client-server-interactions) instead. A project can turn on bot protection for an action in its configuration, and a route needs extra code for it. This section is about the paths an action cannot replace, such as webhooks, OAuth callbacks and public assets.
+
 An app shares one origin with the project's editor-created content pages, the platform's own routes, and every other installed app. Just as global component names must be unique ([Section and block naming](#section-and-block-naming)), **every URL path your app owns must be namespaced** so it can never collide with a content slug or another app.
 
 Your app has **three prefixes**, and the policy a path needs decides which one it takes: whether a shared cache or a crawler may see it, and whether it has to get past password protection.
