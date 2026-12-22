@@ -5,12 +5,12 @@ seo:
   title: Studio | Cockpit
 sitemap:
   loc: /cockpit/features/studio
-  lastmod: 2026-12-09
+  lastmod: 2026-12-22
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-09
-  commit: 5b6c72624fff
+  verified: 2026-12-22
+  commit: 78eea1e4eb7f
   sources:
     - apps/cockpit/src/features/project/studio/ui/TopBar/TopBarRender.tsx
     - apps/cockpit/src/features/project/studio/ui/TopBar/TopBar.tsx
@@ -19,8 +19,16 @@ docsSync:
     - apps/cockpit/src/features/project/studio/ui/SidebarProperties/PageProperties/PagePropertiesRender.tsx
     - apps/cockpit/src/features/project/studio/utils/studio-location/urlSync.ts
     - apps/cockpit/src/plugins/instantpublish/README.md
+    - apps/cockpit/src/plugins/instantpublish/manifest.json
+    - apps/cockpit/src/plugins/instantpublish/trpc/router.ts
+    - apps/cockpit/src/plugins/instantpublish/ui/StudioPublishButton.tsx
+    - apps/cockpit/src/features/project/studio/utils/props/cloneProps.ts
+    - apps/cockpit/src/features/project/studio/store/projectStore.ts
     - apps/cockpit/messages/en.json
   entries:
+    - laioutr@2026-12-22#sections-and-blocks-that-show-shop-data-such-as-a-product-ba
+    - laioutr@2026-12-22#every-role-that-may-deploy-an-environment-can-also-publish-i
+    - laioutr@2026-12-22#people-with-one-of-their-organization-s-own-roles-no-longer-
     - laioutr@2026-12-08#mark-a-query-as-the-main-query-of-its-page-in-studios-query
     - laioutr@2026-11-16#where-an-environments-storefront-runs-instant-publish-savi
     - laioutr@2026-11-13#where-an-environment-runs-instant-publish-studios-top-bar
@@ -110,11 +118,15 @@ A global section is shared by every page that uses it: a change to it shows ever
 
 From the layers tree you can **add sections**, **add blocks** (known types by name or generic “add block”), **duplicate**, **delete**, and control **visibility** for sections and blocks.
 
+A duplicate is placed just below the original. Sections and blocks that show shop data, such as a product banner or a product slider, can be duplicated too: the copy reads the same queries as the original, so it shows the same products.
+
 ### Saving and publishing
 
 Studio saves your changes as you make them; the top bar shows **Saving…** and then **Saved**. Saving does not change what visitors see.
 
 **Publish** puts your changes live. It needs the role a deployment needs, and it is disabled while changes are still being saved. Where the environment's storefront runs Instant Publish, **Publish** sends the content to the storefront, which serves it within seconds without a deployment, and Studio shows the storefront's answer; the top bar also shows since when the current version is live. Everywhere else, **Publish** deploys the environment.
+
+Publishing instantly asks for the same permission as deploying: whoever may deploy the environment may publish it instantly, and nobody else may. An organization's own role needs no separate permission for it; the permission to deploy is enough. Everyone who works in Studio sees since when the current version is live, whether or not they may publish.
 
 ### Loading and errors
 
