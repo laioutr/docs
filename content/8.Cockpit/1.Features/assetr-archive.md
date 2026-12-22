@@ -5,25 +5,30 @@ seo:
   title: Archive | Assetr | Cockpit
 sitemap:
   loc: /cockpit/features/assetr-archive
-  lastmod: 2026-12-09
+  lastmod: 2026-12-22
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-09
-  commit: f9f2ea4f08cd
+  verified: 2026-12-22
+  commit: 7a08e527ef95
   sources:
     - apps/cockpit/src/plugins/assetarchive/README.md
     - apps/cockpit/src/plugins/assetarchive/manifest.json
     - apps/cockpit/src/plugins/assetarchive/const/limits.ts
     - apps/cockpit/src/plugins/assettrash/README.md
     - apps/cockpit/src/plugins/urlmapping/README.md
-    - apps/cockpit/src/plugins/urlmapping/manifest.json
+    - apps/cockpit/src/plugins/assetarchive/const/sorts.ts
     - apps/cockpit/messages/en.json
   entries:
     - assetr@2026-12-04#files-and-folders-dragged-from-your-computer-onto-the-librar
     - assetr@2026-12-02#the-archive-can-be-searched-by-file-name-in-the-open-folder
     - assetr@2026-12-02#the-archive-lists-its-files-like-the-librarys-list-view-wi
     - assetr@2026-11-16#where-the-platform-allows-it-url-mappings-overview-lists-o
+    - assetr@2026-12-21#the-archive-is-sorted-as-the-media-library-is-by-name-by-the
+    - assetr@2026-12-21#the-archives-list-is-sorted-by-type-too-a-to-z-or-z-to-a-fro
+    - assetr@2026-12-21#another-click-on-a-sorted-column-header-in-the-library-or-th
+    - assetr@2026-12-20#folders-of-the-archive-can-be-deleted-a-folder-goes-to-the-t
+    - drift@2026-12-22
 ---
 
 ## Assetr archive
@@ -68,9 +73,10 @@ Every file copied into the archive counts against its size.
 
 ### Find and open files
 
-The archive has its own folders and lists them like the library's list view: type, name, size and the day each file was archived, with a menu on each row. A file still on its way in shows **Queued for copying**, and a folder whose copy is still running says so with a link to the copy.
+The archive has its own folders and lists them like the library's list view: type, name, size and the day each file was archived, with a menu on each row. A file still on its way in shows **Queued for copying**, and a folder whose copy is still running says so with a link to the copy. **New folder** makes a folder in the open one.
 
 - **Search** by file name, in the open folder or in the whole archive (**Search in all folders**, on at first), and narrow to images, videos, audio or other files.
+- **Sort** the list by name, by type, by the day archived or largest first, from the sort list or with a click on the **Name**, **Type**, **Size** or **Archived on** header. The list opens by name from A to Z, and the order you choose stays while you move between folders. A second click on a header turns the order where the column has two, and the click after the column's last order goes back to the order by name. Names are ordered as in the [library](/cockpit/features/assetr#find-files), files of one type stand by name, and folders stay before the files. A search of the whole archive offers the two orders by name only.
 - **A file's details** show its state, type, size, folder, where it came from, when it was archived and who put it there. **Show preview** displays JPEG, PNG, GIF, WebP, SVG and PDF files; other types show their icon.
 - **Download** a file from its row or its details.
 
@@ -83,6 +89,8 @@ The confirmation says what it costs: reading a file back from the archive's stor
 ### Delete from the archive
 
 **Delete** removes files from the archive after a confirmation. As in the library, a deleted file goes to Assetr's **Trash** first, where it can be restored until it is deleted for good; until then it still counts against the archive's size. A file still being copied, or on its way back to the library, stays and says why.
+
+**Delete** in a folder's menu deletes the folder. The confirmation says how many files the folder and its subfolders hold. Where the project's license includes the Trash, which is the default, the folder goes to the **Trash** with everything in it and can be restored until it is deleted for good. Without the Trash, only a folder that holds no files can be deleted, and it is gone for good.
 
 ### Copy a DAM into the archive
 
