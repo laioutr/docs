@@ -5,20 +5,20 @@ seo:
   title: Assetr | Cockpit
 sitemap:
   loc: /cockpit/features/assetr
-  lastmod: 2026-12-16
+  lastmod: 2026-12-22
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-16
-  commit: fc3e58b082fe
+  verified: 2026-12-22
+  commit: 7a08e527ef95
   sources:
     - apps/cockpit/src/plugins/assetr/README.md
     - apps/cockpit/src/plugins/assetr/manifest.json
     - apps/cockpit/src/plugins/assettrash/README.md
     - apps/cdn-api/src/routes/upload-steps.ts
-    - apps/cockpit/src/plugins/assetexport/manifest.json
+    - apps/cockpit/src/plugins/assettrash/manifest.json
     - apps/cockpit/src/plugins/imagecdn/manifest.json
-    - apps/cockpit/src/lib/media/manifest.json
+    - apps/cockpit/src/plugins/assetr/const/sortColumns.ts
     - apps/cockpit/messages/en.json
   entries:
     - assetr@2026-12-15#a-licence-can-limit-how-many-assets-a-project-stores-and-an
@@ -31,6 +31,9 @@ docsSync:
     - assetr@2026-10-23#select-a-range-of-assets-in-assetr-with-shiftclick
     - assetr@2026-10-20#cloud-image-cdn-licenses-set-how-many-images-a-project-can-s
     - assetr@2026-10-02#the-delete-dialog-now-names-content-entries-by-their-title
+    - assetr@2026-12-21#the-archive-is-sorted-as-the-media-library-is-by-name-by-the
+    - assetr@2026-12-21#another-click-on-a-sorted-column-header-in-the-library-or-th
+    - drift@2026-12-22
 ---
 
 ## Assetr
@@ -66,8 +69,8 @@ The folder column on the left shows the library's folder tree. Select a folder t
 
 - **Search.** Type into **Search files…**. With **Search in all folders** on (the default), the search covers the whole library, not only the open folder.
 - **Filters.** Narrow the list by **Type** (**Images**, **Videos**, **Audio**, **Files**) and by **Tags**. **Reset filters** clears the search, the type and the tags.
-- **Sort.** **Newest first**, **Oldest first**, **Name A–Z**, **Name Z–A** or **Largest first**.
-- **View.** **Grid** shows each file as a card with its picture, and the open folder's subfolders as tiles. **List** shows a table with **Name**, **Alt text**, **Type** and **Size**. An image without alt text is marked **Missing**.
+- **Sort.** **Newest first**, **Oldest first**, **Name A–Z**, **Name Z–A** or **Largest first**. Names are ordered as people read them: upper and lower case together, accents and leading dashes or underscores ignored, and numbers by their value, so `Bild 2` comes before `Bild 10`.
+- **View.** **Grid** shows each file as a card with its picture, and the open folder's subfolders as tiles. **List** shows a table with **Name**, **Alt text**, **Type** and **Size**. An image without alt text is marked **Missing**. A click on the **Name** or **Size** header sorts the list by that column. A second click on **Name** turns the order, and the click after a column's last order goes back to the order the list opens in.
 
 A search, a filter and the open file belong to their folder: opening another folder starts without them.
 
@@ -124,7 +127,7 @@ A move into or out of a folder [shared with chosen roles](/cockpit/features/asse
 
 A folder can be deleted once nothing in it is shown any more.
 
-Open the [Trash](https://cockpit.laioutr.cloud/o/_/p/_/assettrash) from the sidebar under **DAM → Trash**. It lists what was deleted in the library and the archive, newest first: each file or folder with where it was, its size, and when and by whom it was deleted. Search by name, or narrow the list under **Where it was**. Everyone who may open Assetr sees the Trash; restoring and deleting need the right to change the library or the archive the entry came from.
+Open the [Trash](https://cockpit.laioutr.cloud/o/_/p/_/assettrash) from the sidebar under **DAM → Trash**. It lists what was deleted in the library and the archive, newest first: each file or folder with where it was, its size, and when and by whom it was deleted. Search by name, or narrow the list under **Where it was**. Everyone who may open Assetr sees the Trash; restoring needs the right to change the library or the archive the entry came from. Deleting for good and emptying the trash also need a right of their own, which Owners hold and which an Owner can give to one of the organization's own roles.
 
 | Action | What happens |
 | --- | --- |
@@ -132,7 +135,7 @@ Open the [Trash](https://cockpit.laioutr.cloud/o/_/p/_/assettrash) from the side
 | **Delete** | Deletes one entry for good, after you confirm. It is removed from storage within a minute and cannot be restored. |
 | **Empty trash** | Deletes every entry you may change for good, after you confirm |
 
-A file deleted for good is still in the [backup](/cockpit/features/assetr-backups) for 30 days where the project has one. A delete through a storefront's key or the public API skips the Trash.
+A file deleted for good is still in the [backup](/cockpit/features/assetr-backups) for 30 days where the project has one. A storefront's key and the [public media API](/data-api/management-api/assets#deleting-on-the-laioutr-cdn) cannot delete from the Laioutr CDN library: such a request is refused.
 
 ## See the history
 
