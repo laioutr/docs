@@ -553,6 +553,17 @@ pageChunks:
     note: >-
       New `config.pageChunks: true` splits the browser JavaScript of sections
       and blocks by page type.
+  - version: 0.99.1
+    type: changed
+    changelog: frontend
+    note: >-
+      With `config.pageChunks` on, an app can replace another app's section or
+      block with one that builds on the original's `definition`. Before, such a
+      storefront built without an error and no JavaScript ran in the browser.
+      If the replacement's import of the original is replaced too, the
+      definition is built from itself, and the build now stops with an error
+      that names the file. See [Sections and blocks that cannot be
+      split](/frontend/features/ssr-and-caching#sections-and-blocks-that-cannot-be-split).
 
 prefetch:
   - version: 0.49.0

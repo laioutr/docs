@@ -6,7 +6,7 @@ seo:
   description: How the Laioutr frontend uses SSR, how to enable CDN caching with route rules, and how to handle multi-market setups…
 sitemap:
   loc: /frontend/features/ssr-and-caching
-  lastmod: 2026-12-12
+  lastmod: 2026-12-22
   changefreq: monthly
   priority: 1.0
 changelogKeys:
@@ -19,15 +19,15 @@ changelogKeys:
   - prefetch
   - precompressAssets
 docsSync:
-  verified: 2026-12-12
-  commit: 819ea8cfd821
+  verified: 2026-12-22
+  commit: 7a08e527ef95
   sources:
     - packages/kit/src/routeCache/keepOutOfRouteCaches.ts
-    - packages/orchestr/src/runtime/app/stores/orchestr.ts
     - packages/core-types/src/rc/RcCoreConfig.ts
     - packages/frontend-core/src/module.ts
     - packages/kit/src/hooks/laioutrImports.ts
     - packages/frontend-core/src/runtime/server/lib/cacheablePages.ts
+    - packages/kit/src/definitionModules/definitionModulesPlugin.ts
     - packages/frontend-core/src/runtime/server/lib/sharedCacheHeader.ts
     - packages/kit/src/definitionModules/readSharedCache.ts
   entries:
@@ -43,6 +43,7 @@ docsSync:
     - frontend@0.50.0#compress-the-builds-javascript-and-css-ahead-of-time-by-wh
     - frontend-core@0.97.0#a-project-can-let-a-shared-cache-a-cdn-or-a-reverse-proxy-in
 
+    - frontend-core@0.99.1#with-configpagechunks-on-an-app-can-replace-another-apps-sec
 ---
 
 The Laioutr frontend is a Nuxt 3 app with **SSR enabled by default** and **no HTTP caching configured out of the box**. The server renders HTML for every request, hydrates on the client, and you opt in to CDN caching by adding route rules.
@@ -535,10 +536,11 @@ If a chunk fails to load during hydration or a navigation, for example because a
 
 With the setting on, the browser registers each section and block from its `definition` alone, and the component itself loads from its chunk. A file that cannot be split safely stays whole in the entry chunk, and the build warns with its path, the line and the reason. `nuxt dev` lists these files when it starts, in every project: as information without the setting, and as a warning with it.
 
-The build stops with an error that names the import chain in two cases, because the storefront would otherwise fail at startup:
+The build stops with an error that names the import chain in three cases, because the storefront would otherwise fail at startup:
 
 - A module that a definition imports leads back to its own component. Break the cycle, or turn `pageChunks` off.
 - A manual chunk of another module claims code that needs a page chunk, which puts the page chunk on a static import cycle. Remove that manual chunk, or turn `pageChunks` off.
+- A definition is built from itself. This happens where an app replaces the file of another app's section or block with one that builds on the original's `definition`, and the replacement's own import of the original is replaced too. Make sure that import still reaches the original, or turn `pageChunks` off. The build stops on this since frontend-core 0.99.1; before, such a storefront built without an error and no JavaScript ran in the browser.
 
 ---
 
