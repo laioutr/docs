@@ -22,8 +22,11 @@ docsSync:
     - apps/cockpit/src/plugins/instantpublish/manifest.json
     - apps/cockpit/src/plugins/instantpublish/trpc/router.ts
     - apps/cockpit/src/plugins/instantpublish/ui/StudioPublishButton.tsx
+    - apps/cockpit/src/features/project/studio/utils/props/cloneProps.ts
+    - apps/cockpit/src/features/project/studio/store/projectStore.ts
     - apps/cockpit/messages/en.json
   entries:
+    - laioutr@2026-12-22#sections-and-blocks-that-show-shop-data-such-as-a-product-ba
     - laioutr@2026-12-22#every-role-that-may-deploy-an-environment-can-also-publish-i
     - laioutr@2026-12-22#people-with-one-of-their-organization-s-own-roles-no-longer-
     - laioutr@2026-12-08#mark-a-query-as-the-main-query-of-its-page-in-studios-query
@@ -114,6 +117,8 @@ A global section is shared by every page that uses it: a change to it shows ever
 ### Layers actions
 
 From the layers tree you can **add sections**, **add blocks** (known types by name or generic “add block”), **duplicate**, **delete**, and control **visibility** for sections and blocks.
+
+A duplicate is placed just below the original. Sections and blocks that show shop data, such as a product banner or a product slider, can be duplicated too: the copy reads the same queries as the original, so it shows the same products.
 
 ### Saving and publishing
 
