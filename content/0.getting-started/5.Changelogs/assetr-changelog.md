@@ -6,13 +6,28 @@ seo:
   description: Changelog for DAM, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/assetr-changelog
-  lastmod: 2026-12-20
+  lastmod: 2026-12-21
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **DAM** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-21]
+
+### Added
+
+- The archive is sorted as the media library is, by name, by the day archived or largest first, from the list or a click on a column, and the order stays while you move between folders. In the media library and the archive alike, names are now ordered as people read them: upper and lower case together, leading dashes and underscores ignored, and numbers by their value, so "Bild 2" comes before "Bild 10". The media library's list view sorts by name or size with a click on the column too.
+- The archive's list is sorted by type too, A to Z or Z to A, from the list of orders or a click on the Type column. Files of one type stand by name, and folders stay before the files.
+
+### Changed
+
+- Another click on a sorted column header in the library or the archive goes back to the order the list opens in. The Size header, which has one order, is switched off by a second click.
+
+### Fixed
+
+- An order or a file chosen in the archive right after it opens is kept. Until now the page could draw itself a second time, go back to the order by name and close the file.
 
 ## [2026-12-20]
 

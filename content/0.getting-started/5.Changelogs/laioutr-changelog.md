@@ -6,13 +6,19 @@ seo:
   description: Changelog for Laioutr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/laioutr-changelog
-  lastmod: 2026-12-17
+  lastmod: 2026-12-21
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Laioutr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-21]
+
+### Changed
+
+- **Studio**: Studio refuses a page path where a repeating parameter shares its part of the path, such as /p-:slug+, and shows how to write it instead.
 
 ## [2026-12-17]
 
