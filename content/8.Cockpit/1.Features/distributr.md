@@ -5,12 +5,12 @@ seo:
   title: Distributr | Cockpit
 sitemap:
   loc: /cockpit/features/distributr
-  lastmod: 2026-12-09
+  lastmod: 2026-12-22
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-09
-  commit: 5b6c72624fff
+  verified: 2026-12-22
+  commit: 78eea1e4eb7f
   sources:
     - apps/cockpit/src/plugins/distributr/README.md
     - apps/cockpit/src/plugins/distributr/manifest.json
@@ -19,6 +19,8 @@ docsSync:
     - apps/cockpit/src/plugins/distributr/ui/FeedDetailPage.tsx
     - apps/cockpit/src/plugins/distributr/ui/feedColumns.tsx
     - apps/cockpit/src/plugins/distributr/ui/ChannelsPage.tsx
+    - apps/cockpit/src/plugins/distributr/business/FeedGenerator.ts
+    - apps/cockpit/src/plugins/distributr/templates/google-spec.json
     - apps/cockpit/messages/en.json
   entries:
     - distributr@2026-11-23#a-new-partner-channel-exports-the-product-and-variant-data-y
@@ -29,6 +31,7 @@ docsSync:
     - laioutr@2026-10-07#ask-larry-sets-up-and-checks-product-feeds-for-you-showing
     - laioutr@2026-10-08#ask-larry-checks-that-a-product-feed-is-ready-and-says-what
     - laioutr@2026-09-16#a-feed-can-now-exclude-categories-brands-and-skus-by-list
+    - drift@2026-12-22
 
 ---
 
@@ -136,6 +139,16 @@ A template asks for a field by name — `gender`, `gtin`, `taxonomy` — without
 Cockpit suggests the fields your storefront actually returned for a real product, so you are picking from things that exist and are filled in.
 
 Leaving a field unbound is not fatal. The feed still generates, that column is empty, and the run tells you which one.
+
+### The ID of each row
+
+A channel tells its rows apart by one column, such as `id` for Google Shopping, and every value in it has to be unique across the file. On Google Shopping, AWIN, idealo and eBay, whose rows are variants, the template fills that column with the variant's SKU, and with the product's ID where the variant has no SKU.
+
+A product with several variants would then repeat the product's ID on every row without a SKU, and the channel would keep only one of those rows. So on a product with several variants, each variant row takes the variant's SKU, else its GTIN, else the product's ID followed by a hyphen and the variant's ID (the last part of it, where the shop's ID is a path such as `gid://shopify/ProductVariant/123`). Where that last one would be longer than 50 characters, the variant's ID alone is used. The column's transform, prefix and suffix still apply to the value. A product with one variant keeps what the column gives it: its SKU, else the product's ID.
+
+The same holds for a feed saved without the template's SKU source on its ID column: each variant row of a product with several variants still takes its own SKU first.
+
+When a feed already ran with such products, the IDs of their variant rows change on the next run, so the channel treats those rows as new items.
 
 ### Market values
 
