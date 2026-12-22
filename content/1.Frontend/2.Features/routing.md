@@ -6,10 +6,19 @@ seo:
   description: How Laioutr generates routes from page types, how URL patterns are configured, and how markets affect route resolution.
 sitemap:
   loc: /frontend/features/routing
-  lastmod: 2026-04-08
+  lastmod: 2026-12-22
   changefreq: monthly
   priority: 1.0
-
+docsSync:
+  verified: 2026-12-22
+  commit: 7a08e527ef95
+  sources:
+    - apps/cockpit/src/features/project/studio/utils/page/path/validate.ts
+    - apps/cockpit/src/features/project/studio/utils/page/path/validate.test.ts
+    - apps/cockpit/src/features/project/studio/ui/fields/PagePath/PagePathField.tsx
+    - apps/cockpit/src/lib/mcp/error/mapMcpError.ts
+  entries:
+    - laioutr@2026-12-21#studio-refuses-a-page-path-where-a-repeating-parameter-share
 ---
 
 ## Controlling your storefront URLs
@@ -180,6 +189,10 @@ const { trailingSlash } = useRuntimeConfig().public.laioutr;
 Studio uses the page type's `pathConstraints` to validate paths that content managers enter. If a page type declares `requiredParams: ['slug']`, Studio will not allow saving a path like `/products` — it must include `:slug` (e.g. `/products/:slug`).
 
 This prevents broken routes where a dynamic page type expects a parameter that the URL does not provide. The `default` path is pre-filled when adding a new page, so content managers only need to change it if they want a custom URL structure.
+
+Studio also refuses a path where a repeating parameter (one that ends in `+` or `*`) shares its segment with other text or another parameter, such as `/p-:slug+` or `/:slug+.html`. vue-router refuses such a path from version 5.5.2 on, and with it every route of the storefront. A repeating parameter must stand alone in its segment, as in `/p/:slug+`. The path field names the parameter and shows how to write it.
+
+A parameter that does not repeat can still share its segment, as in `/:slug.html`. The same check applies when an AI assistant saves a page path through [Laioutr MCP](/agent-api/laioutr-mcp/supported-tools).
 
 ---
 
