@@ -30,7 +30,7 @@ docsSync:
 
 A URL mapping import of 40,000 old URLs, a copy of your whole AEM DAM into the archive, a nightly backup: work like this runs for hours in the background. **Jobs** gathers it in one list for the project, so you can see what is running, how far it got, what failed, and stop or resume it without opening each tool.
 
-Open it from the project sidebar under **DAM → Jobs**, or go to [Jobs](https://cockpit.laioutr.cloud/o/_/p/_/assetr/jobs). While jobs are queued or running, the menu entry shows how many, and the page refreshes by itself.
+Open it from the project sidebar under **Assetr → Jobs**, or go to [Jobs](https://cockpit.laioutr.cloud/o/_/p/_/assetr/jobs). While jobs are queued or running, the menu entry shows how many, and the page refreshes by itself.
 
 ### What appears here
 

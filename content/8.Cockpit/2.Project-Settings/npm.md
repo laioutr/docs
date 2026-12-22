@@ -33,7 +33,7 @@ npm login --registry https://npm.laioutr.cloud
 npm opens Cockpit's **Authorize npm login** screen in your browser. Sign in if prompted, then select:
 
 - **Organization**: the organization the token belongs to. Choose one if you belong to several.
-- **Access**: **Read / install** is selected by default. Enable **Publish** only when you need to publish packages.
+- **Access**: **Read packages** is always included. **Publish packages** is offered only to people who may manage the organization's API keys, which are Owners by default; everyone else in the organization gets a token that only reads. Enable it only when you need to publish packages.
 - **Lifetime**: how long the token remains valid. Choose 7, 30, or 90 days.
 
 Approve the login. npm will write the token to your user `~/.npmrc`.
@@ -109,7 +109,7 @@ Third-party apps use this package name format:
 
 `@laioutr-org` is the shared scope. The text before the first `__` must match the read-only slug in [Organization general settings](https://cockpit.laioutr.cloud/o/_); the text after it identifies the package. For example, `@laioutr-org/laioutr-gmbh__storefront-tools` belongs to the `laioutr-gmbh` organization and has the package name `storefront-tools`.
 
-Your token can publish under its own organization slug. Contact Laioutr if another organization, such as a central build organization, needs permission to publish on the owner's behalf. Package visibility is managed separately through the Laioutr App Store and access grants.
+Your token can publish under its own organization slug if it was created with publish access: an API key with `registry:publish`, or a browser login where you enabled **Publish packages**. Contact Laioutr if another organization, such as a central build organization, needs permission to publish on the owner's behalf. Package visibility is managed separately through the Laioutr App Store and access grants.
 
 Configure the name and registry in `package.json`:
 

@@ -5,7 +5,7 @@ seo:
   title: Calendar | Cockpit
 sitemap:
   loc: /cockpit/features/calendar
-  lastmod: 2026-12-09
+  lastmod: 2026-12-22
   changefreq: monthly
   priority: 0.8
 docsSync:
@@ -19,6 +19,9 @@ docsSync:
     - apps/cockpit/src/plugins/calendar/business/emailLayout.ts
     - apps/cockpit/src/plugins/calendar/business/bookingCsv.ts
     - apps/cockpit/messages/en.json
+    - packages/calendar-rules/src/freeSlots.ts
+    - apps/cockpit/src/plugins/calendar/ui/CalendarPage.tsx
+    - apps/calendar-api/README.md
   entries:
     - cockpit@2026-11-12#customers-cancel-a-calendar-booking-themselves-from-the-link
     - cockpit@2026-11-17#the-bookings-csv-adds-the-customers-address-their-message
@@ -136,18 +139,18 @@ Colours and fonts follow your storefront's theme. Publish and deploy, and the se
 ### What the customer sees
 
 1. **Book** on a service.
-2. A day and one of the free times. Only free times are offered: working hours, minus bookings, minus the busy times of a connected calendar, within the notice and the booking window from Settings.
+2. A day and one of the free times. Only free times are offered: working hours, minus bookings, minus the busy times of a connected calendar, within the notice and the booking window from Settings. Start times sit on the clock: every half hour, or every quarter hour (or every 10 or 5 minutes) when an appointment with its break after is shorter. So hours that resume at 12:10 after a lunch break offer 12:30 first, and a 50-minute service is offered at 9:00, 9:30 and 10:00 as far as the time is free. Appointments you add by hand in the Cockpit can start at any time.
 3. Their details: the fields of your booking form, your own questions, the consent and the cancellation note, with a summary of the appointment.
 4. The confirmation — **Booked**, or **Requested** for a service you confirm by hand. A confirmed appointment can be added to the customer's own calendar, as a calendar file or in Google Calendar, and a confirmation email is on its way.
 
 If someone else took the time in the meantime, the customer is told and asked to choose another, so a time is never booked twice.
 
-The confirmation, the reminder and the emails about a request carry **Cancel your booking** (or **Withdraw your request**), as long as the appointment is further away than the cancellation limit under **Settings → General**. The link opens a page that shows the booking and cancels it on its button. The time is free again, the customer and the team receive the cancellation emails, a confirmed booking is taken out of the person's own calendar, and the booking shows **Cancelled by the customer on** that date.
+The confirmation, the reminder and the emails about a request carry **Cancel your booking** (or **Withdraw your request**), as long as the appointment is further away than the cancellation limit under **Settings → General**. The link opens a page that shows the booking and cancels it on its button. The time is free again, the customer and the team receive the cancellation emails, a confirmed booking is taken out of the person's own calendar, and the booking shows **Cancelled by the customer on** that date. Opened once the appointment is closer than the limit, the page shows the booking without the button and tells the customer to write to your reply-to address to cancel, or to contact your business by name where none is set. The page is in German or English: the booking's language where it is one of the two, English otherwise.
 
 ### Where a booking appears
 
 - **Bookings** lists it with its status, service, person, customer and source (*Website* for a booking made on the storefront). Opening it shows every detail and the customer's answers; you can add an internal note or **Cancel booking**, which asks first and tells the customer. **Add appointment** records a booking made by phone or in person, and **Export CSV** downloads the list, with the customer's address, their message and one column per field of your booking form.
-- **Calendar** shows it in the week, next to the busy times read from the person's own calendar. Hours nobody works are shaded.
+- **Calendar** shows it in the week, next to the busy times read from the person's own calendar. Hours nobody works are shaded. A blocked time, such as a closed day or a person's time off, opens with a click, and a person who may manage the calendar can **Delete** it there. A block over several days is deleted on every one of its days. Whole-day blocks sit along the top of the day. A busy time read from a connected calendar cannot be deleted here.
 - **Analytics** counts bookings, utilization, cancellations and no-shows, per person and per source, over the last 30 days up to yesterday.
 
 ### Larry Copilot

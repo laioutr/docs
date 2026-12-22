@@ -49,6 +49,8 @@ docsSync:
 
 To inspect and edit Studio content from Claude Desktop, ChatGPT, or Cursor, [connect an AI assistant through Laioutr MCP](/agent-api/laioutr-mcp).
 
+To have the look of your pages planned from a description or from your existing site and built here by the AI Developer, use the [Design Manager](/cockpit/features/design-manager).
+
 ### Layout
 
 - **Top bar**: global Studio actions, the environment you are editing, the page switcher, market/language selection, **Undo** and **Redo**, preview device modes, the save status, **Publish**, and related controls.

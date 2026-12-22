@@ -40,7 +40,7 @@ docsSync:
 
 An import empties the wrong folder, or a sync deletes hundreds of product images overnight, and nobody notices for a week. The [trash](/cockpit/features/assetr) brings back a file someone deleted a moment ago; the **backup** is for everything else. Every night it copies your project's Assetr library, and then its archive, to separate storage at a second provider in the EU, so the files can be restored after a loss of data.
 
-Open it from the project sidebar under **DAM → Backups**, or go to [Backups](https://cockpit.laioutr.cloud/o/_/p/_/assetbackup). It has four pages: **Overview**, **Backup runs**, **Restores** and **Settings**.
+Open it from the project sidebar under **Assetr → Backups**, or go to [Backups](https://cockpit.laioutr.cloud/o/_/p/_/assetbackup). It has four pages: **Overview**, **Backup runs**, **Restores** and **Settings**.
 
 | Who | What they can do |
 | --- | --- |
@@ -109,7 +109,7 @@ A held run shows on **Backup runs** with how many files would leave. Then:
 
 ### Restore files
 
-**Files deleted a moment ago** come back from the DAM's **Trash** straight away. For anything else, open **Backups → Restores**, or choose **Restore from backup…** in the ⋮ menu of a folder in the library or the archive, which opens the page with that folder chosen.
+**Files deleted a moment ago** come back from Assetr's **Trash** straight away. For anything else, open **Backups → Restores**, or choose **Restore from backup…** in the ⋮ menu of a folder in the library or the archive, which opens the page with that folder chosen.
 
 1. **What to restore.**
    - **The whole project** brings back every file of the library and the archive in the backup.
