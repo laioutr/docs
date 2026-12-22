@@ -40,7 +40,7 @@ docsSync:
 
 Every image on your storefront, every video in a section and every PDF linked from a content entry lives in **Assetr**, the project's media library. You upload files there, sort them into folders, give images their alt text and tags, and see where each file is used before you change or delete it. What Assetr offers as a product is described on the [Assetr product page](/offering/products/assetr).
 
-Open Assetr from the project sidebar under **DAM**, or go to the [library](https://cockpit.laioutr.cloud/o/_/p/_/assetr). The group holds these pages:
+Open Assetr from the project sidebar under **Assetr**, or go to the [library](https://cockpit.laioutr.cloud/o/_/p/_/assetr). The group holds these pages:
 
 | Page | What it is for |
 | --- | --- |
@@ -51,6 +51,7 @@ Open Assetr from the project sidebar under **DAM**, or go to the [library](https
 | **Export** | The files' metadata as a CSV |
 | **Trash** | Deleted files and folders, until they are restored or deleted for good |
 | **Backups** | The nightly backup, see [Assetr backups](/cockpit/features/assetr-backups) |
+| **Video Streaming** | With a video license: the video minutes delivered and stored, see [Assetr video streaming](/cockpit/features/assetr-video-streaming) |
 
 The archive opens inside the library, see [Assetr archive](/cockpit/features/assetr-archive).
 
@@ -127,7 +128,7 @@ A move into or out of a folder [shared with chosen roles](/cockpit/features/asse
 
 A folder can be deleted once nothing in it is shown any more.
 
-Open the [Trash](https://cockpit.laioutr.cloud/o/_/p/_/assettrash) from the sidebar under **DAM → Trash**. It lists what was deleted in the library and the archive, newest first: each file or folder with where it was, its size, and when and by whom it was deleted. Search by name, or narrow the list under **Where it was**. Everyone who may open Assetr sees the Trash; restoring needs the right to change the library or the archive the entry came from. Deleting for good and emptying the trash also need a right of their own, which Owners hold and which an Owner can give to one of the organization's own roles.
+Open the [Trash](https://cockpit.laioutr.cloud/o/_/p/_/assettrash) from the sidebar under **Assetr → Trash**. It lists what was deleted in the library and the archive, newest first: each file or folder with where it was, its size, and when and by whom it was deleted. Search by name, or narrow the list under **Where it was**. Everyone who may open Assetr sees the Trash; restoring needs the right to change the library or the archive the entry came from. Deleting for good and emptying the trash also need a right of their own, which Owners hold and which an Owner can give to one of the organization's own roles.
 
 | Action | What happens |
 | --- | --- |
@@ -139,22 +140,24 @@ A file deleted for good is still in the [backup](/cockpit/features/assetr-backup
 
 ## See the history
 
-**DAM → History** lists every change to the files and folders of the Laioutr CDN library: what changed, who changed it and when. Filter by **Change**, **Actor type**, **Person**, **Folder ID** and **Date**, and download the filtered changes with **Export CSV**. The page says how many days back the history reaches.
+**Assetr → History** lists every change to the files and folders of the Laioutr CDN library: what changed, who changed it and when. Filter by **Change**, **Actor type**, **Person**, **Folder ID** and **Date**, and download the filtered changes with **Export CSV**. The page says how many days back the history reaches.
 
 ## Export metadata
 
-**DAM → Export** downloads the files' metadata as a CSV, for example to bring alt texts and tags into a PIM. Choose the **Fields** (each one column), which **Assets** by time range and type, and the **Separator**, then press **Export CSV**. The files themselves are not exported.
+**Assetr → Export** downloads the files' metadata as a CSV, for example to bring alt texts and tags into a PIM. Choose the **Fields** (each one column), which **Assets** by time range and type, and the **Separator**, then press **Export CSV**. The files themselves are not exported.
 
 ## Usage and limits
 
 - The license card on the project's dashboard shows how many images the project stores and its image traffic this month, against what the license includes.
 - Under the folder column, Project Managers and Owners see how many files the Laioutr CDN library holds in all.
 - The archive and the backup show their own use in the same column.
+- With a video license, **Video Streaming** shows the minutes of video delivered and stored, see [Assetr video streaming](/cockpit/features/assetr-video-streaming).
 
 ## Related pages
 
 - [Assetr jobs](/cockpit/features/assetr-jobs)
 - [Assetr archive](/cockpit/features/assetr-archive)
 - [Assetr backups](/cockpit/features/assetr-backups)
+- [Assetr video streaming](/cockpit/features/assetr-video-streaming)
 - [URL mapping](/cockpit/features/url-mapping)
 - [Assetr changelog](/getting-started/changelogs/assetr-changelog)

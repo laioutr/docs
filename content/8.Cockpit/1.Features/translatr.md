@@ -5,7 +5,7 @@ seo:
   title: Translatr | Cockpit
 sitemap:
   loc: /cockpit/features/translatr
-  lastmod: 2026-12-09
+  lastmod: 2026-12-22
   changefreq: monthly
   priority: 0.8
 docsSync:
@@ -76,6 +76,8 @@ On **Configuration**, **Settings per kind of content** lists Studio, every type 
 A setting applies in every environment. Content you leave alone follows its default: Studio and the shop's types are checked hourly, the shop's types are read whole daily and written back automatically, and Studio's translations wait until you write them. CMS translations go into each entry's draft; you publish them in the CMS after review.
 
 Each row also shows when the content was last checked and when it is checked next, with buttons to check it, bring in its changes, translate it or write its stored translations now.
+
+When the environment's shop is [Productr](/cockpit/features/productr), its products are one of these types. Translatr reads each product's texts kept per language, with those of its variants, and a translation it writes back is kept in Productr as the value's **Machine translation**. A value a person set in Productr, or one a connected system delivered, in that language stays in front of it.
 
 ### Translating with confirmation
 

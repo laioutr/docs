@@ -6,13 +6,19 @@ seo:
   description: Changelog for Customr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/customr-changelog
-  lastmod: 2026-12-14
+  lastmod: 2026-12-22
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Customr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-17]
+
+### Added
+
+- Larry and your own MCP client reach every Customr page: they find and read customer profiles with their timeline, segments and merges, work the review queue, change, publish and delete segments, run the clean-up, and change the settings and API access. People are shown by their initials, with email addresses and phone numbers masked, and every change waits for your confirmation. Exports, imports, a person's data request and issuing an API token stay on their pages.
 
 ## [2026-12-14]
 

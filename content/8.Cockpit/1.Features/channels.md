@@ -5,7 +5,7 @@ seo:
   title: Channels | Cockpit
 sitemap:
   loc: /cockpit/features/channels
-  lastmod: 2026-12-09
+  lastmod: 2026-12-22
   changefreq: monthly
   priority: 0.8
 docsSync:
@@ -17,6 +17,8 @@ docsSync:
     - apps/cockpit/src/plugins/channel-email/manifest.json
     - apps/cockpit/messages/en.json
     - apps/cockpit/src/lib/mcp/business/McpServerRegistry.ts
+    - apps/cockpit/src/plugins/channel-push/README.md
+    - apps/cockpit/src/plugins/channel-push/manifest.json
   entries:
     - cockpit@2026-11-09#when-an-own-mailbox-refuses-the-login-the-message-now-names
     - cockpit@2026-12-08#the-ai-tools-you-connect-over-mcp-no-longer-see-email-addres
@@ -43,7 +45,8 @@ Open **Channels** from the **Project** section of the sidebar, beside **Environm
 | Channel | Connection |
 | --- | --- |
 | Email | **Connected** where the [Essentials Mailer](/apps/essentials/mailer) app is installed in the environment, **Not set up** otherwise |
-| SMS, WhatsApp, Push, Chat | **Planned**: not built yet, nothing to install, nothing sent |
+| Web and app push | **Not set up** until the Notifyr app is installed in the environment and Firebase access is given on the [Push](#the-push-channel) page. **In preparation** while Laioutr finishes the platform side, with nothing for you to change. **Connected** once access is set |
+| SMS, WhatsApp, Chat | **Planned**: not built yet, nothing to install, nothing sent |
 
 A channel that is **Not set up** shows the app it needs and a button to add it. Until the app is installed, that channel sends nothing from the environment, and a product that sends through it says so on its own settings.
 
@@ -149,6 +152,40 @@ With your own mailbox:
 
 Both are recorded in the audit log, without the address.
 
+## The Push channel
+
+The Push channel sends notifications to your app through your own Firebase project (Firebase Cloud Messaging). Its page opens in environments where the Notifyr app is installed: **Open** on **All channels**, or directly at [Push](https://cockpit.laioutr.cloud/o/_/p/_/channel-push). The page sets up two things, the access to your Firebase project and a test topic. No Laioutr product sends push messages yet, so nothing reaches a device from here today.
+
+Each environment has its own access, and only Project Managers and Owners change it.
+
+### Firebase access through Laioutr's account
+
+By default, your agency gives an account that Laioutr makes for this environment alone the right to push in your Firebase project. No key leaves your Google organization, and no other environment can push into your project.
+
+1. Press **Create the account** and copy its address with **Copy the address**.
+2. In Google Cloud, open **IAM** of your Firebase project (**Open IAM**), choose **Grant access**, paste the address as the new principal and give it only the role **Firebase Cloud Messaging API Admin**.
+3. Enter your **Firebase project ID** (in Firebase under **Project settings -> General -> Project ID**) and press **Check and save**.
+
+Before anything is saved, Firebase checks the access with a test message that reaches no device. A role you have just given can take a few minutes to work. If your Google organization only allows accounts of its own domain, its admin has to allow this one first.
+
+### Firebase access with a service account key
+
+Where your organization allows service account keys, **Use a service account key instead** takes a key of your own:
+
+1. In the Google Cloud console of your Firebase project, create a service account under **IAM & Admin -> Service accounts** with only the role **Firebase Cloud Messaging API Admin**.
+2. Open it, go to **Keys -> Add key -> Create new key** and choose JSON.
+3. Choose the downloaded file, or paste its contents, and press **Check and save**.
+
+The file is read in your browser and sent only to Laioutr. Firebase checks it the same way, then it is stored encrypted and never shown again. At most 5 checks a minute are allowed per environment.
+
+### Replacing or removing access
+
+**Replace access** gives the environment another Firebase project or key. **Remove access** stops the environment's pushes at once. With Laioutr's account, Laioutr deletes the account it made; remove the role you gave it in your Firebase project too. With a key, the key is deleted at Laioutr and your service account stays in Firebase as it is. Saving and removing access are recorded in the audit log.
+
+### Test topic
+
+Outside production every push goes only to the **Test topic**, a Firebase topic you subscribe your test devices to, never to your customers' devices. Without a topic nothing is pushed from that environment. A topic uses letters, digits and `-`, `_`, `.`, `~`, `%` only. In production the test topic does not apply.
+
 ## What counts, and the monthly quota
 
 Every project with the Essentials Mailer includes **200 emails a month**, sent from the preset Laioutr address. Only emails of the production environment are counted, and all of the project's counted emails share the 200. The month starts again on the 1st (German time).
@@ -178,6 +215,10 @@ The log lists every message to your people and your visitors, through any channe
 
 - **Messages**: time, channel, purpose, product, recipient, status and whether it counted. Filter by channel, status, product, sender and counted, or search by recipient or purpose.
 - **Received from the website**: what the website sent through Channels, when it arrived, when it was processed, the form, and how it ended (for example **Sent**, **Held at the quota**, **Not sent at the quota**, **Caught by the trap**, **Too many**). A link opens the emails it made. What a visitor typed is cleared once it is processed.
+
+A click anywhere on a row opens the message.
+
+A form counts as sent only once its notice to your team went out. When your own mail server refuses that notice for a passing reason (unreachable, or a temporary refusal), the form is tried again on its next run, to the same recipient. Any other refusal ends the submission as failed, and the Owners are told. The visitor gets nothing while the notice to your team has failed. For an email your own mail server refused, the log shows the server's reply code and the step at which it refused, in words you and your IT can act on.
 
 | Status | Meaning |
 | --- | --- |
@@ -220,10 +261,20 @@ The Owners receive these through the Cockpit's notifications:
 
 | Role | Can |
 | --- | --- |
-| Project Manager | Open Channels and the Email channel, change recipients, form rules and the sender, send test emails, open and resend kept emails, send unsent messages, and change the Channels settings |
+| Project Manager | Open Channels and the Email channel, change recipients, form rules and the sender, send test emails, open and resend kept emails, send unsent messages, change the Channels settings, and set the Push channel's Firebase access and test topic |
 | Owner | Everything above, switch keeping emails on by accepting the text, and export or erase one address |
 | Laioutr support | Switch off the redirect of stage and dev |
 
 ## Larry Copilot
 
-Larry Copilot reads the channels, the delivery log, the Overview and the quota of the environment you are in, and can send unsent messages or resend undelivered ones after you confirm. Email addresses are hidden from him because he runs on external models: open them on the page. AI tools you connect to the project over MCP see them hidden too. Reading a kept email's text and requests about one address stay on the pages.
+Larry Copilot and the AI tools you connect to the project over MCP work in the environment you are in. They can:
+
+- read the channels, the delivery log, the Overview and the quota, and list what the website sent and how much of it waits;
+- send unsent messages or resend undelivered ones, and read and change the Channels settings;
+- on the Email channel, manage the default recipients and the form rules, change the sender name and reply-to address, send a test email to you, stop keeping email texts, and go back to the preset Laioutr address from your own mailbox;
+- on the Push channel, read the setup, create the environment's account and connect a Firebase project that has given it the role;
+- for an Owner, erase what the environment holds about one address.
+
+Larry shows each change first and makes it once you confirm. Email addresses are hidden from him and from MCP tools because they run on external models: open them on the page. To erase an address, you type it in the conversation, and the address you typed is used while the model only sees a placeholder.
+
+Some things stay on the pages: reading a kept email's text, exporting what the messages hold about an address, your own mailbox's login and password, an Owner accepting the text for keeping emails, handing over a Firebase key and removing Firebase access.

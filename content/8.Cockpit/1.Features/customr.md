@@ -5,12 +5,12 @@ seo:
   title: Customr | Cockpit
 sitemap:
   loc: /cockpit/features/customr
-  lastmod: 2026-12-15
+  lastmod: 2026-12-22
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-15
-  commit: 961bb99c9c6c
+  verified: 2026-12-22
+  commit: eb0a3c824b2d
   sources:
     - apps/cockpit/src/plugins/customr/README.md
     - apps/cockpit/src/plugins/customr/manifest.json
@@ -20,7 +20,12 @@ docsSync:
     - apps/customr-api/admin/src/features/profile/ProfilePage.tsx
     - apps/customr-api/admin/src/features/sources/DataSourcesPage.tsx
     - apps/customr-api/admin/src/features/segments/SegmentPage.tsx
+    - apps/customr-api/admin/src/features/overview/OverviewPage.tsx
+    - apps/customr-api/src/plugins/larry/README.md
+    - packages/app-customr/README.md
+    - packages/customr-contract/src/contract.json
   entries:
+    - customr@2026-12-17#larry-and-your-own-mcp-client-reach-every-customr-page-they
     - customr@2026-12-07#the-cdp-is-listed-in-the-marketplace-where-adding-it-instal
     - customr@2026-12-01#your-own-systems-such-as-a-crm-or-an-erp-and-connected-app
     - customr@2026-11-27#a-segments-page-shows-where-it-is-used-and-published-segme
@@ -64,6 +69,8 @@ The **Overview** shows who the customers are and how they can be reached:
 - **Happening now**: new profiles and merges as they happen.
 - **Signals from Larry**: possible duplicates to decide, inactive profiles to clean up, and published segments that changed by a fifth or more in a week, each with a link to where you act.
 - **Reachability per channel**: how many profiles are reachable by email and by SMS. Reachable means the contact point is known and the consent to marketing over that channel is given.
+
+You can arrange the four figure cards at the top (**Profiles**, **With customer account**, **Visitors** and **Key events today**): drag a card to move it, or use its menu to change its size. With the keyboard, press Space to pick a card up, the arrow keys to move it and Space again to drop it. The arrangement is kept in your browser.
 
 While a project has no profiles yet, the page offers the import.
 
@@ -117,14 +124,24 @@ A segment holds every profile its conditions describe, for example customers in 
 - **Used in** lists where Laioutr's products use the segment.
 - **Delete** removes the segment and the sizes counted for it, after you confirm.
 
-[Larry Copilot](/larry-ai/larry-copilot) can count a rule and draft a segment for you. He shows his draft as a card, saves it only once you confirm, and saves it only as a draft: you open it, check its size and publish it yourself. Larry answers about your customers in counts only, never with names or addresses.
+[Larry Copilot](/larry-ai/larry-copilot) can count a rule and draft a segment for you. He shows his draft as a card, saves it only once you confirm, and saves it only as a draft: you open it, check its size and publish it yourself. Larry can also change, publish and delete an existing segment, as described under [Larry and MCP clients](#larry-and-mcp-clients).
 
 ## Data sources
 
 **Data sources** shows where the profiles come from:
 
-- **Platform events**: views, cart and search events the storefront sends, with when the last one arrived. Events are kept only while a customer is signed in or a visitor has consented to the processing of their data. The card counts how many events were **Not kept for lack of consent** in the last days, without saying whose.
+- **Platform events**: views, cart and search events the storefront sends, with when the last one arrived. Events are kept only while a customer is signed in or a visitor has consented to the processing of their data. The card counts how many events were **Not kept for lack of consent** in the last days, without saying whose. **Details** shows two more figures, described below.
 - **Import and API**: the last CSV import, the **Server API** status, the **Import** button and **API access**.
+
+### What happens before a visitor signs in or consents
+
+A visitor who has given the consent to analytics but has not signed in yet, and has not consented to the processing of their data, is not sent to Customr. Their browser keeps what they do instead: at most the last 200 events of the last 7 days, in the browser's own storage on your storefront's domain. When the visitor signs in, the browser sends what it kept and the events join the profile of the customer who signed in. When the visitor consents to the processing of their data, the events join the visitor's own profile. If neither happens, the events never leave the browser, and the oldest are dropped as new ones come in. Withdrawing the analytics consent drops them at once.
+
+**Events from browser histories joined a profile** counts how many events reached a profile this way in the last days.
+
+**Visitor profiles now** counts the visitors who consented to the processing of their data but are not known by a customer account or an email yet. Each such visitor gets a profile of their own, and the **Visitors** chip on **Profiles** lists them. Customr makes at most 1,000 new visitor profiles per project and day (UTC); a consent past that number makes no profile and its events are not kept.
+
+### API access
 
 **API access** issues tokens for your own systems, such as a CRM or an ERP, and for apps you connect. Choose a name, the scopes (**Read profiles**, **Read personal data**, **Read segments**, **Read consents**, **Send events**) and how many days the token lasts. A token is shown once. **Revoke** refuses every system that holds it within a minute.
 
@@ -132,9 +149,30 @@ A segment holds every profile its conditions describe, for example customers in 
 
 **Rules and privacy → Clean-up** counts the profiles without activity and without a consent in force for the months the project chose. **Show profiles** lists them. **Delete** removes them for good once you type their number; the deletion runs in the background, can be stopped, and never touches a locked profile. **What data may be used for** shows, read only, which data marketing and advertising may use.
 
+## Larry and MCP clients
+
+[Larry Copilot](/larry-ai/larry-copilot) and your own MCP client connected to the [Laioutr MCP server](/agent-api/laioutr-mcp) reach every Customr page through the `customr_*` tools. They can:
+
+- read the Overview's activity, signals and active profiles this month
+- search profiles, and read a profile with its timeline, segments and merge history
+- save and delete views of the profile list
+- lock or unlock a profile, erase it, undo a merge, or continue a merge that is still moving its events
+- read the review queue and decide a possible duplicate
+- list segments and where they are used, draft a new segment, and change, publish or delete an existing one
+- read the merge rules, preview the clean-up, start it and stop it
+- read the data sources and Customr's settings, and change the settings
+- list API tokens and revoke one
+
+Each tool needs the same role as the action on its page, so a Content Manager's assistant cannot erase or merge profiles. Every change waits for your confirmation before it runs, and it is recorded in the audit log under your name, as a change on the page is.
+
+People reach the assistant by their initials: email addresses and phone numbers are masked, an address keeps only its country and whether it is a default, and an API token is shown without its first characters. Draft segments and counts name nobody.
+
+Some actions stay on their pages because they hand out personal data or a secret: the profile export, a person's data request, the import and issuing an API token.
+
 ## Related pages
 
 - [Customr product page](/offering/products/customr)
 - [Channels](/cockpit/features/channels)
 - [Larry Copilot](/larry-ai/larry-copilot)
+- [Laioutr MCP](/agent-api/laioutr-mcp)
 - [Customr changelog](/getting-started/changelogs/customr-changelog)

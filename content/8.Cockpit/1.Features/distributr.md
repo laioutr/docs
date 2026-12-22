@@ -71,6 +71,8 @@ flowchart LR
 
 Three things shape what the file contains. The **column mapping** says which column carries what. The **field bindings** say where your particular shop keeps each value. The **market values** supply the things that are your decision rather than a fact about a product — what delivery costs, for instance.
 
+When the project's catalogue is in [Productr](/cockpit/features/productr), Productr's **Channels** page lists every active feed of the production environment with the fields it requires, as Distributr reads them, and counts which products still lack one. **Open in Distributr** leads back to the feed. The required fields are set here, in Distributr, and never a second time in Productr.
+
 ### Channels
 
 Each channel comes with a ready **template**: the columns that channel asks for, named the way it reads them, in the order it expects.

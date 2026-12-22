@@ -5,13 +5,16 @@ seo:
   title: Checkoutr | Cockpit
 sitemap:
   loc: /cockpit/features/checkoutr
-  lastmod: 2026-12-15
+  lastmod: 2026-12-22
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-15
-  commit: 961bb99c9c6c
+  verified: 2026-12-22
+  commit: eb0a3c824b2d
   sources:
+    - apps/checkoutr-api/src/plugins/larry/README.md
+    - apps/checkoutr-api/src/plugins/process-api/README.md
+    - packages/checkoutr-contract/src/process.ts
     - packages/app-checkoutr/laioutr.manifest.json
     - apps/checkoutr-api/admin/src/messages/en.json
     - apps/checkoutr-api/admin/src/features/orders/OrderPage.tsx
@@ -92,7 +95,7 @@ On a payment app's page, an Owner connects the app through the provider's own pa
 
 ### Settings
 
-**Settings** holds the checkout's settings in the tabs **General**, **Payments**, **Shipping**, **Tax** and **Discounts**, plus **JTL-Wawi**, which matters only once JTL-Wawi is linked on **Apps**. Under **Settings of**, choose the environment or one of its markets. A market inherits a setting from the environment until it overrides it; a list such as the shipping methods is overridden as a whole. Each group is saved on its own. Switching to another market with unsaved changes asks you first.
+**Settings** holds the checkout's settings in the tabs **General**, **Payments**, **Shipping**, **Tax** and **Discounts**. Under **Settings of**, choose the environment or one of its markets. A market inherits a setting from the environment until it overrides it; a list such as the shipping methods is overridden as a whole. Each group is saved on its own. Switching to another market with unsaved changes asks you first.
 
 - **General**: the **Checkout type**, whether a market's **Prices** include tax, **Guest checkout**, the **Order numbers** (a **Prefix** and which number leads) and the **Shop name** used in the order emails. Order emails go through the project's [Email channel](/cockpit/features/channels).
 - **Payments**: the **Capture timing**, **Immediately**, **Manually, on the order** or **At shipment**. An order keeps the timing it was placed under.
@@ -104,14 +107,18 @@ On **Tax** and **Discounts** you can also set a remote source: a service of your
 
 ### API and agents
 
-**API and agents** lists what Larry Copilot and your own AI assistant over MCP may do in Checkoutr: read the checkout's figures, search orders, show an order and explain its total, list the capture deadlines, failed handovers and payment methods, and create a payment link for what an order has not taken yet. They act as the person they work for and reach only what that person may see. Larry creates a payment link only once you confirm it on his card, and the link is copied on the order's page. Refunds, captures and cancellations are done on the order's page, not by an assistant. See [Larry Copilot](/larry-ai).
+**API and agents** lists what Larry Copilot and your own AI assistant over MCP may do in Checkoutr. They can do what the person they work for can do on Checkoutr's pages, with that person's role and in the environment chosen in the Cockpit: read the checkout's figures and health, search orders, show an order and explain its total, refund, capture and cancel, decide a refund that is waiting, create a payment link, read and save settings, test or remove a remote source, see payment apps and payouts and disconnect an app, add and remove process systems, revoke a token, choose a webhook's types or remove it, send a webhook again, and erase a buyer's data.
+
+Every change is confirmed with you first, on Larry's card or in your MCP client, and is recorded in the audit log as made by an agent for you. A payment link an assistant creates is copied on the order's page; the assistant never sees it.
+
+Some things are done only on the pages: exporting orders or a buyer's data, connecting a payment app, setting a remote source's address and key, issuing a token, and setting a webhook's address or a new secret. An assistant sees a buyer by their initials only, never their name, email, a token or a secret. See [Larry Copilot](/larry-ai).
 
 ### API access
 
 **API access** is where a Developer or Owner connects the environment's process systems, such as an ERP, an order management system or a warehouse. They read paid orders and report shipments and cancellations through Checkoutr's REST API.
 
-- **Add a process system** with a name, for every market or only some. The markets are chosen once and cannot be changed later.
-- **Issue token** gives the system an API token with the scopes you choose and a validity in days. A token that captures or refunds needs **Amount limits** per call and per day. The token is shown once; copy it then.
+- **Add a process system** with a name, for every market or only some. The markets are chosen once and cannot be changed later. An environment holds up to 10 process systems.
+- **Issue token** gives the system an API token with the scopes you choose and a validity of 1 to 366 days, up to 10 live tokens per system. A token that captures or refunds needs **Amount limits** in one currency, per call and per day; they cannot be changed later. The token is shown once; copy it then. The scopes and routes are described under [Process API](/checkout/process-api).
 - **Webhook** sets the https address that receives the webhook types you choose, signed as Standard Webhooks. **New secret** replaces the signing secret. The types and what each webhook carries are listed under [Webhooks](/checkout#webhooks).
 - The webhook deliveries are listed with their status. A delivery given up on can be sent again with **Send again**; the system may receive it twice and drops the repeat by its webhook id.
 - **Revoke** ends a token, and **Remove system** revokes all of its tokens and stops its webhook. Neither can be undone.
@@ -130,4 +137,6 @@ When a buyer asks what the checkout holds of them, or asks for erasure, an Owner
 
 - [Checkoutr product page](/offering/products/checkout)
 - [Checkout](/checkout) for developers
+- [Process API](/checkout/process-api)
+- [Storefront pages and sections](/checkout/storefront)
 - [Checkoutr changelog](/getting-started/changelogs/checkoutr-changelog)

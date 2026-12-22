@@ -28,6 +28,7 @@ docsSync:
     - laioutr@2026-11-10#laioutr-cloud-domains-show-their-ownership-record-and-each-
     - cockpit@2026-11-26#a-market-in-draft-on-your-own-domain-is-pointed-out-because
     - cockpit@2026-11-30#the-domains-page-says-what-holds-a-laioutr-cloud-domain-back
+    - cockpit@2026-12-18#the-domain-page-now-shows-what-visitors-see-what-happens-nex
 ---
 
 ## Domains
@@ -76,10 +77,10 @@ The Cockpit adds the domain to the environment's hosting before it shows any DNS
 
 Laioutr Cloud serves many customers, so it connects a domain only once you have proven it is yours. The steps come in this order, and the dialog and the domain's page say which one is next:
 
-1. **Prove the domain is yours.** Add the TXT record the page shows, named as your provider asks for it (such as `_laioutr-verify.www`), and press **Check the TXT record**.
+1. **Prove the domain is yours.** Add the TXT record the page shows, named as your provider asks for it (such as `_laioutr-verify.www`). The page finds it by itself while it is open, or press **Check**.
 2. **Add a path.** Under **Paths & languages** on the domain's page, add the path it answers on (the root, or a path such as `/de`) and the language each path serves, then **Save paths**.
 3. **Pick it in a market.** In a market's settings, tick the domain and path and save. Laioutr Cloud connects the domain when the market is saved.
-4. **Set the DNS records.** The domain's page now shows them. First come the records that only verify the domain (**Prepare your domain**); they change nothing for your live site. Then, once the domain is verified, the record that moves your visitors (**Go live**).
+4. **Set the DNS records.** The domain's page now shows them. For a domain that already serves another website, they come in two groups: **1 · Prepare** holds the records that only verify the domain and change nothing for your visitors; **2 · Switch** holds the records that move your visitors, to change once the page says **Ready**.
 
 Set the records within 7 days. After that the domain is dropped and its page offers **Connect again**.
 
@@ -94,11 +95,33 @@ On Laioutr Cloud a root domain such as `example.com` cannot deliver the storefro
 
 A domain a market answers on keeps delivering the storefront: take it out of the markets first. A domain another domain redirects to also keeps delivering, so redirects never chain. A hosting that cannot redirect offers only the storefront role.
 
+### Where the domain stands
+
+The top of a domain's page says in one line where the domain stands and what comes next, above a row of steps with the time each was reached. The steps depend on what the domain does today:
+
+| The domain | Its steps |
+| --- | --- |
+| Serves no website yet | **Added**, **DNS records**, **Certificate** (not for a redirecting domain), **Open to visitors** |
+| Already serves another website | **Added**, **Prepare**, **Certificate** (only where the hosting issues it before the switch), **Switch**, **Live** |
+| Is held by another project on Laioutr Cloud | **Added**, **Proof**, **Move here**, **Live** |
+
+For a domain that already serves a website, your current website keeps working while you prepare. The page says **Ready to switch** once the switch is safe. On Laioutr Cloud the certificate for a subdomain is issued before the switch, so visitors move without an error page. Where the hosting issues the certificate only once the records point to it (a root domain on Laioutr Cloud, or another hosting), the page says that visitors may see an error page until it is issued. If the records of step 2 point here before a record of step 1 is set, the page marks the missing record and says that visitors see an error page until you set it.
+
+Beside the steps:
+
+- **What visitors see right now**: your website, your current website, an error page, a password page, or nothing yet, from Laioutr's own check of the address.
+- **We keep checking**: while the page is open and in view, it checks the domain every 30 seconds and moves on by itself. You do not need to press anything.
+- **What to change at** your provider: only the records listed there, each to delete, to change to a value, or to set to "DNS only" where a Cloudflare proxy is on.
+- **If you want to go back**: before a switch, the page shows what your records answer today. Keep a copy to bring your current website back.
+- **What still holds** the domain **back** (or **Before you switch**): password protection on the address, and markets in Draft, which search engines do not index. These are often on purpose before a launch; the page does not open the website by itself.
+
+Once `www.example.com` is connected and `example.com` is not, or the other way round, the page says so. Where the other name is not in the project yet, **Connect** adds it in the same environment as a domain that sends its visitors on to this one; where it is added but not connected, **Open** shows where it stands.
+
 ### DNS records and checks
 
-The **DNS records** section lists each record with its **Type**, **Name**, **Current value**, the value to **Set to** and whether it was **Found**. **Copy** copies a value. The name `@` stands for the domain itself; some providers want the full name instead. A record to delete, such as an old address that still sends part of your visitors to the previous server, is named as such. If your DNS is at Cloudflare and a record is proxied, the page asks you to switch it to "DNS only".
+The **DNS records** panel lists each record with its type, name, what your DNS answers now and the value to set, with a badge: **Found**, **Not set yet**, **Change now**, **Replace**, **Later** or **Proxied**. Show the records as **Table**, **Text** or **Zone file**, and **Copy all** copies them at once. The name `@` stands for the domain itself; some providers want the full name instead. A record to delete, such as an old address that still sends part of your visitors to the previous server, or a record that cannot sit beside a CNAME, is named as such.
 
-**Check now** (later **Check again**) runs the checks: the domain is on the hosting, the DNS records point to it, the domain answers over HTTPS, and the secure connection (TLS) works. Each failing step is named with its reason. DNS changes can take from a few minutes up to 48 hours.
+**Check** in the panel, and **Check now** (later **Check again**), run the checks at once: the domain is on the hosting, the DNS records point to it, the domain answers over HTTPS, and the secure connection (TLS) works. Each failing step is named with its reason. DNS changes can take from a few minutes up to 48 hours. When a certificate takes longer than usual although the records are correct, the page says so and keeps checking; if it stays like this, contact support.
 
 ### Used in markets
 
