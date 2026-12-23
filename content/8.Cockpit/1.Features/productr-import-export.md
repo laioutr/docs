@@ -1,31 +1,37 @@
 ---
 title: Productr import and export
-description: Write Productr's products, prices and stock out as a CSV file, change them in a spreadsheet and import the file again. Map the columns, save the mapping as a profile, preview the first rows, and correct the refused rows in a file of their own.
+description: Write Productr's products, prices and stock out as a CSV file or an Excel workbook, change them in a spreadsheet and import the file again. Map the columns, save the mapping as a profile, preview the first rows, and correct the refused rows in a file of their own.
 seo:
   title: Productr import and export | Cockpit
 sitemap:
   loc: /cockpit/features/productr-import-export
-  lastmod: 2026-12-22
+  lastmod: 2026-12-23
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-22
-  commit: eb0a3c824b2d
+  verified: 2026-12-23
+  commit: 1eadf3e3fe72
   sources:
     - apps/pim-api/src/plugins/import-export/README.md
     - apps/pim-api/admin/src/messages/en.json
     - packages/app-productr/laioutr.manifest.json
+    - apps/pim-api/src/plugins/import-export/const/vocabulary.ts
+    - apps/pim-api/src/plugins/import-export/business/xlsxWriter.ts
+    - apps/pim-api/src/plugins/import-export/business/xlsx.ts
+    - apps/pim-api/admin/src/features/files/ExportDialog.tsx
+  entries:
+    - productr@2026-12-23#productr-imports-excel-workbooks-xlsx-as-it-imports-csv-file
 ---
 
 ## Import and export
 
-Your catalogue changes in a spreadsheet as often as in a form: a supplier sends new prices, a merchandiser fills in materials for a whole season, a warehouse counts its stock. **Import and export** in [Productr](/cockpit/features/productr) writes products, prices and stock out as a CSV file and reads a file back, so you change many products at once in the tool you already use.
+Your catalogue changes in a spreadsheet as often as in a form: a supplier sends new prices, a merchandiser fills in materials for a whole season, a warehouse counts its stock. **Import and export** in [Productr](/cockpit/features/productr) writes products, prices and stock out as a CSV file or an Excel workbook and reads a file back, so you change many products at once in the tool you already use.
 
 Open **Productr → Import and export**. It lists the latest imports and exports with their state and what they changed. Importing and exporting needs the permission **Edit products**, held by Content Managers and above.
 
 ## The file
 
-A file has one row per variant and its header in the first row. It is CSV in UTF-8, with a comma, a semicolon or a tab between the fields, at most 10 MB, 50,000 rows and 400 columns.
+A file has one row per variant and its header in the first row, and holds at most 10 MB, 50,000 rows and 400 columns. It is either CSV in UTF-8, with a comma, a semicolon or a tab between the fields, or an Excel workbook (`.xlsx`). Productr tells the two apart by the file's content, not by its name.
 
 | Column | Read as |
 | --- | --- |
@@ -42,19 +48,37 @@ SHIRT-BLU-M,SHIRT-01,shirts,Linen shirt,Leinenhemd,linen,49.90,12
 SHIRT-BLU-L,SHIRT-01,shirts,Linen shirt,Leinenhemd,linen,49.90,7
 ```
 
-A cell a spreadsheet could read as a formula is written with an apostrophe in front, and the import takes it away again. A control character other than a tab or a line break refuses the file.
+In a CSV export, a cell a spreadsheet could read as a formula is written with an apostrophe in front, and the import takes it away again. A workbook needs no apostrophes, because its text cells are never formulas. A control character other than a tab or a line break refuses the file, in both formats.
+
+### Excel workbooks
+
+A workbook is read from its first visible sheet, into the same rows a CSV file gives. Mapping, preview, import and refused rows work the same for both formats.
+
+| Cell | Read as |
+| --- | --- |
+| Text | Its text |
+| Number | A plain decimal, such as `0.001` for `1E-3`. The cell's number format is not read. |
+| Formula | The value it last showed, or empty if none was saved |
+| Error | Empty |
+| Date | Excel's serial number, which a date attribute refuses at its row. Format the column as text and write dates as `2026-12-23`. |
+
+A workbook is refused when it is protected with a password, has no visible sheet, or has a row with more cells than the header. Save it again in Excel as an Excel workbook (`.xlsx`) without a password, with the rows on its first sheet and no cell right of the header.
+
+A sheet counts its rows up to 200,000, blank ones included. If formatting runs far down past the last row, the sheet can be refused for too many rows although it holds only a few: clear the formatting of the empty rows.
 
 ## Export products
 
 **Export all products** writes the whole catalogue. To export part of it, open **Products**, narrow the list with **Add filter** or tick products, and use **Export** or **Export selected**. An export takes the list's conditions, not the storefront filters, so clear those first.
 
-Choose the columns beside the identifiers: the attributes, the **Languages**, the price lists, the stock sources and the categories. An export holds at most 10,000 products, or 1,000 products picked one by one. The file can be downloaded for 7 days.
+Choose the columns beside the identifiers: the attributes, the **Languages**, the price lists, the stock sources and the categories. Under **Format**, choose **CSV** or **Excel (.xlsx)**. An export holds at most 10,000 products, or 1,000 products picked one by one. The file can be downloaded for 7 days.
+
+A workbook has one sheet. Prices, stock and single-valued number attributes are written as numbers. A value with a unit, such as `2.5 kg`, a number with more than 15 significant digits, identifiers such as the SKU and the GTIN, and every other value stay text, so Excel keeps a leading zero and never shows a GTIN in scientific notation. Excel keeps at most 32,767 characters in a cell: a variant with a longer value is left out of the workbook and named among the export's failures. Export it as CSV to keep it whole.
 
 An export's header is exactly the mapping that reads the file back, so you can change the file and import it again as it is. An export writes no slugs. Cost prices are written only for people who may see them.
 
 ## Import a file
 
-1. **Drop a CSV file here** or **Choose a file**. Productr reads the file and waits for its mapping.
+1. **Drop a CSV or Excel file here** or **Choose a file**. Productr reads the file and waits for its mapping.
 2. Under **Columns**, Productr suggests what each column is read as. Change a column's **Read as**, or choose **Not imported** to leave it out. **Use a saved profile** reads the file as a profile you saved before.
 3. If the file carries IDs from another system, name that system under **System the external IDs come from**, such as `erp`. The same IDs are found again under that name in the next import.
 4. **Save as profile** keeps the mapping, so the next file with these columns is read the same way.
@@ -75,13 +99,13 @@ The import runs in the background and shows its progress. When it ends, it count
 
 ### Refused rows
 
-A refused row leaves nothing of itself behind; the other rows are written. The refused rows come back in a file of their own, each row as you sent it with its row number, the column and the reason. Correct them in that file and import it as it is. The file is kept for 7 days.
+A refused row leaves nothing of itself behind; the other rows are written. The refused rows come back in a file of their own, each row as you sent it with its row number, the column and the reason. Correct them in that file and import it as it is. The file of refused rows is always CSV, also when the import was a workbook. It is kept for 7 days.
 
 If an import stops before the end of the file, what it wrote stays written. Import the file again to go on: the rows already written change nothing.
 
 ## With the API or an AI assistant
 
-The same imports and exports run through the [Productr API](/data-api/management-api/productr#import-and-export) with the scopes **Read imports and exports** and **Run imports and exports**: your system uploads a CSV file, previews and starts its import, and starts an export. A token issued for a connected system writes its import as that system. An export's file is downloaded on the page.
+The same imports and exports run through the [Productr API](/data-api/management-api/productr#import-and-export) with the scopes **Read imports and exports** and **Run imports and exports**: your system uploads a CSV file or an Excel workbook, previews and starts its import, and starts an export in either format. A token issued for a connected system writes its import as that system. An export's file is downloaded on the page.
 
 Larry Copilot and AI tools connected over [Laioutr MCP](/agent-api/laioutr-mcp/supported-tools) can preview and start the import of a file you uploaded on the page, and start an export, after you confirm.
 
