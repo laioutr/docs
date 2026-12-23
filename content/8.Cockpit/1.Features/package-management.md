@@ -5,20 +5,20 @@ seo:
   title: Package Management | Cockpit
 sitemap:
   loc: /cockpit/features/package-management
-  lastmod: 2026-12-11
+  lastmod: 2026-12-23
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-11
-  commit: e17ae1ce0932
+  verified: 2026-12-23
+  commit: 1eadf3e3fe72
   sources:
     - apps/cockpit/src/plugins/environments/manifest.json
     - apps/cockpit/src/plugins/environments/ui/PackageManagementPage.tsx
     - apps/cockpit/src/plugins/environments/ui/EnvironmentAppsCard.tsx
     - apps/cockpit/src/plugins/environments/ui/EnvironmentVersionsCard.tsx
     - apps/cockpit/src/plugins/appcatalog/business/AppRemovalCheck.ts
-    - apps/cockpit/src/lib/app/business/installer.ts
-    - apps/cockpit/src/lib/app/manifest.json
+    - apps/cockpit/src/plugins/environments/business/MajorMoveCheck.ts
+    - apps/cockpit/src/plugins/environments/const/platformSpecifier.ts
     - apps/cockpit/messages/en.json
   entries:
     - cockpit@2026-09-30#projects-open-in-their-live-environment-with-a-new-dashboar
@@ -30,6 +30,7 @@ docsSync:
     - cockpit@2026-11-26#an-apps-settings-open-in-one-place-the-configure-panel-in-
     - cockpit@2026-10-02#package-management-shows-when-an-apps-settings-have-not-rea
     - cockpit@2026-12-11#an-app-your-organization-publishes-to-the-laioutr-registry-n
+    - cockpit@2026-12-22#an-environment-s-platform-settings-now-show-the-laioutr-core
 ---
 
 ## Package Management
@@ -51,12 +52,29 @@ Below Project Manager the page says **Managing packages needs the Project Manage
 
 ### Laioutr Core
 
-The **Laioutr Core** card shows the platform version the environment builds with, and whether it is **pinned** or **follows** a tag. Under **How new versions arrive** choose:
+The **Laioutr Core** card shows the release the environment's next deployment installs. A badge beside it says whether the environment is **pinned** or what it follows, such as **follows 0.x**, and **Last built** shows what its last build installed. Under **How new versions arrive** choose:
 
 - **Pinned**: the version changes only when you change it. **Update to** and a version appears when a newer one is out, with a link to its **Release notes**.
-- **Follow a tag**: each deployment takes the version the tag points to at that moment, such as `latest`.
+- **Follow new releases**: each deployment takes the newest release of what you choose under **What to follow**.
+
+**What to follow** offers:
+
+| Choice | The next deployment installs |
+| --- | --- |
+| **The major it runs**, such as 0.x | The newest release of the major the environment runs now. A new major never reaches the environment unless you choose it. An environment with nothing else set follows this. |
+| **Newest 0.x**, **Newest 1.x** | The newest release of that major. The list has one entry for every major with a release that is neither a prerelease nor deprecated. |
+| A tag, such as `latest` | Whatever the tag points to at that moment, also across majors |
 
 A version that an installed app refuses is marked in the version list. Its card then names those apps, because a deployment would be refused; update the apps first. On production, saving a new version asks you to confirm first, because the live shop gets it with the next deployment.
+
+#### Move to another major
+
+If what you save would make the next deployment install another major than it does today, the Cockpit asks first, on every environment. Only going back to **The major it runs** is saved without this question. The dialog, titled for example **Move stage to Laioutr Core 1.x?**, names the release the next deployment would install and lists what the move costs:
+
+- The installed apps whose version does not install with that release, each with the Laioutr Core version it needs where the app names one. The deployment stops until you update or remove them.
+- The apps the Cockpit cannot check, because their version states no platform requirement or could not be read. Test those in an environment other than production first.
+
+Saving deploys nothing. If the check itself fails, the Cockpit saves nothing and asks you to try again.
 
 ### Apps & Libraries
 
