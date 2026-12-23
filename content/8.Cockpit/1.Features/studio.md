@@ -5,27 +5,23 @@ seo:
   title: Studio | Cockpit
 sitemap:
   loc: /cockpit/features/studio
-  lastmod: 2026-12-22
+  lastmod: 2026-12-23
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-22
-  commit: 78eea1e4eb7f
+  verified: 2026-12-23
+  commit: 1eadf3e3fe72
   sources:
     - apps/cockpit/src/features/project/studio/ui/TopBar/TopBarRender.tsx
-    - apps/cockpit/src/features/project/studio/ui/TopBar/TopBar.tsx
     - apps/cockpit/src/features/project/studio/ui/fields/Query/QueryEditModal.tsx
     - apps/cockpit/src/features/project/studio/ui/fields/Rules/RulesField.tsx
     - apps/cockpit/src/features/project/studio/ui/SidebarProperties/PageProperties/PagePropertiesRender.tsx
-    - apps/cockpit/src/features/project/studio/utils/studio-location/urlSync.ts
-    - apps/cockpit/src/plugins/instantpublish/README.md
-    - apps/cockpit/src/plugins/instantpublish/manifest.json
     - apps/cockpit/src/plugins/instantpublish/trpc/router.ts
-    - apps/cockpit/src/plugins/instantpublish/ui/StudioPublishButton.tsx
     - apps/cockpit/src/features/project/studio/utils/props/cloneProps.ts
     - apps/cockpit/src/features/project/studio/store/projectStore.ts
-    - apps/cockpit/messages/en.json
+    - apps/cockpit/src/features/project/studio/ui/SidebarProperties/SectionProperties/SectionProperties.tsx
   entries:
+    - laioutr@2026-12-22#when-you-save-a-section-as-a-global-section-studio-names-the
     - laioutr@2026-12-22#sections-and-blocks-that-show-shop-data-such-as-a-product-ba
     - laioutr@2026-12-22#every-role-that-may-deploy-an-environment-can-also-publish-i
     - laioutr@2026-12-22#people-with-one-of-their-organization-s-own-roles-no-longer-
@@ -115,6 +111,8 @@ A field that shows shop data is bound to a query. Open the field's menu and choo
 ### Global sections
 
 A global section is shared by every page that uses it: a change to it shows everywhere it is placed. **Save as template** in a section's properties opens **Save as Global Section**, where you give it a name and a short description. The **Templates** tab of the left sidebar lists the project's global sections; **Global Sections** in the **Add a Section** dialog places one on a page. In the layer tree a global section is marked **global**, and **Detach from global component** turns a placed one back into a section of its own page.
+
+A global section can be on any page, so it cannot use the data of one page, such as the product of a product page. If fields of the section or of its blocks use such data, **Save as template** first lists them, and names the block for a field of a block. **Remove data sources and continue** opens **Save as Global Section**, and saving empties those fields: a bound field loses its value, and a text loses only its placeholder. The fields are then empty on this page too, and you can choose a new source in the global section. **Cancel** changes nothing.
 
 ### Layers actions
 
