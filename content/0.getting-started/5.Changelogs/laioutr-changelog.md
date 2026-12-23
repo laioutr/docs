@@ -6,13 +6,30 @@ seo:
   description: Changelog for Laioutr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/laioutr-changelog
-  lastmod: 2026-12-21
+  lastmod: 2026-12-22
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Laioutr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-22]
+
+### Changed
+
+- **Studio**: Every role that may deploy an environment can also publish it instantly from Studio, without a permission of its own.
+- **Studio**: When you save a section as a global section, Studio names the fields that use data of the page and removes those data sources with one click.
+
+### Fixed
+
+- **Studio**: Saving a section as a global section no longer crashes Studio.
+- **Studio**: The page menu in Studio keeps its place while you scroll through a long list of pages.
+- **Studio**: People with one of their organization's own roles no longer see repeated permission errors while they work in Studio.
+- **Studio**: Sections and blocks that show shop data, such as a product banner or a product slider, can be duplicated in Studio.
+- **Studio**: Two pages can no longer get the same URL in one language, neither when you type it nor when you duplicate a page more than once.
+- **Studio**: Studio tells you why when it cannot make a change, for example when a block cannot move to another section.
+- **Studio**: When you duplicate a page, its hidden sections and blocks stay hidden in the copy.
 
 ## [2026-12-21]
 

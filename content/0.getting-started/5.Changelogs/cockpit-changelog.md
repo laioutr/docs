@@ -6,7 +6,7 @@ seo:
   description: Changelog for Cockpit, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/cockpit-changelog
-  lastmod: 2026-12-21
+  lastmod: 2026-12-22
   changefreq: weekly
   priority: 1.0
 
@@ -15,6 +15,16 @@ sitemap:
 All notable changes to **Cockpit** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Studio and Hosting changes are on the [Laioutr changelog](/getting-started/changelogs/laioutr-changelog).
+
+## [2026-12-22]
+
+### Added
+
+- An environment's platform settings now show the Laioutr Core release its next deployment installs, let it follow one major such as 0.x or 1.x, and name the apps that cannot follow before a move to another major is saved.
+
+### Fixed
+
+- A Cockpit page that the browser translates no longer fails with "Something went wrong" after a click such as creating a folder.
 
 ## [2026-12-21]
 

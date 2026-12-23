@@ -6,7 +6,7 @@ seo:
   description: Changelog for Productr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/productr-changelog
-  lastmod: 2026-12-21
+  lastmod: 2026-12-23
   changefreq: weekly
   priority: 1.0
 
@@ -14,11 +14,24 @@ sitemap:
 
 All notable changes to **Productr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2026-12-23]
+
+### Added
+
+- Productr imports Excel workbooks (XLSX) as it imports CSV files, and exports the catalogue as either.
+
+## [2026-12-22]
+
+### Added
+
+- Price lists can now hold the manufacturer's recommended retail price or your cost price; no shop ever charges either, cost prices are seen only by those allowed to see them, and they see the margin beside each market's price.
+- Save the products list's filters and columns as named views, keep them for yourself or share them with your project, and open them again in one click.
+
 ## [2026-12-21]
 
 ### Added
 
-- Choose how the shop takes your products: automatically once they are ready, only after you release each one, or always, and release or withdraw a product from its page.
+- Choose how the shop takes your products: automatically once they are ready, only after you release each one, or always, and release or withdraw products from a product's page or many at once from the product list.
 
 ### Changed
 

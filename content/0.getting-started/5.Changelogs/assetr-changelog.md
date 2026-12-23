@@ -6,13 +6,19 @@ seo:
   description: Changelog for DAM, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/assetr-changelog
-  lastmod: 2026-12-21
+  lastmod: 2026-12-22
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **DAM** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-22]
+
+### Fixed
+
+- When the answer to an upload is lost on the way, the upload window asks the library again, so a file it saved shows as uploaded rather than failed. Retry asks the same before sending the file again, and no longer stores a second copy of a file the library already holds.
 
 ## [2026-12-21]
 
