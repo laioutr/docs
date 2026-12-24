@@ -6,13 +6,27 @@ seo:
   description: Changelog for DAM, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/assetr-changelog
-  lastmod: 2026-12-22
+  lastmod: 2026-12-23
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **DAM** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-23]
+
+### Added
+
+- A copied link to the library or the archive now keeps your search and shows the same results, and in the library the same open file.
+- A file's details now show the path to its folder, and each folder in it opens with a click, also for a file found by a search.
+- A PDF in the Laioutr library now shows in its file details, with its pages to scroll and zoom.
+- The archive can be shown as a grid of cards, like the library, and a picture's preview loads only when you ask for it on its card.
+- Download in the bar of a selection, in the library and the archive alike: the selected files download one after another, up to 50 at a time. A file with nothing to download yet, such as an archive file still being copied, is left out, and the bar says how many.
+
+### Changed
+
+- A picture in the archive keeps its preview once someone has asked for it: the grid, the list and the file's panel show it at once, for everyone, without asking again.
 
 ## [2026-12-22]
 

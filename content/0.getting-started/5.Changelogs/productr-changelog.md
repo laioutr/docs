@@ -19,6 +19,25 @@ All notable changes to **Productr** are documented here, following [Keep a Chang
 ### Added
 
 - Productr imports Excel workbooks (XLSX) as it imports CSV files, and exports the catalogue as either.
+- A product's history shows the prices and stock people and connected systems set, who set them, and the variants deleted, with what was done to them before.
+- A variant's SKU, GTIN and option values can be corrected on the product page, and a variant can be deleted together with its prices and stock.
+- An import can now replace values someone set in Productr with the file's values when you choose it before starting, and the preview shows which values it replaces.
+- Every type of attribute, descriptions, weights and dimensions included, can be edited on the product page.
+- The Products list shows each product's picture as a small thumbnail, the one the shop shows first, or its first variant's when it has none.
+
+### Changed
+
+- A product, or one of its variants, that an open order still holds is kept until the order is shipped or cancelled, and a bulk delete skips it and says so.
+- **Breaking:** Deleting a product or a variant through the API needs a token with the new scope Delete products; a token with Write products alone can no longer delete.
+- Products show how many required fields are filled rather than a completeness that could read as ready, and a channel's missing fields say when the product's family lacks them, with a link to add them.
+
+### Fixed
+
+- The latest imports and exports show a finished export as done without a reload, and saved views offer Save changes only when the list has changed and mark the views you share.
+- Colour, size and other list options are chosen from the attribute's options when a product or variant is added, and a missing option can be added right there.
+- Editing a value asks to confirm replacing a connected system's value only when such a value exists.
+- New product chooses the family's variant structure by itself when the family has only one.
+- The Products page says why export is not available while storefront filters are set.
 
 ## [2026-12-22]
 

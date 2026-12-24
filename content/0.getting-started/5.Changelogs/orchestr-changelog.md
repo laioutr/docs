@@ -14,6 +14,49 @@ sitemap:
 
 All notable changes to **Orchestr** (`@laioutr-core/orchestr`), the Laioutr data-fetching and query orchestration layer, will be documented in this file.
 
+## [0.100.1] - 2026-12-23
+
+### Patch Changes
+
+- `#orchestr/types` exports the types that the auto-imported composables take and return, such as `MutationAction` and `EntityQuery`. An app composable that returns the result of `useMutationAction` or a similar composable no longer stops the declaration build of the app with TS2742 ("The inferred type … cannot be named").
+
+## [0.100.0] - 2026-12-23
+
+### Minor Changes
+
+- **Breaking:** Actions get a composable to read them and one to call them, and an action token declares how long a read stays fresh and what a successful call makes old.
+
+  **`useActionQuery`.** `useActionQuery(token, input, options)` reads an action as reactive data. Components that read the same token and input share one answer and one request. The server render calls the action, and the browser takes over its answer with no new request. A stale answer fetches again when the visitor comes back to the tab or the browser is online again. While a new input loads, `data` keeps the answer shown last. An error never throws, also not in the server render: it is in `error`.
+
+  **`useActionMutation`.** `useActionMutation(token, options)` calls an action from a component. `mutateAsync` rejects with the error of the action, and `mutate` does not reject. The hooks `orchestr:action:mutation:*` fire as before.
+
+  **What a call makes old.** `defineActionToken(name, { staleTime, invalidates: { entityQueries, actionQueries } })`. After each successful call, through `useActionMutation`, `fetchAction` or the deprecated composables, each query and action read that the token names fetches again where a page or a component shows it, and the call resolves when they have their new answers. The `invalidates` option of `useActionMutation` adds targets, also from the input and the output. `invalidateActionQueries(target)` makes action reads old from any code, and `invalidateOrchestrQueries()` reaches them too.
+
+  **Deprecated.** `useQueryAction` becomes `useActionQuery`, `useMutationAction` becomes `useActionMutation`, and `useFetchAction` becomes `useActionQuery`. The old names run on the new code, keep the fields that callers read, and stay awaitable where they were.
+
+  **Breaking:** the old names no longer use Pinia Colada. They take only the option `app`, and `useQueryAction` also `enabled`, and they return no other Pinia Colada field. A call that passes another option moves to the new name:
+
+  ```ts
+  // before
+  const { data } = useQueryAction(SearchOrders, input, { staleTime: 60_000 });
+  // after
+  const { data } = useActionQuery(SearchOrders, input, { staleTime: 60_000 });
+  ```
+
+  `useFetchAction` no longer returns `AsyncData`: `data`, `error`, `status` and `pending` are read-only, and `clear()` is gone. `data` and `error` are `null` until they are set. A caller that writes `data.value` or calls `clear()` moves to `useActionQuery`.
+
+- `useEntityQuery` takes options and reports more of its state, and two new calls work with entity queries outside a component.
+
+  **`useEntityQuery`.** `useEntityQuery(query, { staleTime, server })`: `staleTime` sets the stale time of this component in milliseconds, in place of the stale time of the query token. `server: false` runs the query in the browser after the hydration. Beside its other fields it returns `status` and `isFetching`, and its `error` reports a failure of the query as a whole too. `refresh()` always asks the server, also when the answer is fresh.
+
+  **`fetchEntityQuery`.** `await fetchEntityQuery(query, { force })` runs one query in a middleware, a plugin or an event handler, with the cache of the app: a fresh answer starts no request, a stale one waits for a new answer. It resolves with the result, or `undefined` when the subject is not found, and rejects with the error of the query.
+
+  **`invalidateEntityQueries`.** `await invalidateEntityQueries(target)` makes answers old. The target is `{ queryId }`, `{ token }`, `{ entity: { entityType, id } }` (each query whose answer holds the entity, also through a link) or `'all'`, the default. A query that a page or a component shows fetches again at once and keeps its values until the new ones arrive. Any other query only becomes stale. The promise resolves when those fetches are done. `invalidateQuery` and `invalidateOrchestrQueries` keep their meaning.
+
+- Pages and `useEntityQuery` keep a query fresh when it has a stale time. Such a query fetches again in the background when it is older than its stale time: when the tab becomes visible again, when the page comes back from the back-forward cache, and when a page or a component shows the cached query again, for example after a back navigation. The page keeps the old values until the new ones arrive, with no loading state. When such a fetch finds the subject of a page gone, the page shows what a new visit to it shows: the redirect, the replacement page or the 404 page.
+
+  A query token sets its stale time with `staleTime`, in milliseconds (`0`: at once, `Infinity`: never), and `useEntityQuery` can set its own with its `staleTime` option. A query that has no stale time never fetches again, as before.
+
 ## [0.99.2] - 2026-12-19
 
 ### Patch Changes

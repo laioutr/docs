@@ -14,6 +14,39 @@ sitemap:
 
 All notable changes to the **Laioutr frontend** (Nuxt based storefront, Frontend Core integration, and built in frontend features) will be documented in this file.
 
+## [0.100.0] - 2026-12-23
+
+### Minor Changes
+
+- Pages and `useEntityQuery` keep a query fresh when it has a stale time. Such a query fetches again in the background when it is older than its stale time: when the tab becomes visible again, when the page comes back from the back-forward cache, and when a page or a component shows the cached query again, for example after a back navigation. The page keeps the old values until the new ones arrive, with no loading state. When such a fetch finds the subject of a page gone, the page shows what a new visit to it shows: the redirect, the replacement page or the 404 page.
+
+  A query token sets its stale time with `staleTime`, in milliseconds (`0`: at once, `Infinity`: never), and `useEntityQuery` can set its own with its `staleTime` option. A query that has no stale time never fetches again, as before.
+
+- **Breaking:** Actions get a composable to read them and one to call them, and an action token declares how long a read stays fresh and what a successful call makes old.
+
+  **`useActionQuery`.** `useActionQuery(token, input, options)` reads an action as reactive data. Components that read the same token and input share one answer and one request. The server render calls the action, and the browser takes over its answer with no new request. A stale answer fetches again when the visitor comes back to the tab or the browser is online again. While a new input loads, `data` keeps the answer shown last. An error never throws, also not in the server render: it is in `error`.
+
+  **`useActionMutation`.** `useActionMutation(token, options)` calls an action from a component. `mutateAsync` rejects with the error of the action, and `mutate` does not reject. The hooks `orchestr:action:mutation:*` fire as before.
+
+  **What a call makes old.** `defineActionToken(name, { staleTime, invalidates: { entityQueries, actionQueries } })`. After each successful call, through `useActionMutation`, `fetchAction` or the deprecated composables, each query and action read that the token names fetches again where a page or a component shows it, and the call resolves when they have their new answers. The `invalidates` option of `useActionMutation` adds targets, also from the input and the output. `invalidateActionQueries(target)` makes action reads old from any code, and `invalidateOrchestrQueries()` reaches them too.
+
+  **Deprecated.** `useQueryAction` becomes `useActionQuery`, `useMutationAction` becomes `useActionMutation`, and `useFetchAction` becomes `useActionQuery`. The old names run on the new code, keep the fields that callers read, and stay awaitable where they were.
+
+  **Breaking:** the old names no longer use Pinia Colada. They take only the option `app`, and `useQueryAction` also `enabled`, and they return no other Pinia Colada field. A call that passes another option moves to the new name:
+
+  ```ts
+  // before
+  const { data } = useQueryAction(SearchOrders, input, { staleTime: 60_000 });
+  // after
+  const { data } = useActionQuery(SearchOrders, input, { staleTime: 60_000 });
+  ```
+
+  `useFetchAction` no longer returns `AsyncData`: `data`, `error`, `status` and `pending` are read-only, and `clear()` is gone. `data` and `error` are `null` until they are set. A caller that writes `data.value` or calls `clear()` moves to `useActionQuery`.
+
+### Patch Changes
+
+- The API requests a server render makes (`/api/orchestr/…` and `/api/frontend/page/…`) read the runtime config built at startup instead of a deep copy of it made for each request. A server render makes three such in-process requests besides the page itself, and each one copied the whole config (over a thousand keys on a storefront); that was about 2 % of all memory a busy storefront allocated. Page requests and every other API route still get their own copy: the i18n module writes into a page's config while rendering, and the shared config is frozen.
+
 ## [0.99.1] - 2026-12-19
 
 ### Patch Changes

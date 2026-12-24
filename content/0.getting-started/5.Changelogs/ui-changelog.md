@@ -14,6 +14,12 @@ sitemap:
 
 All notable changes to **Laioutr UI** (`@laioutr-core/ui`, the commerce-specific organism components built on UI Kit) are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.45.4] - 2026-12-23
+
+### Patch Changes
+
+- The product tile shows the label before the struck price in the shopper's language, for example "MSRP" or "Adviesprijs". It showed the German "UVP" in every language.
+
 ## [2.45.1] - 2026-12-19
 
 ### Patch Changes

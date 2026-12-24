@@ -6,13 +6,29 @@ seo:
   description: Changelog for Checkoutr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/checkoutr-changelog
-  lastmod: 2026-12-18
+  lastmod: 2026-12-23
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Checkoutr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-23]
+
+### Added
+
+- Process systems can read the orders changed since a moment, poll after poll without missing one, narrowed by payment state and market, and read an order's payments with the deadline to capture them.
+- Checkout works out where each delivery of an order stands, cancelled items left out, and keeps every shipment in view, even one of an item no delivery holds.
+- You can choose which payment methods the checkout offers, for the environment and for each market.
+- A new Reverse charge setting, off by default, lets a business buyer whose VAT ID VIES confirms be charged no VAT where your registrations allow it.
+- A payment method can be shown only for carts that meet a condition, such as a minimum cart value, a delivery country or a shipping method.
+- A tax class can now be taxed at the buyer's billing address or in one fixed country, such as an event's venue, instead of the delivery address.
+- Each market can set the order of its payment methods; where it does, the checkout preselects the first one offered.
+
+### Changed
+
+- A market that keeps its own list in the checkout settings now says that it replaces the environment's list as a whole.
 
 ## [2026-12-18]
 

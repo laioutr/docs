@@ -6,7 +6,7 @@ seo:
   description: Changelog for Cockpit, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/cockpit-changelog
-  lastmod: 2026-12-22
+  lastmod: 2026-12-23
   changefreq: weekly
   priority: 1.0
 
@@ -15,6 +15,16 @@ sitemap:
 All notable changes to **Cockpit** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Studio and Hosting changes are on the [Laioutr changelog](/getting-started/changelogs/laioutr-changelog).
+
+## [2026-12-23]
+
+### Changed
+
+- **Project Settings**: Everyone on a project now sees when a change to markets or languages waits for a deploy, not only the person who saved it.
+
+### Fixed
+
+- Pages of apps whose changes are live at once, such as the product catalogue, no longer show the production notice that changes go live with the next deployment.
 
 ## [2026-12-22]
 
