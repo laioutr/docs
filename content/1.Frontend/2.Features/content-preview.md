@@ -6,7 +6,7 @@ seo:
   description: Let editors see unpublished content on the live storefront by opening any URL with a preview token. Server-verified, server-rendered, and never cached.
 sitemap:
   loc: /frontend/features/content-preview
-  lastmod: 2026-07-23
+  lastmod: 2026-12-25
   changefreq: monthly
   priority: 1.0
 
@@ -122,9 +122,9 @@ The first handler to set `result.value` wins. Leave it unset to fall back to `?p
 Entering or leaving preview invalidates data that was fetched under the old assumption. frontend-core already handles its own two caches:
 
 - `refreshNuxtData()` — every `useAsyncData` / `useFetch` in your app re-runs.
-- `invalidateOrchestrQueries()` — every stored orchestr query result is dropped.
+- The [client store](/frontend/orchestr/client-store) of Orchestr. Every stored answer is dropped, and what the page shows is fetched again.
 
-If you keep your own cache — a Pinia store hydrated once, a memoized CMS client — invalidate it from [`frontend-core:content-preview:changed`](/frontend/features/hooks#content-preview):
+If you keep your own cache — a store hydrated once, a memoized CMS client — invalidate it from [`frontend-core:content-preview:changed`](/frontend/features/hooks#content-preview):
 
 ```ts [app/plugins/preview-invalidation.ts]
 export default defineNuxtPlugin((nuxtApp) => {

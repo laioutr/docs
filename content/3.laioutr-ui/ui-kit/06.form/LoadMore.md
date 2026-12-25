@@ -12,7 +12,7 @@ seo:
   description: Explicit-click pagination control combining a Load More button with progress indicator.
 sitemap:
   loc: /laioutr-ui/ui-kit/form/loadmore
-  lastmod: 2026-12-09
+  lastmod: 2026-12-25
   changefreq: monthly
   priority: 1.0
 
@@ -20,7 +20,7 @@ sitemap:
 
 ## Overview
 
-LoadMore is an explicit-click pagination control for product listing pages. It renders `loadedCount` of `totalCount`, a progress bar tracking that ratio, an action button that emits `load-more` when clicked, and a back-to-top link below. There is no scroll listener and no auto-load: the consumer wires the click event to its own fetch logic. In a block, [`useOrchestrQueryState`](/apps/app-development/loading-more-pages) gives the values for every prop.
+LoadMore is an explicit-click pagination control for product listing pages. It renders `loadedCount` of `totalCount`, a progress bar tracking that ratio, an action button that emits `load-more` when clicked, and a back-to-top link below. There is no scroll listener and no auto-load: the consumer wires the click event to its own fetch logic. In a block, [`useEntityQueryControls`](/apps/app-development/loading-more-pages) gives the values for every prop.
 
 With `href`, the button is a link to the next page: a plain click emits `load-more` and the page stays, while a click with a modifier key, or a page without JavaScript, opens the link.
 
@@ -36,7 +36,7 @@ The button and progress bar hide when `hasMore` is `false`. Without `hasMore`, t
 - Leaving fetch logic in the consumer (via the `load-more` event) keeps the component reusable across product, review, and order-history listings without forking.
 
 :::tip
-Pro-Tip from Larry: Wire `@load-more` to `loadMore()` of `useOrchestrQueryState` and pass `isLoadingMore` as `loading`, so a second click during the load does nothing.
+Pro-Tip from Larry: Wire `@load-more` to `loadMore()` of `useEntityQueryControls` and pass `isLoadingMore` as `loading`, so a second click during the load does nothing.
 :::
 
 ## Feature List

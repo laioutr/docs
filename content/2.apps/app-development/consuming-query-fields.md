@@ -6,7 +6,7 @@ seo:
   description: How blocks and sections read interactive state from a resolved query field and update the URL when the user changes filters, sorting, or pagination.
 sitemap:
   loc: /apps/app-development/consuming-query-fields
-  lastmod: 2026-05-05
+  lastmod: 2026-12-25
   changefreq: monthly
   priority: 0.9
 ---
@@ -45,7 +45,7 @@ A `query` field (without `singleEntity`) resolves to a `ClientEntitySet`. The di
   name: urlQueryPrefix / urlQueryAcceptedPrefixes / isRoot
   type: string / string[] / boolean
   ---
-  URL identity. You normally do not read these directly; pass the entity set to `buildQueryUrl` and they are used implicitly.
+  URL identity. You normally do not read these directly; pass the entity set to `entityQueryUrl` and they are used implicitly.
   :::
 ::
 
@@ -72,42 +72,42 @@ const currentPage = computed(() => products?.pagination.current ?? 1);
 
 ## Updating state
 
-State changes go through the URL. The flow is always: build a new URL with `buildQueryUrl`, then navigate with the router. The router push triggers a re-fetch with the new params, and the prop re-resolves with the new state.
+State changes go through the URL. The flow is always: build a new URL with `entityQueryUrl`, then navigate with the router. The router push triggers a re-fetch with the new params, and the prop re-resolves with the new state.
 
-Pass the entity set itself to `buildQueryUrl`; it carries the URL identity, so you do not construct a `QueryUrlIdentity` manually:
+Pass the entity set itself to `entityQueryUrl`; it carries the URL identity, so you do not construct a `QueryUrlIdentity` manually:
 
 ```vue
 <script setup lang="ts">
 import type { ClientEntitySet, QueryWireRequestFilter } from '@laioutr-core/orchestr/types';
-import { buildQueryUrl, useRouter } from '#imports';
+import { entityQueryUrl, useRouter } from '#imports';
 const { products } = defineProps<{ products: ClientEntitySet | undefined }>();
 // ---cut---
 const router = useRouter();
 
 const onSortingChange = (key: string) => {
-  if (products) router.push(buildQueryUrl(products, { sort: key }));
+  if (products) router.push(entityQueryUrl(products, { sort: key }));
 };
 
 const onAddFilter = (id: string, values: string[]) => {
-  if (products) router.push(buildQueryUrl(products, { addFilter: { [id]: values } }));
+  if (products) router.push(entityQueryUrl(products, { addFilter: { [id]: values } }));
 };
 
 const onRemoveFilter = (id: string) => {
-  if (products) router.push(buildQueryUrl(products, { removeFilter: id }));
+  if (products) router.push(entityQueryUrl(products, { removeFilter: id }));
 };
 
 const onResetFilters = () => {
-  if (products) router.push(buildQueryUrl(products, { resetFilters: true }));
+  if (products) router.push(entityQueryUrl(products, { resetFilters: true }));
 };
 
 // Pagination typically uses an href builder so links render as proper <a> tags
-const pageHref = (page: number) => (products ? buildQueryUrl(products, { page }) : '/');
+const pageHref = (page: number) => (products ? entityQueryUrl(products, { page }) : '/');
 </script>
 ```
 
 To add the next page to the list in place instead of a link that replaces it, see [Loading More Pages](/apps/app-development/loading-more-pages).
 
-Sort, limit, and filter changes automatically reset the page to 1; you do not need to pass `page: 1` explicitly. For the full modifier reference (range filters, partial filter replacement, page-reset opt-out), see [URL Query Parameters → Building URLs](/frontend/orchestr/url-query-params#building-urls-with-buildqueryurl).
+Sort, limit, and filter changes automatically reset the page to 1; you do not need to pass `page: 1` explicitly. For the full modifier reference (range filters, partial filter replacement, page-reset opt-out), see [URL Query Parameters → Building URLs](/frontend/orchestr/url-query-params#building-urls-with-entityqueryurl).
 
 ::tip
 Pagination controls usually want anchor semantics (right-click → open in new tab, no JS needed for SSR), so pass an href-builder rather than an imperative `router.push`. The Laioutr [`Pagination`](/laioutr-ui/ui-kit/form/pagination) component takes an `href-template` prop for this:
@@ -118,10 +118,38 @@ Pagination controls usually want anchor semantics (right-click → open in new t
   :total="products.pagination.total"
   :items-per-page="products.pagination.limit"
   :page="products.pagination.current"
-  :href-template="({ page }) => (products ? buildQueryUrl(products, { page }) : '/')"
+  :href-template="({ page }) => (products ? entityQueryUrl(products, { page }) : '/')"
 />
 ```
 ::
+
+## When the list is empty
+
+::since-version{version="0.103.0" packages="@laioutr-core/orchestr" changelog="orchestr"}
+::
+
+An empty list has more than one cause, and each one needs a different way out. `useEntityQueryControls` tells them apart:
+
+```vue
+<script setup lang="ts">
+const { emptyCase, lastPageHref, withoutFiltersHref } = useEntityQueryControls(() => props.products);
+</script>
+
+<template>
+  <NuxtLink v-if="emptyCase === 'pastEnd'" :to="lastPageHref">Go to the last page</NuxtLink>
+  <NuxtLink v-else-if="emptyCase === 'filtered'" :to="withoutFiltersHref">Remove all filters</NuxtLink>
+  <p v-else-if="emptyCase === 'empty'">There are no products here yet.</p>
+</template>
+```
+
+| `emptyCase` | The list | Way out |
+| --- | --- | --- |
+| `'pastEnd'` | has entities, but the page number in the URL is past the last page. | `lastPageHref` |
+| `'filtered'` | is empty, and the visitor set filters of this query. | `withoutFiltersHref` |
+| `'empty'` | is empty, and the visitor set no filter. A filter that the query itself fixes does not count. | |
+| `undefined` | has entities on this page, or its query failed. | |
+
+A failed query also reads as an empty list. `emptyCase` stays `undefined` for it, so an outage does not tell the visitor that nothing matches. The composable trusts the total that the query handler reports.
 
 ## Worked example
 
@@ -145,7 +173,7 @@ export const definition = defineBlock({
 </script>
 
 <script setup lang="ts">
-import { buildQueryUrl, computed, definitionToProps, useRouter } from '#imports';
+import { entityQueryUrl, computed, definitionToProps, useRouter } from '#imports';
 import type { QueryWireRequestFilter } from '@laioutr-core/orchestr/types';
 
 const props = defineProps(definitionToProps(definition));
@@ -158,11 +186,11 @@ const activeSorting = computed(() => props.products?.sorting);
 const total = computed(() => props.products?.pagination.total ?? 0);
 
 const onSortingChange = (sort: string) => {
-  if (props.products) router.push(buildQueryUrl(props.products, { sort }));
+  if (props.products) router.push(entityQueryUrl(props.products, { sort }));
 };
 
 const onFiltersChange = (next: QueryWireRequestFilter) => {
-  if (props.products) router.push(buildQueryUrl(props.products, { resetFilters: true, addFilter: next }));
+  if (props.products) router.push(entityQueryUrl(props.products, { resetFilters: true, addFilter: next }));
 };
 </script>
 
@@ -197,7 +225,7 @@ The Laioutr UI library ships ready-made `FilterBar` and `SortModes` components t
   :::
 
   :::card{title="URL Query Parameters" to="/frontend/orchestr/url-query-params"}
-  Full reference for `buildQueryUrl` modifiers and URL mapping.
+  Full reference for `entityQueryUrl` modifiers and URL mapping.
   :::
 
   :::card{title="Queries" to="/frontend/orchestr/queries"}

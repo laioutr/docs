@@ -8,7 +8,7 @@ seo:
   description: Detailed technical documentation of Laioutr's Orchestr API wire format and data structures
 sitemap:
   loc: /frontend/orchestr/wire-format
-  lastmod: 2026-04-08
+  lastmod: 2026-12-25
   changefreq: monthly
   priority: 1.0
 
@@ -111,7 +111,7 @@ The `pagination` of a query or a link names a page or an offset, never both:
 
 The server refuses a request with status 400 when a `pagination` names both `page` and `offset`, or when `page` is not a whole number from 1.
 
-The Orchestr client sends page numbers: the page layer for the page in the URL, and `useOrchestrQueryState` when a visitor loads more. The server applies the limit of the token, so a page in the URL reads the same entities on the server and in the client, whatever that limit is. Other callers can keep sending offsets.
+The Orchestr client sends page numbers: the page layer for the page in the URL, and `useEntityQueryControls` when a visitor loads more. The server applies the limit of the token, so a page in the URL reads the same entities on the server and in the client, whatever that limit is. Other callers can keep sending offsets.
 
 A handler gets `{ offset, limit, page }` for both forms. See [Handler arguments](/frontend/orchestr/queries#handler-arguments).
 

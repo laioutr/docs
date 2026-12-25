@@ -6,7 +6,7 @@ seo:
   description: Map raw backend errors into canonical Laioutr errors so the storefront UI can render them with no connector-specific code.
 sitemap:
   loc: /frontend/orchestr/recipes/translating-vendor-errors
-  lastmod: 2026-05-05
+  lastmod: 2026-12-25
   changefreq: monthly
   priority: 0.9
 
@@ -186,11 +186,11 @@ A connected component then uses `try`/`catch` around `mutateAsync` (the idiom sh
 
 ```vue [components/ConnectedProductTileBasic.vue]
 <script setup lang="ts">
-import { useMutationAction, useToasterStore } from '#imports';
+import { useActionMutation, useToasterStore } from '#imports';
 import { CartAddItemsAction, ProductNotFoundError } from '@laioutr-core/canonical-types/ecommerce';
 import { isCanonicalError } from '~/utils/canonical-error';
 
-const addToCartMutation = useMutationAction(CartAddItemsAction);
+const addToCartMutation = useActionMutation(CartAddItemsAction);
 const toaster = useToasterStore();
 
 const addToCart = async (variantId: string) => {

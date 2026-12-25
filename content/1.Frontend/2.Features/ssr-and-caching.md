@@ -6,7 +6,7 @@ seo:
   description: How the Laioutr frontend uses SSR, how to enable CDN caching with route rules, and how to handle multi-market setups…
 sitemap:
   loc: /frontend/features/ssr-and-caching
-  lastmod: 2026-12-22
+  lastmod: 2026-12-25
   changefreq: monthly
   priority: 1.0
 changelogKeys:
@@ -73,7 +73,7 @@ Orchestr's cache operates at the **entity component level**, not at the HTTP req
 
 ## Actions and SSR
 
-When you call a server action via **useFetchAction**, the action runs **once on the server** during SSR and the result is **transferred to the client** via the serialized payload. The action does not re-execute on client hydration.
+When a component reads an action with [`useActionQuery`](/frontend/orchestr/actions#query), the action runs **once on the server** during SSR and the result is **transferred to the client** via the serialized payload. A fresh answer needs no second call on client hydration. With `server: false`, the browser calls the action after the hydration instead.
 
 ---
 
@@ -417,6 +417,7 @@ For CDN caching to work, the SSR HTML for a given URL (and locale/market) must b
 - Wrap personalized UI (cart count, wishlist, "Hello, {name}") in `<ClientOnly>` or guard it with `import.meta.client` / `onMounted`.
 - Show a **skeleton placeholder** with matching dimensions to avoid layout shift.
 - For **time-sensitive data** (stock levels, live prices), either shorten the TTL for those routes or fetch the data client-side after hydration so the cached HTML stays stable.
+- Load that data with `server: false` on [`useEntityQuery`](/frontend/orchestr/queries#running-a-query-from-a-component) or [`useActionQuery`](/frontend/orchestr/actions#query). The server render then does not run it, and the browser runs it after the hydration.
 
 ---
 
@@ -425,7 +426,7 @@ For CDN caching to work, the SSR HTML for a given URL (and locale/market) must b
 The third caching layer lives in the browser. When Orchestr returns entity data during a page load, resolved **entity components** are stored in the **client store of Orchestr**.
 
 ::warning
-Since Orchestr 0.93.0 the client store is no Pinia store. `useOrchestrStore()` returns a plain object: the Pinia API of the store (`$patch`, `$subscribe`, `$onAction`, `$state`, `storeToRefs(useOrchestrStore())`) no longer exists, and the server render hands its answers to the browser in `nuxtApp.payload.orchestr` in a private format, no longer in `nuxtApp.payload.pinia.orchestr`. See [Client store](/frontend/orchestr/client-store) for what the store offers today and the migration.
+Since Orchestr 0.93.0 the client store is no Pinia store. `useOrchestrStore()` returns a plain object: the Pinia API of the store (`$patch`, `$subscribe`, `$onAction`, `$state`, `storeToRefs(useOrchestrStore())`) no longer exists, and the server render hands its answers to the browser in `nuxtApp.payload.orchestr` in a private format, no longer in `nuxtApp.payload.pinia.orchestr`. See [Client store](/frontend/orchestr/client-store) for the composables that replace `useOrchestrStore()`, which is deprecated since 0.102.0.
 ::
 
 ### How it works

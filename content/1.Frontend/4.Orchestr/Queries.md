@@ -29,6 +29,7 @@ docsSync:
     - "@laioutr-core/orchestr@0.89.0#an-apps-server-code-can-run-another-apps-query-with-runqu"
     - "@laioutr-core/orchestr@0.72.0#a-query-field-can-request-an-entity-component-as-optional"
     - orchestr@0.100.0#useentityquery-takes-options-and-reports-more-of-its-state-a
+    - orchestr@0.102.0#three-names-complete-the-public-api-of-the-client-useentityq
 
 ---
 
@@ -112,7 +113,7 @@ The `input` schema is for query-specific parameters only (slugs, search terms). 
 | `defaultLimit` | no       | Default page size for `multi` queries. When set, `pagination` is always defined in the handler. |
 | `description`  | no       | Longer description for documentation and tooling.                                               |
 
-Set `defaultLimit` on a `multi` query that a page lists. Without it, a request with no limit has no page size: every page number reads the same entities, and `useOrchestrQueryState` gives such a query no controls to load more.
+Set `defaultLimit` on a `multi` query that a page lists. Without it, a request with no limit has no page size: every page number reads the same entities, and [`useEntityQueryControls`](/apps/app-development/loading-more-pages) gives such a query no controls to load more.
 
 ### Writing a Query Handler
 
@@ -391,11 +392,27 @@ Since Orchestr 0.100.0, a second argument takes two options:
 | `staleTime` | from the query token | Milliseconds until the answer is stale for this component. |
 | `server` | `true` | With `false`, the server render does not run the query. On the first page the browser runs it after the hydration. |
 
-Since Orchestr 0.100.0, use the auto-imported `fetchEntityQuery(query)` to run a query outside a component, for example in a route middleware or a plugin.
-
 When the answer is older than its stale time, which is the `staleTime` option or else that of the query token, `useEntityQuery` fetches it again in the background, for example when the tab becomes visible again. See [Freshness](/frontend/orchestr/freshness).
 
 To request a component that may have no app serving it, list it as `{ name: Component, optional: true }` in `components`. The answer then leaves the component out instead of failing the query, and the typed result marks it as possibly `undefined`.
+
+### Running a query outside a component
+
+::since-version{version="0.100.0" packages="@laioutr-core/orchestr" changelog="orchestr"}
+::
+
+In a route middleware, a plugin or an event handler, use the auto-imported `fetchEntityQuery(query)`:
+
+```ts
+const cart = await fetchEntityQuery({
+  id: 'cart',
+  queryName: GetCurrentCartQuery,
+  components: [CartBase],
+});
+const itemCount = cart?.entities[0]?.components.base?.totalQuantity ?? 0;
+```
+
+It reads the same [client store](/frontend/orchestr/client-store) as `useEntityQuery`: a fresh answer needs no request, and it waits for a new answer when the stored one is stale. Pass `{ force: true }` as the second argument to ask the server in any case. The promise resolves with `undefined` when the handler answers that the subject does not exist, and rejects when the request or the query as a whole fails.
 
 ## Links
 

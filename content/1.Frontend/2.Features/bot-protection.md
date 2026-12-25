@@ -3,7 +3,7 @@ title: Bot Protection
 description: Protect selected orchestr actions, such as a newsletter sign-up or a login, from bots. List the actions in the project config, install one bot-protection provider app, and handle rejected requests in the storefront.
 sitemap:
   loc: /frontend/features/bot-protection
-  lastmod: 2026-12-09
+  lastmod: 2026-12-25
   changefreq: monthly
   priority: 1
 docsSync:
@@ -42,7 +42,7 @@ The provider has a client half that attaches a proof to the request, and a serve
 
 ```mermaid
 sequenceDiagram
-  participant Section as Section (useMutationAction)
+  participant Section as Section (useActionMutation)
   participant Client as Provider adapter (browser)
   participant Server as Orchestr action route
   participant Verifier as Provider verifier (server)
@@ -127,7 +127,7 @@ A newsletter section that stays silent when the visitor cancels and asks everyon
 import { botProtectionErrorOf } from '#frontend/bot-protection';
 import { SubscribeAction } from '@laioutr-core/canonical-types/newsletter';
 
-const subscribe = useMutationAction(SubscribeAction);
+const subscribe = useActionMutation(SubscribeAction);
 const toaster = useToasterStore();
 
 const onSubmit = async (email: string) => {
@@ -160,6 +160,6 @@ A missing or rejected proof is refused under either value.
 
 ## Actions that run during server-side rendering
 
-Only a browser can produce a proof. A protected action that runs during server-side rendering, for example through `useFetchAction` or `useQueryAction` in a section's setup, is refused before a request goes out, so the provider is never asked. The caller receives an error that `botProtectionErrorOf` reports as `'rejected'`, and the server logs a warning that names the action, in every environment.
+Only a browser can produce a proof. A protected action that runs during server-side rendering, for example through `useActionQuery` in a section's setup, is refused before a request goes out, so the provider is never asked. The caller receives an error that `botProtectionErrorOf` reports as `'rejected'`, and the server logs a warning that names the action, in every environment.
 
 Protect actions that a visitor triggers, such as form submits and button clicks. An action that a page needs to render is the wrong candidate.
