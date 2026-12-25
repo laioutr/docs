@@ -14,6 +14,22 @@ sitemap:
 
 All notable changes to the **Laioutr frontend** (Nuxt based storefront, Frontend Core integration, and built in frontend features) will be documented in this file.
 
+## [0.101.0] - 2026-12-24
+
+### Minor Changes
+
+- **Breaking:** orchestr and frontend-core no longer install Pinia or Pinia Colada. A storefront no longer loads them, and its page payload carries no Pinia state.
+
+  **Breaking:** an app that uses Pinia itself, or whose playground lists `'@pinia/nuxt'`, declares `pinia` and `@pinia/nuxt` in its own dependencies. A playground that lists the module only for the devtools tab drops the entry instead.
+
+  ```ts
+  // before: frontend-core installed @pinia/nuxt for the app
+  modules: ['@laioutr-core/frontend-core', myAppModule],
+
+  // after: the app installs it itself (with `pinia` and `@pinia/nuxt` in package.json)
+  modules: ['@pinia/nuxt', '@laioutr-core/frontend-core', myAppModule],
+  ```
+
 ## [0.100.0] - 2026-12-23
 
 ### Minor Changes
