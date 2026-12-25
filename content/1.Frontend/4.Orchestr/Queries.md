@@ -7,12 +7,12 @@ seo:
   description: Queries fetch entities by input (e.g. a slug or search term). Links resolve relationships between entities (e.g.…
 sitemap:
   loc: /frontend/orchestr/queries
-  lastmod: 2026-12-09
+  lastmod: 2026-12-25
   changefreq: monthly
   priority: 1.0
 docsSync:
-  verified: 2026-12-09
-  commit: 5b6c72624fff
+  verified: 2026-12-25
+  commit: ae514bbcbe14
   sources:
     - packages/core-types/src/orchestr/queryMetaToken/defineQueryMetaToken.ts
     - packages/orchestr/src/runtime/server/lib/query/queryMeta.ts
@@ -28,6 +28,7 @@ docsSync:
     - "@laioutr-core/orchestr@0.89.0#a-query-handler-that-cannot-answer-returns-passon-as-it"
     - "@laioutr-core/orchestr@0.89.0#an-apps-server-code-can-run-another-apps-query-with-runqu"
     - "@laioutr-core/orchestr@0.72.0#a-query-field-can-request-an-entity-component-as-optional"
+    - orchestr@0.100.0#useentityquery-takes-options-and-reports-more-of-its-state-a
 
 ---
 
@@ -370,7 +371,29 @@ const { result: topicsResult } = useEntityQuery(topicsQuery);
 const blogPosts = computed(() => topicsResult.value?.entities ?? []);
 ```
 
-`useEntityQuery` returns `{ result, isPending, error, refresh }`. `result` stays `undefined` until the query has answered. While the query is `undefined`, nothing runs. The result lands in the Orchestr store like a page query's, so its entities are cached and shared, and the query runs once on the server and hydrates on the client. When the answer is older than the stale time of its query, `useEntityQuery` fetches it again in the background, for example when the tab becomes visible again. See [Freshness](/frontend/orchestr/freshness).
+`useEntityQuery` returns:
+
+| Field | Description |
+| --- | --- |
+| `result` | The entities of the query. `undefined` while the first answer is pending, when the first request itself failed, with no query, and when the handler answers that the subject does not exist. When the query fails as a whole on the server and there is no earlier answer, it is an empty set: check `status` or `error` as well. |
+| `status` | `'pending'`, `'success'` or `'error'`. It stays `'pending'` with no query, and when the subject does not exist. Since Orchestr 0.100.0. |
+| `isPending` | `true` while there is a query and it has no result and no error. |
+| `isFetching` | `true` while a request for the query runs, also one in the background. Since Orchestr 0.100.0. |
+| `error` | The error of the last request that this component started (its first load, a changed query or `refresh()`) when the request itself failed. Also the error of a query that failed as a whole on the server when there is no earlier answer. With an earlier answer, a query that fails on the server and a fetch in the background that fails keep that answer and do not set `error`. |
+| `refresh()` | Fetches the query again now, also when its answer is fresh. |
+
+While the query is `undefined`, nothing runs. The result lands in the Orchestr store like a page query's, so its entities are cached and shared, and by default the query runs once on the server and hydrates on the client.
+
+Since Orchestr 0.100.0, a second argument takes two options:
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `staleTime` | from the query token | Milliseconds until the answer is stale for this component. |
+| `server` | `true` | With `false`, the server render does not run the query. On the first page the browser runs it after the hydration. |
+
+Since Orchestr 0.100.0, use the auto-imported `fetchEntityQuery(query)` to run a query outside a component, for example in a route middleware or a plugin.
+
+When the answer is older than its stale time, which is the `staleTime` option or else that of the query token, `useEntityQuery` fetches it again in the background, for example when the tab becomes visible again. See [Freshness](/frontend/orchestr/freshness).
 
 To request a component that may have no app serving it, list it as `{ name: Component, optional: true }` in `components`. The answer then leaves the component out instead of failing the query, and the typed result marks it as possibly `undefined`.
 
