@@ -6,20 +6,24 @@ seo:
   description: Nuxt modules and their versions that the Laioutr platform installs. Check this list before adding dependencies to your…
 sitemap:
   loc: /apps/app-development/platform-dependencies
-  lastmod: 2026-12-21
+  lastmod: 2026-12-25
   changefreq: monthly
   priority: 1.0
 docsSync:
-  verified: 2026-12-21
-  commit: 6b3e04437d38
+  verified: 2026-12-25
+  commit: ae514bbcbe14
   sources:
     - packages/frontend-core/package.json
     - packages/frontend-core/src/module.ts
+    - packages/orchestr/package.json
+    - packages/orchestr/src/module.ts
     - pnpm-workspace.yaml
   entries:
     - frontend-core@0.98.0#frontendcore-declares-nuxt-3162-vueusecore-1310
     - frontend-core@0.99.0#breaking-frontendcore-no-longer-installs-vueusenuxt
     - frontend-core@0.99.0#nuxtjsi18n-moves-to-956-nuxtimage-to-1112-and
+    - frontend-core@0.101.0#breaking-orchestr-and-frontendcore-no-longer-install-pinia-o
+    - orchestr@0.101.0#breaking-orchestr-and-frontendcore-no-longer-install-pinia-o
 
 ---
 
@@ -30,7 +34,7 @@ The platform runs on **Nuxt 3.16.2**.
 ::caution
 Nuxt can only load one version of any given module. If your app calls `installModule('@nuxt/image')` while frontend-core already registered `@nuxt/image@1.x`, Nuxt silently skips the second registration. But if your app's `node_modules` resolves a different major version (e.g. `@nuxt/image@2.x`), the version that loads first wins and every other app in the project gets that version instead of the one it expects. The `@nuxt/image` 2.x API is not backwards-compatible with 1.x, so other Laioutr apps will break at runtime.
 
-Do not install your own version of any module listed below. If you need a feature from a newer release, coordinate with the platform team first.
+Do not install your own version of any module in the tables below. If you need a feature from a newer release, coordinate with the platform team first.
 ::
 
 ## Installed by Frontend Core
@@ -41,9 +45,6 @@ These modules are installed by `@laioutr-core/frontend-core`, which is present i
 |---|---|
 | `@nuxt/image` | 1.11.2 |
 | `@nuxtjs/i18n` | 9.5.6 |
-| `@nuxtjs/robots` | ^5.4.0 |
-| `@pinia/nuxt` | 0.11.0 |
-| `@pinia/colada-nuxt` | 0.2.1 |
 
 ### VueUse functions are not auto-imported
 
@@ -64,6 +65,42 @@ const now = useNow();
 
 `@vueuse/core` is still installed in every project, see [Other runtime libraries](#other-runtime-libraries). Frontend Core does not install `@vueuse/router` any more. If your app imports from it, add it to your own `package.json`.
 
+### Pinia is no longer installed
+
+::warning
+**Breaking in 0.101.0.** Frontend Core and Orchestr no longer install Pinia or Pinia Colada. An app or storefront that uses Pinia itself must now install it.
+::
+
+Up to version 0.100.1, every Laioutr project had `@pinia/nuxt` and `@pinia/colada-nuxt`. If your app defines or reads a Pinia store, add `pinia` and `@pinia/nuxt` to the `dependencies` of its own `package.json`, and install the module in the `setup` of your app's module:
+
+```ts [src/module.ts]
+import { defineNuxtModule, installModule } from '@nuxt/kit';
+
+export default defineNuxtModule({
+  async setup() {
+    await installModule('@pinia/nuxt');
+  },
+});
+```
+
+Call it on every build, not only when `nuxt.options._prepare` is set. The Nuxt config of a project that Laioutr builds is generated, so your app cannot rely on an entry there.
+
+In a playground, or in a storefront whose Nuxt config you maintain yourself, you can list the module instead:
+
+```ts [nuxt.config.ts]
+export default defineNuxtConfig({
+  // Before: Frontend Core installed @pinia/nuxt
+  // modules: ['@laioutr-core/frontend-core', myAppModule],
+
+  // After
+  modules: ['@pinia/nuxt', '@laioutr-core/frontend-core', myAppModule],
+});
+```
+
+The last versions the platform installed were `pinia` 3.0.2 and `@pinia/nuxt` 0.11.0. If your playground lists `@pinia/nuxt` only for its devtools tab, remove the entry instead.
+
+The composables of Orchestr do not need Pinia. See [Actions](/frontend/orchestr/actions#deprecated-composables) for what changed when they moved off Pinia Colada.
+
 ## Installed by the UI packages
 
 Projects that use the Laioutr UI kit (most projects) get these additional modules through `@laioutr-core/ui-kit` and `@laioutr-core/ui`:
@@ -82,8 +119,6 @@ The Nuxt modules above pull in these libraries, so they are available at runtime
 
 | Package | Version |
 |---|---|
-| `pinia` | 3.0.2 |
-| `@pinia/colada` | 0.17.1 |
 | `@vueuse/core` | 13.1.0 |
 | `zod` | 3.25.61 |
 
@@ -97,10 +132,9 @@ Since version 0.98.0, `@laioutr-core/frontend-core` declares the toolchain it is
 |---|---|
 | `nuxt` | 3.16.2 |
 | `@vueuse/core` | 13.1.0 |
-| `pinia` | 3.0.2 |
 | `typescript` | ^5.7.2 |
 
-When a project installs another version of one of them, pnpm warns, and npm refuses to install unless `legacy-peer-deps` is set. Under pnpm, frontend-core uses the project's own `@vueuse/core` and `pinia`.
+When a project installs another version of one of them, pnpm warns, and npm refuses to install unless `legacy-peer-deps` is set. Under pnpm, frontend-core uses the project's own `@vueuse/core`. Versions 0.98.0 to 0.100.1 also declared `pinia`.
 
 ## Structuring your `package.json`
 
@@ -135,10 +169,7 @@ The [App Starter](https://github.com/laioutr/app-starter) shows the recommended 
 {
   "devDependencies": {
     "nuxt": "3.16.2",
-    "@pinia/colada": "0.17.1",
-    "@pinia/colada-nuxt": "0.2.1",
-    "@vueuse/core": "13.1.0",
-    "pinia": "3.0.2"
+    "@vueuse/core": "13.1.0"
   }
 }
 ```
