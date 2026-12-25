@@ -61,7 +61,7 @@ directly, with your app's settings.
 | --- | --- |
 | An import, an export or a sync that takes minutes | A task. For longer work, a durable task that runs one task per page or batch. |
 | Work on a schedule that needs your app's code and settings | A task with `on.cron`. |
-| Work that a webhook or another system starts, and that must not get lost | A route of your app that checks the caller and calls `emitTaskEvent()` or `startTask()`. |
+| Work that a webhook or another system starts, and that must not get lost | An [incoming webhook](/apps/app-development/incoming-webhooks) on Laioutr Cloud, or a route of your app that checks the caller and calls `emitTaskEvent()` or `startTask()`. |
 | A process that waits for another system, such as an export becoming ready | A durable task with `ctx.waitForEvent()`. |
 
 Use something else for:
@@ -218,6 +218,7 @@ store a large result elsewhere and return a reference. A task may return nothing
 
 A task has no request. Code it calls must not need one.
 
+- `trackServerAnalytics()` works. A task can report an analytics event such as a purchase. A listener of the analytics hook then gets no request event.
 - `useRuntimeConfig()` and `useStorage()` work. `useRuntimeConfig()` gives the environment's values; an app setting
   with values per market gives its base value.
 - `useEvent()` throws, so code that needs the request does not work in a task: reading a cookie or a header, the
@@ -237,6 +238,7 @@ A task has no request. Code it calls must not need one.
 | `ctx.log.info`, `.warn`, `.error` | yes | yes | `(message, fields?)`. A line in the run's log. `fields` holds strings, numbers and booleans. See [Logs and traces](#logs-and-traces). |
 | `ctx.idempotencyKey` | yes | yes | The same for every attempt of one run. Send it with a write to another system, so a retried attempt does not write twice. |
 | `ctx.attempt` | yes | yes | 1 for the first attempt. |
+| `ctx.trigger` | yes | yes | What started the run: `{ type: 'event', name, id }`, `{ type: 'cron', expression }` or `{ type: 'manual' }`. The same for every attempt. A direct run and a child run are `manual`. |
 | `ctx.run(task, input)` | — | yes | Runs a task or a durable task as a child of this run and returns its output. A step. |
 | `ctx.sleep(duration)` | — | yes | Sleeps: `'30s'`, `'10m'`. A step. |
 | `ctx.waitForEvent(name, { match?, timeout })` | — | yes | Waits for the next event of that name whose payload has the fields of `match`. Returns the payload, or `undefined` after the timeout. A step. |
@@ -391,9 +393,10 @@ payload as its input, and wakes the durable tasks that wait for it.
 - Start your event names with your app's segment, such as `media-sync.export-ready`, so they do not collide with
   another app's.
 
-An outside system reaches a task through a route of your app, which your module registers with `addServerHandler`.
-The route checks the caller and then calls `emitTaskEvent()` or `startTask()`, as in
-[Wait for an event](#wait-for-an-event).
+On Laioutr Cloud, an outside system can reach a task through an [incoming webhook](/apps/app-development/incoming-webhooks):
+you declare it, and each verified delivery becomes an event. Elsewhere, or for a sender the webhook does not fit, use a
+route of your app, which your module registers with `addServerHandler`. The route checks the caller and then calls
+`emitTaskEvent()` or `startTask()`, as in [Wait for an event](#wait-for-an-event).
 
 ### Run now
 
@@ -526,7 +529,7 @@ What it does:
 - An error thrown in `run` is thrown to the test. There are no retries.
 - `ctx.signal` never aborts, and `ctx.idempotencyKey` is `test-run-<task id>`.
 
-Options: `attempt` sets `ctx.attempt` (default 1), `events` holds the payloads per event name, and `now` is the start
+Options: `attempt` sets `ctx.attempt` (default 1), `trigger` sets `ctx.trigger` (default `{ type: 'manual' }`), `events` holds the payloads per event name, and `now` is the start
 of the virtual clock.
 
 The result holds `output`, `logs` (each line with its level, message, fields and invocation), `invocations`,
