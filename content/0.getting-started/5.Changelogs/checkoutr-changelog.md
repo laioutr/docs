@@ -6,13 +6,21 @@ seo:
   description: Changelog for Checkoutr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/checkoutr-changelog
-  lastmod: 2026-12-23
+  lastmod: 2026-12-24
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Checkoutr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-24]
+
+### Added
+
+- Process systems can report returns and the invoices and credit notes they issue, and withdraw one they reported by mistake, and the order page shows them.
+- Process systems receive an order's discounts both on its lines and as positions per tax rate, and pay-later payments list discounts, shipping's included, as lines of their own per tax rate.
+- When you issue a token for a process system, you can start from a template for a process system, a warehouse, accounting or customer service.
 
 ## [2026-12-23]
 

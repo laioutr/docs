@@ -6,13 +6,19 @@ seo:
   description: Changelog for Translatr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/translatr-changelog
-  lastmod: 2026-12-11
+  lastmod: 2026-12-24
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Translatr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-24]
+
+### Fixed
+
+- Translations stay current when a shop saves a text again in another markup, so unchanged texts are no longer translated and charged again.
 
 ## [2026-12-11]
 

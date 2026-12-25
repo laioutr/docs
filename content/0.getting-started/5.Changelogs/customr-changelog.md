@@ -6,7 +6,7 @@ seo:
   description: Changelog for Customr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/customr-changelog
-  lastmod: 2026-12-22
+  lastmod: 2026-12-24
   changefreq: weekly
   priority: 1.0
 
@@ -14,11 +14,13 @@ sitemap:
 
 All notable changes to **Customr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [2026-12-17]
+## [2026-12-24]
 
 ### Added
 
-- Larry and your own MCP client reach every Customr page: they find and read customer profiles with their timeline, segments and merges, work the review queue, change, publish and delete segments, run the clean-up, and change the settings and API access. People are shown by their initials, with email addresses and phone numbers masked, and every change waits for your confirmation. Exports, imports, a person's data request and issuing an API token stay on their pages.
+- A new segment can start from a prebuilt one, and where Checkoutr is used, profiles show their orders, last order and an open checkout, with prebuilt segments for repeat buyers, loyal customers, win back, newsletter without purchase and cart abandoners.
+- Larry can draft a segment from a description on the Segments page, or refine one from its page, as a new draft you check before publishing.
+- Each project can set on Rules and privacy how many days its order and open-checkout traits look back and the numbers its prebuilt segments start with.
 
 ## [2026-12-14]
 

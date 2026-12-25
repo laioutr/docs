@@ -6,13 +6,33 @@ seo:
   description: Changelog for Productr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/productr-changelog
-  lastmod: 2026-12-23
+  lastmod: 2026-12-24
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Productr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-24]
+
+### Added
+
+- The products list shows each product's price and salable stock, a product's menu takes it off the shop or shows it again, and one price can be set on several variants at once.
+- The products list shows how ready each product is for every channel and filters by a channel's ready or blocked products, a product's page says per language whether it is the base, translated or outdated, the history names who made each change, and prices count their days in the shop's own time zone.
+
+### Changed
+
+- A product created on its page, through the API or by an AI agent needs a name; imports and connected systems may still add one later.
+- A product no longer needs images to count as ready for the storefront, unless the project chooses how many it needs in the Channels settings.
+
+### Fixed
+
+- Productr's pages let you correct and delete what you create, ask before a price of zero, stock below zero or a switch to manual release, and show the true state of every channel.
+- A product without a picture now shows in the shop with a placeholder image, and its page opens.
+- Set price takes the variants you tick, Copy family copies its variants, and a channel's missing items open the field to fill.
+- The Productr admin explains refusals with the column, the value and the taken SKU, marks products the shop does not show, orders images visibly, and asks before closing a dialog with unsaved input.
+- Every Productr dialog asks before closing with what you typed or ticked, and replacing a product's cover image asks first.
 
 ## [2026-12-23]
 

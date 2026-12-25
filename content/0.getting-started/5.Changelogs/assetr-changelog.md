@@ -1,9 +1,9 @@
 ---
-title: DAM Changelog
-description: Changelog for DAM, following Keep a Changelog.
+title: Assetr Changelog
+description: Changelog for Assetr, following Keep a Changelog.
 seo:
-  title: DAM Changelog
-  description: Changelog for DAM, following Keep a Changelog.
+  title: Assetr Changelog
+  description: Changelog for Assetr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/assetr-changelog
   lastmod: 2026-12-23
@@ -12,7 +12,7 @@ sitemap:
 
 ---
 
-All notable changes to **DAM** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+All notable changes to **Assetr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [2026-12-23]
 
