@@ -6,28 +6,35 @@ seo:
   description: Understanding the basics of Orchestr actions
 sitemap:
   loc: /frontend/orchestr/actions
-  lastmod: 2026-12-18
+  lastmod: 2026-12-25
   changefreq: monthly
   priority: 1.0
 changelogKeys:
+  - useActionQuery
+  - useActionMutation
+  - defineActionToken
+  - useQueryAction
+  - useMutationAction
   - useFetchAction
 docsSync:
-  verified: 2026-12-18
-  commit: 38371a10ebc4
+  verified: 2026-12-25
+  commit: ae514bbcbe14
   sources:
+    - packages/orchestr/src/runtime/app/imports/useActionQuery.ts
+    - packages/orchestr/src/runtime/app/imports/useActionMutation.ts
+    - packages/orchestr/src/runtime/app/actionData/actionStore.ts
+    - packages/orchestr/src/runtime/app/utils/invalidator.ts
+    - packages/core-types/src/orchestr/actionToken/ActionToken.ts
     - packages/orchestr/src/runtime/app/imports/useFetchAction.ts
-    - packages/orchestr/src/runtime/shared/imports/actionErrorOf.ts
     - packages/orchestr/src/runtime/server/lib/providers/providerSelection.ts
     - packages/orchestr/src/runtime/server/lib/action/actionAvailability.ts
-    - packages/orchestr/src/runtime/app/imports/fetchAction.ts
-    - packages/orchestr/src/runtime/types/userland/ActionHandler.ts
-    - packages/core-types/src/rc/RcProviderConfig.ts
-    - packages/frontend-core/src/module.ts
   entries:
     - orchestr@0.84.0#isactionavailabletoken-tells-a-component-without-a-requ
     - orchestr@0.83.0#a-typed-error-an-action-handler-throws-reaches-the-browser-w
     - orchestr@0.80.0#provider-selection-who-does-what-projects-can-configure
     - orchestr@0.98.0#breaking-usefetchaction-types-data-as-nuxts-useas
+    - orchestr@0.100.0#breaking-actions-get-a-composable-to-read-them-and-one-to-ca
+    - frontend-core@0.100.0#breaking-actions-get-a-composable-to-read-them-and-one-to-ca
 
 ---
 
@@ -70,6 +77,32 @@ export const CustomAction = defineActionToken('my-package/newsletter/custom-acti
 ::tip
 Place token files in `src/runtime/shared/` so both server handlers and frontend code can import the same token reference. See [Runtime layout](/apps/app-development/coding-standards#runtime-layout) for the full directory convention.
 ::
+
+### Stale Time and Invalidation
+
+::since-version{version="0.100.0" packages="@laioutr-core/orchestr, @laioutr-core/core-types" changelog="orchestr"}
+::
+
+An action-token can also say how long an answer stays fresh, and which other data a successful call makes old. Both options are optional:
+
+| Option | Description |
+| --- | --- |
+| `staleTime` | Milliseconds after an answer until a read of this action with [`useActionQuery`](#query) is stale. `0`: at once. `Infinity`: never. Not set: `5000`. |
+| `invalidates.entityQueries` | The query-tokens whose answers a successful call makes old. |
+| `invalidates.actionQueries` | The action-tokens whose answers a successful call makes old. |
+
+The canonical action that removes items from the cart names the query that reads the cart:
+
+```ts [canonical-types/src/lib/ecommerce/cart/remove-items.action.ts]
+export const CartRemoveItemsAction = defineActionToken('ecommerce/cart/remove-items', {
+  // Each cart that a page or a component shows has the new contents when the call resolves.
+  invalidates: { entityQueries: [GetCurrentCartQuery] },
+  input: z.array(z.string()),
+  // ...
+});
+```
+
+The targets apply when you call the action with `useActionMutation`, `fetchAction` or the deprecated `useMutationAction`. A read with `useActionQuery`, `useQueryAction` or `useFetchAction` does not apply them. After a successful call, a named query or action read that a page or a component shows fetches again at once. It keeps its old values until the new ones arrive. Data that nothing shows only becomes stale, so its next use asks the server. A failed call makes nothing old.
 
 ## Action Handler
 
@@ -198,48 +231,117 @@ export class CustomGeneralError extends BaseError {
 
 ## Frontend Usage
 
-Actions can be called from the frontend using the `useQueryAction` or `useMutationAction` composables. These use [pinia-colada](https://pinia-colada.esm.dev/) under the hood. You can observe and react to their lifecycle using [Nuxt runtime hooks](/frontend/features/hooks#orchestr-client-hooks).
+Read an action with `useActionQuery`, and call an action that changes something with `useActionMutation`. Both are auto-imported. You can observe the calls with [Nuxt runtime hooks](/frontend/features/hooks#orchestr-client-hooks).
 
 ### Query
 
-Uses pinia-colada's [`useQuery`](https://pinia-colada.esm.dev/guide/queries.html) method. You will have access to typed data through the `data` property. All other properties from the pinia-colada's `useQuery` method are available as well. You can pass a second argument to pass typed input to the action.
+::since-version{version="0.100.0" packages="@laioutr-core/orchestr" changelog="orchestr"}
+::
 
-Queries are executed immediately when the component is mounted or when the input changes.
+`useActionQuery(token, input, options)` reads an action as reactive data. The input can be a value, a ref or a getter. When it changes, the composable calls the action for the new input.
 
-```typescript [app/get-customer-orders.ts] twoslash
-import { useQueryActionMock as useQueryAction } from '@laioutr-core/orchestr/types';
-// ---cut---
-import { AddressGetAllAction } from '@laioutr-core/canonical-types/ecommerce';
+The booking section of the calendar app reads the free times of the month the visitor looks at, and only once a service is chosen:
 
-// Hover over `data` to see the type of the data
-const { data, isLoading } = useQueryAction(AddressGetAllAction);
+```ts [app-calendar/src/runtime/app/sections/BookingFlow.vue]
+const slotsQuery = useActionQuery(
+  CalendarSlotsAction,
+  () => {
+    const span = monthSpan(shownMonth.value);
+    // The month the customer looks at, from today on: earlier days have no free times to ask for.
+    return { serviceId: service.value?.id ?? '', from: span.from < today.value ? today.value : span.from, to: span.to };
+  },
+  { enabled: () => inBrowser.value && !!service.value && (step.value === 'time' || step.value === 'details') }
+);
+const slotsUnavailable = computed(() => !!slotsQuery.error.value || slotsQuery.data.value?.available === false);
 ```
+
+It returns:
+
+| Field | Description |
+| --- | --- |
+| `data` | The answer for the current input. While the current input has no answer yet, the answer shown last. `undefined` before the first answer. |
+| `status` | `'pending'`, `'success'` or `'error'`, for the current input. |
+| `isFetching` | `true` while a request for the current input runs, also one in the background. |
+| `error` | The error of the last request for the current input, until a later answer comes. |
+| `refresh()` | Calls the action again now, also when the answer is fresh. Never rejects. |
+
+An error never throws, also not in the server render: check `error`. A failed request keeps the earlier `data`.
+
+The options:
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `enabled` | `true` | A boolean, ref or getter. While it is `false`, the composable sends no request by itself and the data shown last stays. `refresh()` still calls the action. |
+| `staleTime` | from the token | Milliseconds until the answer is stale for this component. |
+| `refetchOnFocus` | `true` | Fetch a stale answer again when the visitor comes back to the tab. |
+| `refetchOnReconnect` | `true` | Fetch a stale answer again when the browser is online again. |
+| `server` | `true` | With `false`, the server render does not call the action, and the browser calls it after the hydration. |
+| `app` | | The [app whose handler answers](#naming-the-app-per-call). |
+
+Components that read the same token, input and app share one answer and one request. In a component, the server render calls the action and hands the answer to the browser, so the hydration needs no request for a fresh answer.
+
+A stale answer stays on the screen. The browser fetches it again in the background when the visitor comes back to the tab, when the browser is online again, and when another component starts to read it.
+
+::warning
+The server render puts the answer into the HTML of the page. For an action whose answer belongs to one visitor, such as their account, pass `server: false` on every page that a shared cache may store. See [SSR and Caching](/frontend/features/ssr-and-caching#handling-personalized-and-time-sensitive-content).
+::
 
 ### Mutation
 
-Uses pinia-colada's [`useMutation`](https://pinia-colada.esm.dev/guide/mutations.html) method.
+::since-version{version="0.100.0" packages="@laioutr-core/orchestr" changelog="orchestr"}
+::
 
-Mutations are preferred over queries when you want to execute an action on an event like a button click.
+Use `useActionMutation(token, options)` to call an action on an event, such as a button click or a submitted form.
 
-```vue [app/components/newsletter-form.vue] twoslash
+```vue [app/components/newsletter-form.vue]
 <script setup lang="ts">
-import { ref } from 'vue';
-import { useMutationActionMock as useMutationAction } from '@laioutr-core/orchestr/types';
-// ---cut---
 import { SubscribeAction } from '@laioutr-core/canonical-types/newsletter';
 
-const { mutate: subscribeNewsletter, isLoading } = useMutationAction(SubscribeAction);
-const email = ref('')
+const { mutate: subscribeNewsletter, isPending } = useActionMutation(SubscribeAction);
+const email = ref('');
 </script>
 
 <template>
   <form @submit.prevent="subscribeNewsletter({ email })">
     <input v-model="email" />
-    <button :disabled="isLoading">
+    <button :disabled="isPending">
       Subscribe to newsletter
     </button>
   </form>
 </template>
+```
+
+It returns:
+
+| Field | Description |
+| --- | --- |
+| `mutateAsync(input)` | Calls the action and resolves with its output. Rejects with the error of the action. |
+| `mutate(input)` | The same call without a promise. It never rejects: the error is in `error`. |
+| `status` | `'idle'`, `'pending'`, `'success'` or `'error'`, of the last call. |
+| `isPending` | `true` while the last call runs. |
+| `data`, `error` | The output or the error of the last call, `undefined` until there is one. |
+| `reset()` | Goes back to `idle`. A call that still runs no longer changes the state. |
+
+`mutateAsync` resolves, and `isPending` ends, when the action has answered and everything the call [makes old](#stale-time-and-invalidation) and a page or a component shows has settled. A cart that the page or a component with `useEntityQuery` shows is therefore up to date when `await mutateAsync(...)` returns. When one of those fetches fails, the call still resolves, because the action itself succeeded.
+
+#### Add targets for one call
+
+The `invalidates` option adds targets to those of the token. It takes an object, or a function that gets the input and the output of the call:
+
+```ts
+const { mutateAsync } = useActionMutation(CartAddItemsAction, {
+  invalidates: { actionQueries: [{ token: CustomerGetCurrentAction }] },
+});
+```
+
+An action target is `{ token, input, app }` or `'all'`. Leave out `input` to reach every input of the token, and `app` to reach every app. A target for entity queries is `{ token }`, `{ queryId }`, `{ entity: { entityType, id } }` for every query whose answer holds this entity, or `'all'`.
+
+#### Make action reads old from other code
+
+`invalidateActionQueries(target)` does the same from any code that has the Nuxt app context. It resolves when the reads that a component shows have settled, and it never rejects. Without a target it reaches every action read.
+
+```ts
+await invalidateActionQueries({ token: CustomerGetCurrentAction });
 ```
 
 ### Typed Errors
@@ -247,7 +349,7 @@ const email = ref('')
 ::since-version{version="0.83.0" packages="@laioutr-core/orchestr" changelog="orchestr"}
 ::
 
-A typed error an action handler throws reaches the browser with its `code`. The auto-imported `actionErrorOf(error, ErrorClass)` checks a rejection from `fetchAction` or `useMutationAction` against that code. It returns `{ data }` with the error's data when the codes match, and `undefined` otherwise.
+A typed error an action handler throws reaches the browser with its `code`. The auto-imported `actionErrorOf(error, ErrorClass)` checks a rejection from `fetchAction` or `useActionMutation` against that code. It returns `{ data }` with the error's data when the codes match, and `undefined` otherwise.
 
 ```ts [app/utils/submit-review.ts]
 import {
@@ -278,7 +380,7 @@ The browser receives a serialized copy of the server's error, so `instanceof` ne
 
 #### fetchAction
 
-The `fetchAction` function is the bare-bone function that makes a post-request to orchestr to execute an action. It returns the decoded response or throws on error. There is no caching or other features built-in.
+The `fetchAction` function is the bare-bone function that makes a post-request to orchestr to execute an action. It returns the decoded response or throws on error. It does not cache the answer. After a successful call it fetches again what the token [makes old](#stale-time-and-invalidation), and it resolves when the data that a page or a component shows has settled.
 
 ```typescript twoslash
 import { fetchActionMock as fetchAction } from '@laioutr-core/orchestr/types';
@@ -289,23 +391,55 @@ const response = await fetchAction(SubscribeAction, {
 });
 ```
 
-#### useFetchAction
-
-The `useFetchAction` composable is a wrapper around the [`fetchAction`](#fetchaction) function. It provides the same functionality as the `fetchAction` function but uses the [`useAsyncData`](https://nuxt.com/docs/api/composables/use-async-data) composable under the hood in order to fetch data only once when running on the server.
-
-```typescript twoslash
-import { useFetchActionMock as useFetchAction } from '@laioutr-core/orchestr/types';
-import { SubscribeAction } from '@laioutr-core/canonical-types/newsletter';
-// ---cut---
-const { data, error } = await useFetchAction(SubscribeAction, {
-  email: 'test@example.com'
-});
-```
-
-`data` and `error` hold Nuxt's empty value until they are set, which is `null` on Nuxt 3. `data` is empty until the action answers and stays empty when the action fails, so check it before you read a field of the output.
+### Deprecated Composables
 
 ::warning
-**Breaking in orchestr 0.98.0.** `useFetchAction` types `data` as `useAsyncData` does. Before, the type said the output was always there, and TypeScript now reports code that reads `data.value` without a check.
+**Breaking in Orchestr 0.100.0.** `useQueryAction`, `useMutationAction` and `useFetchAction` are deprecated and no longer use Pinia Colada or `useAsyncData`. They run on the new composables and return fewer fields. `useQueryAction` and `useMutationAction` also take fewer options.
+::
+
+| Deprecated | Use | What the old name still takes and returns |
+| --- | --- | --- |
+| `useQueryAction` | [`useActionQuery`](#query) | Options `app` and `enabled`. Returns `data`, `error`, `status`, `asyncStatus`, `isLoading`, `isPending`, `refetch()` and `refresh()`. |
+| `useMutationAction` | [`useActionMutation`](#mutation) | Option `app`. Returns `mutate`, `mutateAsync`, `reset`, `status`, `asyncStatus`, `isLoading`, `data` and `error`. |
+| `useFetchAction` | [`useActionQuery`](#query) | Option `app`. Returns `data`, `error`, `status`, `pending`, `refresh()` and `execute()`. |
+
+A call of `useQueryAction` that passes an option of `useActionQuery`, such as `staleTime`, moves to the new name:
+
+```ts
+// Before
+const { data } = useQueryAction(SearchOrders, input, { staleTime: 60_000 });
+
+// After
+const { data } = useActionQuery(SearchOrders, input, { staleTime: 60_000 });
+```
+
+The callbacks `onMutate`, `onSuccess`, `onError` and `onSettled` of `useMutationAction` no longer exist, also not in `useActionMutation`. Await `mutateAsync` in a `try`/`catch`, or use the [runtime hooks](/frontend/features/hooks#orchestr-client-hooks).
+
+Some fields have another name or meaning in the new composables:
+
+- `isLoading` of `useQueryAction` is `isFetching` in `useActionQuery`, and `isLoading` of `useMutationAction` is `isPending` in `useActionMutation`.
+- `refetch()` of `useQueryAction` is `refresh()` in `useActionQuery`. The old `refresh()` calls the action only when its answer is stale.
+- `status` of `useMutationAction` is `'pending'` before the first call. In `useActionMutation` it is `'idle'`.
+- `error` is `null` without an error in the old composables, and `undefined` in the new ones.
+
+#### useFetchAction
+
+You can still `await` this composable. The promise resolves when the first call has settled, and it never rejects.
+
+```ts
+import { AddressGetAllAction } from '@laioutr-core/canonical-types/ecommerce';
+
+const { data, error } = await useFetchAction(AddressGetAllAction, undefined);
+```
+
+::warning
+`useFetchAction` and `useQueryAction` now read like `useActionQuery`: in the browser, they call the action again when its answer is stale and the visitor comes back to the tab or the browser is online again. Use them for actions that only read. An action that changes something, such as a newsletter subscription, belongs in `useActionMutation` or `fetchAction`.
+::
+
+`data` and `error` are `null` until they are set, and both are read-only. The `clear()` method of `useAsyncData` no longer exists. `useActionQuery` has no writable `data` and no `clear()` either: keep a `ref` of your own for a value that you change, and call `refresh()` to get a new answer. `data` is empty until the action answers and stays empty when the action fails, so check it before you read a field of the output.
+
+::warning
+**Breaking in orchestr 0.98.0.** `useFetchAction` types `data` as empty until the action answers. Before, the type said the output was always there, and TypeScript now reports code that reads `data.value` without a check.
 
 ```ts
 // Before
@@ -390,14 +524,14 @@ An exact key beats a namespace, and a longer namespace beats a shorter one. Here
 
 ### Naming the App per Call
 
-`fetchAction` takes `{ app }` as its third argument, and `useMutationAction` and `useQueryAction` take `app` in their options. The call then runs that app's handler. When the app has no handler for the action, Orchestr picks the handler as it would without `app`. A call that names an app never switches an action that is off back on.
+`fetchAction` takes `{ app }` as its third argument, and `useActionMutation` and `useActionQuery` take `app` in their options. The call then runs that app's handler. When the app has no handler for the action, Orchestr picks the handler as it would without `app`. A call that names an app never switches an action that is off back on.
 
 ```ts [app/composables/subscribe.ts]
 import { SubscribeAction } from '@laioutr-core/canonical-types/newsletter';
 
 await fetchAction(SubscribeAction, { email: 'jane@example.com' }, { app: 'my-crm-package' });
 
-const { mutate } = useMutationAction(SubscribeAction, { app: 'my-crm-package' });
+const { mutate } = useActionMutation(SubscribeAction, { app: 'my-crm-package' });
 ```
 
 ## Files in Action Input
@@ -434,7 +568,7 @@ import { SubmitJobApplicationAction } from '../../shared/tokens/forms/job-applic
 
 const email = ref('');
 const resume = ref<File>();
-const { mutateAsync, isLoading } = useMutationAction(SubmitJobApplicationAction);
+const { mutateAsync, isPending } = useActionMutation(SubmitJobApplicationAction);
 
 const pickResume = (event: Event) => {
   resume.value = (event.target as HTMLInputElement).files?.[0];
@@ -445,7 +579,7 @@ const pickResume = (event: Event) => {
   <form @submit.prevent="mutateAsync({ email, resume: resume! })">
     <input v-model="email" type="email" />
     <input type="file" accept="application/pdf" @change="pickResume" />
-    <button :disabled="isLoading">Apply</button>
+    <button :disabled="isPending">Apply</button>
   </form>
 </template>
 ```

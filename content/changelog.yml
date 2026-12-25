@@ -591,7 +591,93 @@ startTask:
       `durableTask()` on the orchestr chain and start it from server code with
       `startTask()`.
 
+useActionQuery:
+  - version: 0.100.0
+    type: added
+    changelog: orchestr
+    note: >-
+      New. Reads an action as reactive data. It replaces `useQueryAction` and
+      `useFetchAction`. See [Query](/frontend/orchestr/actions#query).
+
+useActionMutation:
+  - version: 0.100.0
+    type: added
+    changelog: orchestr
+    note: >-
+      New. Calls an action from a component. It replaces `useMutationAction`. See
+      [Mutation](/frontend/orchestr/actions#mutation).
+
+defineActionToken:
+  - version: 0.100.0
+    type: added
+    changelog: orchestr
+    note: >-
+      New options `staleTime` and `invalidates`: how long a read of the action
+      stays fresh, and what a successful call makes old. See
+      [Stale Time and Invalidation](/frontend/orchestr/actions#stale-time-and-invalidation).
+
+useQueryAction:
+  - version: 0.100.0
+    type: deprecated
+    breaking: true
+    changelog: orchestr
+    note: >-
+      Deprecated: use `useActionQuery`. It no longer uses Pinia Colada. It takes
+      only the options `app` and `enabled`, and fewer fields come back. See
+      [Deprecated Composables](/frontend/orchestr/actions#deprecated-composables).
+    migration: |
+      Move a call that passes `staleTime` to `useActionQuery`.
+
+      ```ts
+      // Before
+      const { data } = useQueryAction(SearchOrders, input, { staleTime: 60_000 });
+
+      // After
+      const { data } = useActionQuery(SearchOrders, input, { staleTime: 60_000 });
+      ```
+
+useMutationAction:
+  - version: 0.100.0
+    type: deprecated
+    breaking: true
+    changelog: orchestr
+    note: >-
+      Deprecated: use `useActionMutation`. It no longer uses Pinia Colada. It
+      takes only the option `app`, and fewer fields come back. See
+      [Deprecated Composables](/frontend/orchestr/actions#deprecated-composables).
+    migration: |
+      Move the call to `useActionMutation`, and read `isPending` in place of
+      `isLoading`. The callbacks `onMutate`, `onSuccess`, `onError` and
+      `onSettled` no longer exist: await `mutateAsync` in a `try`/`catch`.
+
+      ```ts
+      // Before
+      const { mutate, isLoading } = useMutationAction(SubscribeAction);
+
+      // After
+      const { mutate, isPending } = useActionMutation(SubscribeAction);
+      ```
+
 useFetchAction:
+  - version: 0.100.0
+    type: deprecated
+    breaking: true
+    changelog: orchestr
+    note: >-
+      Deprecated: use `useActionQuery`. It no longer returns `AsyncData`: `data`,
+      `error`, `status` and `pending` are read-only, and `clear()` is gone.
+    migration: |
+      Move code that reads an action to `useActionQuery`. It returns no promise,
+      and `data` is `undefined` until the action answers. Call an action that
+      changes something with `useActionMutation` or `fetchAction`.
+
+      ```ts
+      // Before
+      const { data } = await useFetchAction(AddressGetAllAction, undefined);
+
+      // After
+      const { data } = useActionQuery(AddressGetAllAction);
+      ```
   - version: 0.98.0
     type: changed
     breaking: true
