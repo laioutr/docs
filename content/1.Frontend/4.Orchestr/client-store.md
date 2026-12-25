@@ -57,6 +57,7 @@ The store exists once for each Nuxt app: once for each server render, and once i
 | Run a query in a middleware, a plugin or an event handler | [`fetchEntityQuery`](/frontend/orchestr/queries#running-a-query-outside-a-component) |
 | Load more pages of a query prop, or link to them | [`useEntityQueryControls`](/apps/app-development/loading-more-pages) |
 | Build the URL of a query with another page, sorting or filter | [`entityQueryUrl`](/frontend/orchestr/url-query-params#building-urls-with-entityqueryurl) |
+| Read the entity that the page is about | [`usePageSubject`](/frontend/features/pagetypes#read-the-page-subject-in-an-app) |
 | Read an entity that some query already loaded | [`useEntityCache`](#read-stored-entities-with-useentitycache) |
 | Load a part of the query behind a query prop yourself | [`entityQueryOf`](#the-query-behind-a-prop-with-entityqueryof) |
 | Fetch data again after something changed | [`invalidateEntityQueries`](#invalidating-results) |
@@ -185,6 +186,7 @@ A query whose answer belongs to one visitor (a cart, a customer) must not run in
 | `useOrchestrStore().invalidateQuery(id)` | `invalidateEntityQueries({ queryId: id })` |
 | `useOrchestrStore().invalidateAllQueries()`, `invalidateOrchestrQueries()` | `invalidateEntityQueries()` and `invalidateActionQueries()` |
 | `useOrchestrStore().entities` and `.links`, `useOrchestrEntities()` | `useEntityCache()` |
+| `useOrchestrStore().getSubjectNotFound(query)` | [`usePageSubject()`](/frontend/features/pagetypes#read-the-page-subject-in-an-app) |
 | `useOrchestrQueryState` | `useEntityQueryControls` |
 | `buildQueryUrl`, `navigateQuery` | `entityQueryUrl` |
 

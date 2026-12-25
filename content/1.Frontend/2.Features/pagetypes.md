@@ -6,7 +6,7 @@ seo:
   description: Page types define the kinds of pages customers can add in Studio (Home, Product Detail, Landing Page, etc.) and…
 sitemap:
   loc: /frontend/features/pagetypes
-  lastmod: 2026-04-08
+  lastmod: 2026-12-25
   changefreq: monthly
   priority: 1
 ---
@@ -110,6 +110,37 @@ Known limits:
 - A page whose subject query has no alias — created outside the page type's `requiredQueries` — keeps status 200.
 - A subject query that no section, block or SEO field uses is not executed, so its page keeps status 200.
 - A subject query that fails with an error keeps status 200.
+
+#### Read the page subject in an app
+
+::since-version{version="0.104.0" packages="@laioutr-core/frontend-core" changelog="frontend"}
+::
+
+A plugin that writes structured data, a layout or a section can need the product of the current page without a query prop of its own. The auto-imported `usePageSubject()` gives the entity the page is about:
+
+```ts [app/plugins/event-title.ts]
+export default defineNuxtPlugin(() => {
+  const { status, entity, linkedIds } = usePageSubject<{ base: { title: string } }>('Event');
+  useHead({ title: () => entity.value?.components.base?.title });
+});
+```
+
+It sends no request. `components` has each component that a query of the app loaded for the entity, so a component that no query asked for is missing. `linkedIds(linkName)` gives the ids that one link of the entity points to. The argument limits the subject to one entity type: for any other type, the status is `'none'`.
+
+| `status` | Meaning |
+| --- | --- |
+| `'found'` | `entity` has the subject. It is `undefined` in every other case. |
+| `'pending'` | The query has no answer yet. |
+| `'none'` | The page has no subject: its page type marks no query, or no section, block or SEO field uses the marked query. |
+| `'notFound'` | The query handler called `notFound()`, or a resolver reported the entity as gone. |
+| `'empty'` | The query answered with no entity. |
+| `'error'` | The query failed. |
+
+The subject changes with the page. In a listener of the Nuxt hook `page:finish` it is the subject of the new page, and in a route middleware it is still that of the page the visitor leaves.
+
+::note
+The server renders a layout before the page has its answer, so the HTML of a layout has the status `'pending'`. Put markup that search engines must see into a section, or into the head with `useHead`.
+::
 
 ### `resolveFor`
 

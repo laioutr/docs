@@ -320,9 +320,20 @@ It returns:
 | `status` | `'idle'`, `'pending'`, `'success'` or `'error'`, of the last call. |
 | `isPending` | `true` while the last call runs. |
 | `data`, `error` | The output or the error of the last call, `undefined` until there is one. |
+| `pendingInputs` | The inputs of this action that still wait for their answer, from every component. See [Optimistic Changes](/frontend/orchestr/optimistic-changes#mark-what-still-waits). Since Orchestr 0.104.0. |
 | `reset()` | Goes back to `idle`. A call that still runs no longer changes the state. |
 
 `mutateAsync` resolves, and `isPending` ends, when the action has answered and everything the call [makes old](#stale-time-and-invalidation) and a page or a component shows has settled. A cart that the page or a component with `useEntityQuery` shows is therefore up to date when `await mutateAsync(...)` returns. When one of those fetches fails, the call still resolves, because the action itself succeeded.
+
+#### Show the result before the server answers
+
+With the `optimistic` option, the page shows the change at the click and goes back when the action fails. With `collect`, several quick calls become one request. [Optimistic Changes](/frontend/orchestr/optimistic-changes) describes both.
+
+```ts
+const { mutate: removeItems } = useActionMutation(CartRemoveItemsAction, {
+  optimistic: (itemIds, layer) => itemIds.forEach((itemId) => layer.removeEntity('CartItem', itemId)),
+});
+```
 
 #### Add targets for one call
 
