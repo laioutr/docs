@@ -6,26 +6,32 @@ seo:
   description: When the browser fetches the answer of a query again, and how to set the stale time of a query token.
 sitemap:
   loc: /frontend/orchestr/freshness
-  lastmod: 2026-12-10
+  lastmod: 2026-12-25
   changefreq: monthly
   priority: 0.9
 docsSync:
-  verified: 2026-12-10
-  commit: fef7dad913f8
+  verified: 2026-12-25
+  commit: ae514bbcbe14
   sources:
     - packages/core-types/src/orchestr/queryToken/QueryToken.ts
-    - packages/orchestr/src/runtime/shared/const/staleTime.ts
-    - packages/orchestr/src/runtime/app/utils/orchestrFacade.ts
+    - packages/frontend-core/src/runtime/app/lib/page/pageQueryObservers.ts
+    - packages/orchestr/src/runtime/app/actionData/actionStore.ts
     - packages/orchestr/src/runtime/app/engine/facade.ts
     - packages/orchestr/src/runtime/app/engine/engine.ts
     - packages/orchestr/src/runtime/app/imports/useEntityQuery.ts
     - packages/frontend-core/src/runtime/app/core/components/PageRenderer.vue
-    - packages/frontend-core/src/runtime/app/lib/page/pageQueryObservers.ts
+    - packages/frontend-core/src/runtime/app/lib/page/subject/useSubjectNotFound.ts
+  entries:
+    - orchestr@0.100.0#pages-and-useentityquery-keep-a-query-fresh-when-it-has-a-st
+    - frontend-core@0.100.0#pages-and-useentityquery-keep-a-query-fresh-when-it-has-a-st
 ---
+
+::since-version{version="0.100.0" packages="@laioutr-core/core-types, @laioutr-core/orchestr, @laioutr-core/frontend-core" changelog="orchestr"}
+::
 
 A visitor leaves a page open in a tab and comes back later. Or the visitor goes back to a page that the browser still has. The [client store](/frontend/orchestr/client-store) then shows the answers it got before. The **stale time** of a query decides when the browser fetches such an answer again.
 
-The stale time is the number of milliseconds from an answer until that answer is old. A query has a stale time only when its query token sets one. Without one, the browser keeps the answer and never fetches it again by itself. An old answer stays on the screen. At the next trigger, the browser fetches the query again in the background, and the new values replace the old values when they arrive. The page shows no loading state for this fetch.
+The stale time is the number of milliseconds from an answer until that answer is old. A query has a stale time only when its query token or the component that reads it sets one. Without one, the browser keeps the answer and never fetches it again by itself. An old answer stays on the screen. At the next trigger, the browser fetches the query again in the background, and the new values replace the old values when they arrive. The page shows no loading state for this fetch.
 
 ## When the browser fetches a query again
 
@@ -72,13 +78,19 @@ export const ProductStockQuery = defineQueryToken('my-app/product/stock', {
 | `Infinity` | never: the browser does not fetch the query again by itself. |
 | Not set | never, as with `Infinity`. |
 
+A component can set its own stale time with the `staleTime` option of [`useEntityQuery`](/frontend/orchestr/queries#running-a-query-from-a-component). It takes the place of the stale time of the token for this component:
+
+```ts
+const { result, status } = useEntityQuery(wire, { staleTime: 60_000 });
+```
+
 A short stale time shows newer data and sends more requests to your backend: each visitor who comes back after the stale time sends one request.
 
 ## What a fetch in the background changes
 
 - **The values change in place.** The sections keep the old values until the new answer arrives. No loading state shows.
 - **A failure keeps the old answer.** When the request fails, or a link or a component that the old answer had fails, the old answer stays on the screen. The browser writes the error to its console. The answer stays old, so the next trigger tries again. There is no retry before that.
-- **A not-found answer replaces the old answer.** When the query handler now answers that the subject does not exist, for example a product that the shop deleted while the tab was open, the sections of that query lose their data. The page does not redirect and does not show the 404 page. The next navigation to that URL does.
+- **A not-found answer replaces the old answer.** When the query handler now answers that the subject does not exist, for example a product that the shop deleted while the tab was open, the sections of that query lose their data. When the query gives the subject of the page, the page then shows what a new visit to it shows: the redirect, the replacement page or the 404 page.
 
 ## Stale time and the server cache
 
@@ -86,4 +98,12 @@ The stale time decides when the browser asks the server again. The [cache of a q
 
 ## Queries that do not stay fresh
 
-A query that your code runs with `useOrchestrStore().executeQueries()` is not fetched again by a trigger. To load fresh data for it, invalidate it and run it again, as [Invalidating results](/frontend/orchestr/client-store#invalidating-results) shows. For a query that a component shows, use `useEntityQuery`: it fetches an old answer again by itself.
+A query that your code runs with `useOrchestrStore().executeQueries()` is not fetched again by a trigger. To load fresh data for it, invalidate it and run it again, as [Invalidating results](/frontend/orchestr/client-store#invalidating-results) shows. For a query that a component shows, use `useEntityQuery`: it fetches an old answer again by itself. In a middleware, a plugin or an event handler, `fetchEntityQuery` waits for a new answer when the stored one is old.
+
+## Freshness of action reads
+
+An action that a component reads with [`useActionQuery`](/frontend/orchestr/actions#query) has a stale time too. It differs from queries in these ways:
+
+- An action is stale after 5 seconds when neither its token nor the component sets a `staleTime`.
+- The browser also fetches a stale answer again when it is online again.
+- The age of an answer includes the time from the answer to the end of the server render. The time that a page spends in a shared cache does not count. With a very short stale time, the browser can therefore call the action again right after the hydration.
