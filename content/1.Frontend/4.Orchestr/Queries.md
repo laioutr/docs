@@ -377,7 +377,7 @@ const blogPosts = computed(() => topicsResult.value?.entities ?? []);
 | Field | Description |
 | --- | --- |
 | `result` | The entities of the query. `undefined` while the first answer is pending, when the first request itself failed, with no query, and when the handler answers that the subject does not exist. When the query fails as a whole on the server and there is no earlier answer, it is an empty set: check `status` or `error` as well. |
-| `status` | `'pending'`, `'success'` or `'error'`. It stays `'pending'` with no query, and when the subject does not exist. Since Orchestr 0.100.0. |
+| `status` | `'pending'`, `'success'` or `'error'`. It stays `'pending'` with no query. When the handler answers `notFound()`, it is `'success'` with an `undefined` `result`, for example for the cart of a visitor who has none. Up to Orchestr 0.103 it stayed `'pending'` in that case. Since Orchestr 0.100.0. |
 | `isPending` | `true` while there is a query and it has no result and no error. |
 | `isFetching` | `true` while a request for the query runs, also one in the background. Since Orchestr 0.100.0. |
 | `error` | The error of the last request that this component started (its first load, a changed query or `refresh()`) when the request itself failed. Also the error of a query that failed as a whole on the server when there is no earlier answer. With an earlier answer, a query that fails on the server and a fetch in the background that fails keep that answer and do not set `error`. |
