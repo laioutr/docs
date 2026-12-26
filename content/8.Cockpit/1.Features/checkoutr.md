@@ -5,23 +5,20 @@ seo:
   title: Checkoutr | Cockpit
 sitemap:
   loc: /cockpit/features/checkoutr
-  lastmod: 2026-12-22
+  lastmod: 2026-12-26
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-22
-  commit: eb0a3c824b2d
+  verified: 2026-12-26
+  commit: 386a0f9eaea6
   sources:
-    - apps/checkoutr-api/src/plugins/larry/README.md
-    - apps/checkoutr-api/src/plugins/process-api/README.md
     - packages/checkoutr-contract/src/process.ts
+    - packages/checkoutr-contract/src/paymentRules.ts
     - packages/app-checkoutr/laioutr.manifest.json
     - apps/checkoutr-api/admin/src/messages/en.json
-    - apps/checkoutr-api/admin/src/features/orders/OrderPage.tsx
-    - apps/checkoutr-api/admin/src/features/settings/SettingsPage.tsx
+    - apps/checkoutr-api/admin/src/features/orders/ReturnsDocumentsCard.tsx
     - apps/checkoutr-api/admin/src/features/api/ApiAccessPage.tsx
     - apps/checkoutr-api/src/plugins/payments/manifest.json
-    - apps/checkoutr-api/src/plugins/shipping-table/manifest.json
     - apps/checkoutr-api/src/plugins/pricing/manifest.json
   entries:
     - checkoutr@2026-12-08#larry-and-your-own-ai-assistant-over-mcp-can-now-do-in-check
@@ -30,6 +27,13 @@ docsSync:
     - checkoutr@2026-12-11#checkout-starts-with-the-tax-classes-standard-rate-reduced-r
     - checkoutr@2026-12-14#checkout-is-called-checkoutr-again-in-the-cockpit-on-its-own
     - checkoutr@2026-12-14#your-systems-can-now-follow-when-an-order-expires-unpaid-or
+    - checkoutr@2026-12-24#process-systems-can-report-returns-and-the-invoices-and-cred
+    - checkoutr@2026-12-24#when-you-issue-a-token-for-a-process-system-you-can-start-fr
+    - checkoutr@2026-12-23#you-can-choose-which-payment-methods-the-checkout-offers-for
+    - checkoutr@2026-12-23#each-market-can-set-the-order-of-its-payment-methods-where-i
+    - checkoutr@2026-12-23#a-payment-method-can-be-shown-only-for-carts-that-meet-a-con
+    - checkoutr@2026-12-23#a-tax-class-can-now-be-taxed-at-the-buyers-billing-address-o
+    - checkoutr@2026-12-23#a-market-that-keeps-its-own-list-in-the-checkout-settings-no
 ---
 
 ## Checkoutr
@@ -68,7 +72,9 @@ Payments in production are live; every other environment takes test payments onl
 
 **Orders** lists every order of the environment with its **Payment**, **Fulfilment** and **Process system** state. Filter by **All**, **Pending payment**, **Paid**, **Not acknowledged**, **Partially fulfilled**, **Expired**, **Partially paid** or **Cancelled**. **Export** writes the newest orders under the filter, at most 5,000, into a CSV file with each buyer's name, after you confirm. The export is recorded in the audit log.
 
-An order's page shows its lines and totals, the buyer and addresses, its payments, shipping groups, tax, a withdrawal if one was declared, and a **Timeline** of everything that happened, including each order email and whether it was sent. States are derived from the payments and from the process system's reports; nobody sets them by hand.
+An order's page shows its lines and totals, the buyer and addresses, its payments, shipping groups, tax, a withdrawal if one was declared, the returns and documents its process systems reported, and a **Timeline** of everything that happened, including each order email and whether it was sent. States are derived from the payments and from the process system's reports; nobody sets them by hand.
+
+**Returns and documents** appears once a process system has reported one. It lists each **Return announced** or **Return received** with its lines and the reason, and each **Invoice** or **Credit note** with its number and, where the system sent one, its link. An entry the system withdrew stays, struck through and marked **Withdrawn**. These entries are records only: a return or a credit note gives no money back, so use **Refund** for that.
 
 Whoever may act on orders finds these buttons on the order's page. Each opens a dialog that says what will happen, and nothing moves until you confirm:
 
@@ -81,7 +87,9 @@ A refund that a payment app has not confirmed can be sent again with **Send agai
 
 ### Payments
 
-**Payments** shows, per market, which payment methods a buyer is offered, in which order, from which app, and whether each is ready. It also shows each market's **Capture timing** and the connected **Payment apps**. The page is read only: methods are brought in and activated in the payment apps, and the capture timing is set under **Settings**.
+**Payments** shows, per market, which payment methods a buyer is offered, in which order, from which app, whether each is ready and whether it is **In checkout**. A method in the checkout that has a condition is marked **where its rule allows**. The page also shows the environment's **Capture timing** and the connected **Payment apps**. The page is read only: methods are brought in and activated in the payment apps, and which of them the checkout offers, their order, their conditions and the capture timing are set under **Settings**.
+
+If a market offers none because every method chosen for it was taken off Checkoutr's list, the page says so. Choose its methods again in **Settings**.
 
 ### Apps and payment apps
 
@@ -95,15 +103,29 @@ On a payment app's page, an Owner connects the app through the provider's own pa
 
 ### Settings
 
-**Settings** holds the checkout's settings in the tabs **General**, **Payments**, **Shipping**, **Tax** and **Discounts**. Under **Settings of**, choose the environment or one of its markets. A market inherits a setting from the environment until it overrides it; a list such as the shipping methods is overridden as a whole. Each group is saved on its own. Switching to another market with unsaved changes asks you first.
+**Settings** holds the checkout's settings in the tabs **General**, **Payments**, **Shipping**, **Tax** and **Discounts**. Under **Settings of**, choose the environment or one of its markets. A market inherits a setting from the environment until it overrides it; a list such as the shipping methods is overridden as a whole. A market that keeps a list of its own says so beside it: entries you add to the environment's list later do not reach that market. Each group is saved on its own. Switching to another market with unsaved changes asks you first.
 
 - **General**: the **Checkout type**, whether a market's **Prices** include tax, **Guest checkout**, the **Order numbers** (a **Prefix** and which number leads) and the **Shop name** used in the order emails. Order emails go through the project's [Email channel](/cockpit/features/channels).
-- **Payments**: the **Capture timing**, **Immediately**, **Manually, on the order** or **At shipment**. An order keeps the timing it was placed under.
+- **Payments**: the methods the checkout offers, their order and their conditions, described under [Choose the payment methods](#choose-the-payment-methods), and the **Capture timing**, **Immediately**, **Manually, on the order** or **At shipment**. An order keeps the timing it was placed under.
 - **Shipping**: what the buyer pays when an order is split into several deliveries, what a method's free-from value is compared with, and the **Shipping methods**. Each method has a **Name**, a **Price** and **Currency**, a **Free from** value or **Never free**, what it **Carries**, the countries it **Delivers to**, a delivery estimate in working days and, if you like, a **Carrier**. Without a method that carries a line, that line cannot be ordered.
-- **Tax**: the **Tax classes**, the **Tax Basic** switch with its rates per country, and the **Registrations** (an own VAT ID or a One Stop Shop registration). The checkout starts with the classes **Standard rate**, **Reduced rate** and **Not taxable**; an environment that already stores its own classes keeps them. The first class of the list is the class of every line whose catalogue names none, so such a product is taxed at the delivery country's standard rate once Tax Basic is switched on and has a rate and a registration for that country.
+- **Tax**: the **Tax classes**, the **Tax Basic** switch with its rates per country, and the **Registrations** (an own VAT ID or a One Stop Shop registration). The checkout starts with the classes **Standard rate**, **Reduced rate** and **Not taxable**; an environment that already stores its own classes keeps them. The first class of the list is the class of every line whose catalogue names none, so such a product is taxed at the delivery country's standard rate once Tax Basic is switched on and has a rate and a registration for that country. Under **Taxed where**, a class is taxed at the **Delivery address** (the default), at the **Buyer's seat (billing address)** or in **A fixed country**, which you choose under **Country of the supply**. Use a fixed country for tickets to an event, for example.
 - **Discounts**: how discount amounts are allocated and handed on, and who calculates discounts.
 
 On **Tax** and **Discounts** you can also set a remote source: a service of your own that answers the tax of a line, or the promotions and codes of a cart. Type its https address and key, then **Test typed** to check them before you **Save source**; **Test** checks the source already held. The key is never shown again; **Replace key** and **Remove** ask for confirmation first.
+
+#### Choose the payment methods
+
+Three settings on the **Payments** tab decide what a buyer can pay with. Each can be overridden per market.
+
+| Setting | What it does | Left empty |
+| --- | --- | --- |
+| **Payment methods offered** | The checkout offers only the methods you tick, of those a payment app has ready | Every ready method is offered |
+| **Order of the payment methods** | The methods you add come first, in this order, and the other offered methods follow. The first offered method that is no wallet button is selected for the buyer, whose own choice wins. | The payment apps' order, with nothing selected |
+| **When a payment method is shown** | A method with a condition is shown only for carts the condition holds for | Each method is shown wherever it is offered |
+
+A condition compares the **Cart value**, the **Delivery country**, **Customer signed in**, the **Shipping classes of the lines** or the **Shipping methods chosen**. Offer an invoice only above a certain cart value, for example. An amount is compared in its own currency only: on a cart in another currency the condition does not hold. The delivery country is unknown until the buyer has entered an address. A condition that it is Germany does not hold until then, while a condition that it is not Germany already does.
+
+The checkout does not only hide a method. It also refuses it when it is chosen, when the order is placed and when a wallet opens.
 
 ### API and agents
 
@@ -115,10 +137,10 @@ Some things are done only on the pages: exporting orders or a buyer's data, conn
 
 ### API access
 
-**API access** is where a Developer or Owner connects the environment's process systems, such as an ERP, an order management system or a warehouse. They read paid orders and report shipments and cancellations through Checkoutr's REST API.
+**API access** is where a Developer or Owner connects the environment's process systems, such as an ERP, an order management system or a warehouse. They read paid orders and report shipments, cancellations, returns, invoices and credit notes through Checkoutr's REST API.
 
 - **Add a process system** with a name, for every market or only some. The markets are chosen once and cannot be changed later. An environment holds up to 10 process systems.
-- **Issue token** gives the system an API token with the scopes you choose and a validity of 1 to 366 days, up to 10 live tokens per system. A token that captures or refunds needs **Amount limits** in one currency, per call and per day; they cannot be changed later. The token is shown once; copy it then. The scopes and routes are described under [Process API](/checkout/process-api).
+- **Issue token** gives the system an API token with the scopes you choose and a validity of 30, 90, 180 or 365 days, up to 10 live tokens per system. A token that captures or refunds needs **Amount limits** in one currency, per call and per day; they cannot be changed later. The token is shown once; copy it then. **Start from a template** ticks the scopes for one kind of system: **Process system (ERP)**, **Warehouse and shipping**, **Accounting and reporting** or **Customer service**. You can change the scopes before you issue the token. No template includes capturing or refunding. The scopes and routes are described under [Process API](/checkout/process-api).
 - **Webhook** sets the https address that receives the webhook types you choose, signed as Standard Webhooks. **New secret** replaces the signing secret. The types and what each webhook carries are listed under [Webhooks](/checkout#webhooks).
 - The webhook deliveries are listed with their status. A delivery given up on can be sent again with **Send again**; the system may receive it twice and drops the repeat by its webhook id.
 - **Revoke** ends a token, and **Remove system** revokes all of its tokens and stops its webhook. Neither can be undone.
