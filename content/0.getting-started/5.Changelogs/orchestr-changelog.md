@@ -14,6 +14,52 @@ sitemap:
 
 All notable changes to **Orchestr** (`@laioutr-core/orchestr`), the Laioutr data-fetching and query orchestration layer, will be documented in this file.
 
+## [0.103.0] - 2026-12-25
+
+### Minor Changes
+
+- `useEntityQueryControls` says why a page of a list shows no entity, and links the way out. `emptyCase` is `'pastEnd'` when the list has entities but the page number is past its last page, `'filtered'` when the list is empty and the visitor set filters of this query, and `'empty'` otherwise. `lastPageHref` and `withoutFiltersHref` give the URL of the last page and of the query without the visitor's filters. A filter that the query itself fixes does not count as a filter of the visitor.
+
+  ```vue
+  <script setup lang="ts">
+  const { emptyCase, lastPageHref, withoutFiltersHref } = useEntityQueryControls(() => props.products);
+  </script>
+
+  <template>
+    <NuxtLink v-if="emptyCase === 'pastEnd'" :to="lastPageHref">Go to the last page</NuxtLink>
+    <NuxtLink v-else-if="emptyCase === 'filtered'" :to="withoutFiltersHref">Remove all filters</NuxtLink>
+  </template>
+  ```
+
+  **`entityQueryOf(set)`** gives a copy of the query behind a query prop, or `undefined` for a set that no query gave, such as the set of a link. A section that loads pages of its own, such as a slider that loops, gives the copy an `id` and a `pagination` of its own and loads it with `useEntityQuery` or `fetchEntityQuery`. It replaces an `inject` of the internal `pageQueriesContext` of frontend-core.
+
+## [0.102.0] - 2026-12-25
+
+### Minor Changes
+
+- **Breaking:** Three names complete the public API of the client: `useEntityQueryControls` (paging, filters and sorting of a query result), `entityQueryUrl` (the URL of a query with changed filters, sorting or page) and `useEntityCache`. A read through `useEntityCache` (`get`, `bySlug`, `linkedIds`) is tracked, so a `computed` over it updates when the entity arrives or changes, also through the link of another query.
+
+  **Deprecated names.** Each one keeps its behaviour for one more release:
+
+  | Deprecated                                    | Use                                                                                                                  |
+  | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+  | `useOrchestrQueryState`                       | `useEntityQueryControls`                                                                                             |
+  | `buildQueryUrl`, `navigateQuery`              | `entityQueryUrl`                                                                                                     |
+  | `useOrchestrEntities` (reads are not tracked) | `useEntityCache`                                                                                                     |
+  | `useOrchestrStore`                            | `useEntityQuery`, `fetchEntityQuery` or `useEntityCache`                                                             |
+  | `invalidateOrchestrQueries()`                 | `invalidateEntityQueries()` and `invalidateActionQueries()`, which keep each shown answer until its new answer comes |
+
+  `useClientEnv`, `useRenderQueryToWire`, `withoutPageParams`, `fetchTurboStream`, `errorFromUnknown`, `isErrorLike` and `isSerializedError` are internal to orchestr. They are deprecated as auto-imports and leave the auto-imports in a later release.
+
+  **Breaking:** the Nuxt app no longer provides `$buildQueryUrl` and `$navigateQuery`. Call `entityQueryUrl` instead:
+
+  ```ts
+  // before
+  const href = useNuxtApp().$buildQueryUrl(query, { page: 2 });
+  // after
+  const href = entityQueryUrl(query, { page: 2 });
+  ```
+
 ## [0.101.0] - 2026-12-24
 
 ### Minor Changes

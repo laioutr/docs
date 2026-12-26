@@ -14,6 +14,12 @@ sitemap:
 
 All notable changes to the **Laioutr frontend** (Nuxt based storefront, Frontend Core integration, and built in frontend features) will be documented in this file.
 
+## [0.102.0] - 2026-12-25
+
+### Patch Changes
+
+- A switch of the preview token or of the market or language in the Studio preview no longer shows data of the old selection while the new data loads.
+
 ## [0.101.0] - 2026-12-24
 
 ### Minor Changes
