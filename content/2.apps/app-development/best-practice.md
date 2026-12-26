@@ -6,7 +6,7 @@ seo:
   description: Best practices for developing Laioutr apps. Use Orchestr actions for client-server interactions such as form submissions, not your own server routes.
 sitemap:
   loc: /apps/app-development/best-practice
-  lastmod: 2026-12-22
+  lastmod: 2026-12-25
   changefreq: monthly
   priority: 1.0
 
@@ -73,19 +73,19 @@ Then call the action from your section or block:
 ```vue [app/sections/SectionContact.vue]
 <script setup lang="ts">
 import { ref } from 'vue';
-import { useMutationAction } from '#imports';
+import { useActionMutation } from '#imports';
 import { ContactSubmitAction } from '../../shared/tokens/contact';
 
 const email = ref('');
 const message = ref('');
-const { mutate: submitContact, isLoading } = useMutationAction(ContactSubmitAction);
+const { mutate: submitContact, isPending } = useActionMutation(ContactSubmitAction);
 </script>
 
 <template>
   <form @submit.prevent="submitContact({ email, message })">
     <input v-model="email" type="email" required />
     <textarea v-model="message" required />
-    <button :disabled="isLoading">Send</button>
+    <button :disabled="isPending">Send</button>
   </form>
 </template>
 ```

@@ -1,12 +1,12 @@
 ---
 title: Loading More Pages
-description: How a block adds the next or the previous page of its query to the list in place, with useOrchestrQueryState.
+description: How a block adds the next or the previous page of its query to the list in place, with useEntityQueryControls.
 seo:
   title: Loading More Pages
-  description: How a block adds the next or the previous page of its query to the list in place, with useOrchestrQueryState.
+  description: How a block adds the next or the previous page of its query to the list in place, with useEntityQueryControls.
 sitemap:
   loc: /apps/app-development/loading-more-pages
-  lastmod: 2026-12-09
+  lastmod: 2026-12-25
   changefreq: monthly
   priority: 0.9
 ---
@@ -14,7 +14,11 @@ sitemap:
 ::since-version{version="0.94.0" packages="@laioutr-core/orchestr, @laioutr-core/frontend-core" changelog="orchestr"}
 ::
 
-A page link replaces the list with another page. A "load more" control keeps the list and adds the next page below it. The composable `useOrchestrQueryState` gives a block the state and the controls of the list that one of its query props holds. The [Load more and Load previous blocks](#the-load-more-and-load-previous-blocks) of Laioutr UI use it.
+::note
+Up to Orchestr 0.101 the composable was called `useOrchestrQueryState`. The old name is deprecated since 0.102.0 and still works.
+::
+
+A page link replaces the list with another page. A "load more" control keeps the list and adds the next page below it. The composable `useEntityQueryControls` gives a block the state and the controls of the list that one of its query props holds. The [Load more and Load previous blocks](#the-load-more-and-load-previous-blocks) of Laioutr UI use it.
 
 This page builds on [Consuming Query Fields](/apps/app-development/consuming-query-fields), which describes the query prop itself.
 
@@ -24,7 +28,7 @@ This page builds on [Consuming Query Fields](/apps/app-development/consuming-que
 <script setup lang="ts">
 const props = defineProps<{ products?: ClientEntitySet }>();
 
-const { loadMore, hasMore, isLoadingMore, loadMoreError, nextPageHref } = useOrchestrQueryState(() => props.products);
+const { loadMore, hasMore, isLoadingMore, loadMoreError, nextPageHref } = useEntityQueryControls(() => props.products);
 </script>
 
 <template>
@@ -39,7 +43,7 @@ Bind the block to the same query as the block that shows the list. The press add
 
 Give the composable the prop as the section or the block got it, as a getter. It returns:
 
-::field-group{title="OrchestrQueryState"}
+::field-group{title="EntityQueryControls"}
   :::field{name="loadMore" type="() => Promise<void>"}
   Loads the page after the last loaded page into the list, then writes that page number to the URL with `router.replace`. The promise also resolves when the load fails: read `loadMoreError`.
   :::
@@ -67,6 +71,10 @@ Give the composable the prop as the section or the block got it, as a getter. It
   :::field{name="nextPageHref / previousPageHref" type="ComputedRef<string | undefined>"}
   The URL of the page after the last loaded page, or before the first loaded page. Undefined when the list has no such page. Read them in a template or in the setup function: they read the route of the app.
   :::
+
+  :::field{name="emptyCase, lastPageHref, withoutFiltersHref" type="ComputedRef"}
+  Why the page shows no entity, and the links out of it. See [When the list is empty](/apps/app-development/consuming-query-fields#when-the-list-is-empty). Since Orchestr 0.103.0.
+  :::
 ::
 
 ## How the list grows
@@ -81,9 +89,9 @@ A prop from a link, a single-entity prop, a text template and an entity property
 
 ## When there are no controls
 
-Then every value is `false` or `undefined`, and a load does nothing:
+Then every value of a load is `false` or `undefined`, and a load does nothing:
 
-- **The block passed a copy of the prop.** Pass the prop itself: `useOrchestrQueryState(() => props.products)`.
+- **The block passed a copy of the prop.** Pass the prop itself: `useEntityQueryControls(() => props.products)`.
 - **The query has no page size.** It needs a limit in the request (the limit of the Studio binding, or `[l]` in the URL) or a `defaultLimit` on its query token. Without either, every page number reads the same entities. See [Queries](/frontend/orchestr/queries).
 - **The offset of the query starts no page**, for example an offset of 10 with a limit of 24.
 
@@ -93,11 +101,9 @@ Render the control as a link to `nextPageHref` and call `loadMore()` on a plain 
 
 ## Content that must stay when a page loads
 
-`loadMore()` changes the page number in the URL. Content that uses the full path as a key would build again. Use `withoutPageParams(fullPath)` as the key instead: it gives the full path with no page number of any query.
+`loadMore()` changes the page number in the URL. Content that uses the full path as a key would build again. Use a key without the query string instead, such as `route.path`.
 
-```ts
-withoutPageParams('/shoes?color=red&listing[p]=3'); // '/shoes?color=red'
-```
+The auto-import `withoutPageParams` is deprecated since Orchestr 0.102.0 and leaves the auto-imports in a later release.
 
 ## The Load more and Load previous blocks
 

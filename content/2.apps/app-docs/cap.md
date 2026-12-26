@@ -6,7 +6,7 @@ seo:
   description: Developer documentation for the Laioutr Cap app package. Protect selected actions from bots with a proof of work that the storefront checks itself, without a vendor account.
 sitemap:
   loc: /apps/app-docs/cap
-  lastmod: 2026-10-23
+  lastmod: 2026-12-25
   changefreq: monthly
   priority: 1.0
 ---
@@ -75,7 +75,7 @@ In the browser, nothing loads on page load. On the first protected action, the a
 
 - **The visitor sees nothing.** The widget stays hidden, and there is no checkbox and no puzzle.
 - **Only the first protected action waits for a solve.** At the default difficulty, a solve took about 330 ms (median) on an Apple M4 Pro. Phones are not measured. After each use, the app solves the next proof in the background, so a later action does not wait.
-- **The solve is part of the action.** The app produces the proof inside the action request, so the loading state of `useMutationAction` covers the solve too.
+- **The solve is part of the action.** The app produces the proof inside the action request, so the loading state of `useActionMutation` covers the solve too.
 - A second action at the same moment waits for the next proof.
 
 On the server, the app checks each proof:

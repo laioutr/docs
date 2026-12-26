@@ -98,7 +98,9 @@ The stale time decides when the browser asks the server again. The [cache of a q
 
 ## Queries that do not stay fresh
 
-A query that your code runs with `useOrchestrStore().executeQueries()` is not fetched again by a trigger. To load fresh data for it, invalidate it and run it again, as [Invalidating results](/frontend/orchestr/client-store#invalidating-results) shows. For a query that a component shows, use `useEntityQuery`: it fetches an old answer again by itself. In a middleware, a plugin or an event handler, `fetchEntityQuery` waits for a new answer when the stored one is old.
+For a query that a component shows, use `useEntityQuery`: it fetches an old answer again by itself. In a middleware, a plugin or an event handler, `fetchEntityQuery` waits for a new answer when the stored one is old. A query that your code runs with the deprecated `useOrchestrStore().executeQueries()` is not fetched again by a trigger.
+
+When the data changed and you do not want to wait for a trigger, [invalidate the query](/frontend/orchestr/client-store#invalidating-results).
 
 ## Freshness of action reads
 

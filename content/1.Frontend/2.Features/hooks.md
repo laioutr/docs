@@ -320,7 +320,7 @@ related:
 
 Invalidate your own caches when content preview turns on or off. Fire-and-forget: there is no result slot, and a returned promise is ignored.
 
-Frontend Core already calls `refreshNuxtData()` and `invalidateOrchestrQueries()` for you, so Nuxt's own data and every stored orchestr query result are handled. Use this hook for anything else you hold — a hydrated Pinia store, a memoized CMS client.
+Frontend Core already calls `refreshNuxtData()` and drops every stored Orchestr answer for you, and fetches again what the page shows. Use this hook for anything else you hold, such as a store you hydrated yourself or a memoized CMS client.
 
 #example
 ```ts [app/plugins/preview-invalidation.ts]
@@ -694,7 +694,7 @@ family: Fetch action lifecycle
 description: Four hooks fire around every fetchAction request. finally always runs, whether the action resolved or errored.
 surface: client
 register: nuxt-plugin
-firedBy: [fetchAction, useFetchAction, useQueryAction, useMutationAction]
+firedBy: [fetchAction, useActionQuery, useActionMutation]
 diagram: fetch
 phases:
   - { phase: before, name: 'orchestr:action:fetch:before', when: Before the request is sent., payload: '{ token, input }' }
@@ -709,20 +709,20 @@ phases:
 ::hook-lifecycle
 ---
 family: Mutation action lifecycle
-description: useMutationAction fires these around the mutation.
+description: useActionMutation fires these around each request.
 surface: client
 register: nuxt-plugin
-firedBy: [useMutationAction]
+firedBy: [useActionMutation]
 diagram: mutation
 phases:
   - { phase: before, name: 'orchestr:action:mutation:before', when: Before the mutation runs., payload: '{ token, input }' }
-  - { phase: success, name: 'orchestr:action:mutation:success', when: After the mutation resolves., payload: '{ token, output, input, context }' }
-  - { phase: error, name: 'orchestr:action:mutation:error', when: After the mutation rejects., payload: '{ token, error, context }' }
-  - { phase: finally, name: 'orchestr:action:mutation:finally', when: Always, after success or error., payload: '{ token, output?, error?, input, context }' }
+  - { phase: success, name: 'orchestr:action:mutation:success', when: After the mutation resolves., payload: '{ token, output, input }' }
+  - { phase: error, name: 'orchestr:action:mutation:error', when: After the mutation rejects., payload: '{ token, error }' }
+  - { phase: finally, name: 'orchestr:action:mutation:finally', when: Always, after success or error., payload: '{ token, output?, error?, input }' }
 ---
 ::
 
-The `context` value comes from [Pinia Colada's mutation context](https://pinia-colada.esm.dev/guide/mutations.html) and is set by the `onMutate` callback.
+Since Orchestr 0.100.0 the `context` field of the payload is always `undefined`. The deprecated `useMutationAction` fires the same hooks.
 
 ```ts [app/plugins/action-error-tracking.ts]
 export default defineNuxtPlugin((nuxtApp) => {
@@ -757,7 +757,7 @@ payload:
   - { field: headers, type: 'Record<string, string>', description: 'Starts empty for each request. Add entries in place; they are sent with the request.' }
   - { field: previousError, type: unknown, description: 'The error of the first request. Set only on the retry that orchestr:action:request:retry asked for.', optional: true }
 whenItFires: Before every action request fetchAction sends, including the retry, and during server-side rendering as well as in the browser.
-firedBy: [fetchAction, useFetchAction, useQueryAction, useMutationAction]
+firedBy: [fetchAction, useActionQuery, useActionMutation]
 related:
   - { label: Bot Protection, to: /frontend/features/bot-protection }
 ---
@@ -798,7 +798,7 @@ payload:
   - { field: error, type: unknown, description: 'The error of the failed request, or the error a :prepare handler threw.' }
   - { field: result, type: '{ value: boolean | undefined }', description: 'Starts empty. Set result.value = true to send the request once more; leave it unset to let the error reach the caller.' }
 whenItFires: Once per fetchAction call, after its first request fails. Never after the retry fails.
-firedBy: [fetchAction, useFetchAction, useQueryAction, useMutationAction]
+firedBy: [fetchAction, useActionQuery, useActionMutation]
 related:
   - { label: Bot Protection, to: /frontend/features/bot-protection }
 ---
@@ -858,7 +858,7 @@ payload:
   - { field: query, type: QueryObject, description: The assembled query object — mutate directly. }
   - { field: path, type: string, description: The target path. }
   - { field: queryString, type: string, description: The serialized query string. }
-whenItFires: At the end of buildQueryUrl(), before returning the URL.
+whenItFires: At the end of entityQueryUrl(), before returning the URL.
 related:
   - { label: URL Query Parameters, to: /frontend/orchestr/url-query-params#hooks }
 ---

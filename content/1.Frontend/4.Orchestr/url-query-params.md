@@ -3,17 +3,19 @@ title: URL Query Parameters
 description: How Orchestr maps pagination, sorting, and filters to URL query parameters, and how to customize URL generation with hooks.
 sitemap:
   loc: /frontend/orchestr/url-query-params
-  lastmod: 2026-12-09
+  lastmod: 2026-12-25
 docsSync:
   verified: 2026-12-09
   commit: 5b6c72624fff
   sources:
+    - packages/orchestr/src/runtime/app/query-helpers/entityQueryUrl.ts
     - apps/cockpit/src/features/project/studio/ui/fields/Query/QueryEditModal.tsx
     - apps/cockpit/src/features/project/studio/utils/query/rootQueryRivals.ts
     - apps/cockpit/src/features/project/studio/store/projectGetters.ts
     - apps/cockpit/src/features/project/studio/errors/RootQueryNotAllowedError.ts
     - apps/cockpit/messages/en.json
   entries:
+    - orchestr@0.102.0#three-names-complete-the-public-api-of-the-client-useentityq
     - laioutr@2026-12-08#mark-a-query-as-the-main-query-of-its-page-in-studios-query-di
 ---
 
@@ -56,14 +58,14 @@ Link prefixes support the same four keys as query prefixes: pagination (`p`), li
 
 :orchestr-url{url="/product/sneaker?products[reviews][p]=3&products[reviews][s]=date:desc"}
 
-Link params are read from the URL during the wire request and forwarded to the link handler on the server. When generating URLs with `buildQueryUrl`, pass the link's entity set directly:
+Link params are read from the URL during the wire request and forwarded to the link handler on the server. When generating URLs with `entityQueryUrl`, pass the link's entity set directly:
 
 ```ts
 // Access the link's entity set from the parent entity
 const reviewsLink = productEntity.links['ecommerce/product/reviews'];
 
 // Build a URL for page 2 of reviews
-const url = buildQueryUrl(reviewsLink, { page: 2 });
+const url = entityQueryUrl(reviewsLink, { page: 2 });
 // → /product/sneaker?products[reviews][p]=2
 ```
 
@@ -135,44 +137,46 @@ When multiple accepted prefixes exist, Orchestr **normalizes** on navigation: it
 
 Page 1 is also stripped during normalization since it is the default state.
 
-## Building URLs with `buildQueryUrl`
+## Building URLs with `entityQueryUrl`
 
-The `buildQueryUrl` function builds a new URL from the current route with your modifications applied. It does not perform the navigation itself; it returns the URL string for you to pass to `router.push()` or use in a link.
+The `entityQueryUrl` function builds a new URL from the current route with your modifications applied. It does not perform the navigation itself; it returns the URL string for you to pass to `router.push()` or use in a link.
 
 ```ts
-import { buildQueryUrl } from '#imports';
-
 const query: QueryUrlIdentity = {
   urlQueryPrefix: 'products',
   urlQueryAcceptedPrefixes: ['products'],
 };
 
 // Set page
-const url = buildQueryUrl(query, { page: 3 });
+const url = entityQueryUrl(query, { page: 3 });
 // → /shoes?products[p]=3
 
 // Sort (page resets automatically)
-const url = buildQueryUrl(query, { sort: 'price:asc' });
+const url = entityQueryUrl(query, { sort: 'price:asc' });
 // → /shoes?products[s]=price:asc
 
 // Add a list filter
-const url = buildQueryUrl(query, { addFilter: { color: ['red'] } });
+const url = entityQueryUrl(query, { addFilter: { color: ['red'] } });
 // → /shoes?products[f][color]=red
 
 // Add a range filter
-const url = buildQueryUrl(query, { addFilter: { price: { min: 10, max: 50 } } });
+const url = entityQueryUrl(query, { addFilter: { price: { min: 10, max: 50 } } });
 // → /shoes?products[f][price][min]=10&products[f][price][max]=50
 
 // Remove a filter
-const url = buildQueryUrl(query, { removeFilter: 'color' });
+const url = entityQueryUrl(query, { removeFilter: 'color' });
 
 // Clear all filters
-const url = buildQueryUrl(query, { resetFilters: true });
+const url = entityQueryUrl(query, { resetFilters: true });
 ```
+
+::note
+Up to Orchestr 0.101 this function was called `buildQueryUrl`, with `navigateQuery` as a second name. Both are deprecated since 0.102.0 and still work.
+::
 
 ### Modifier reference
 
-::field-group{title="buildQueryUrl() modifiers"}
+::field-group{title="entityQueryUrl() modifiers"}
   :::field{name="page" type="number"}
   Set the page number. Page 1 is omitted from the URL.
   :::
@@ -218,7 +222,7 @@ const url = buildQueryUrl(query, { resetFilters: true });
 
 Changing the sort, limit, or filters resets the page to 1 (by removing the `p` parameter). This prevents users from landing on an empty page after narrowing results. Set `preventPageReset: true` to disable this behavior.
 
-For the typical block or section pattern (reading current state from the resolved query field and dispatching changes through `buildQueryUrl`), see [Consuming Query Fields](/apps/app-development/consuming-query-fields).
+For the typical block or section pattern (reading current state from the resolved query field and dispatching changes through `entityQueryUrl`), see [Consuming Query Fields](/apps/app-development/consuming-query-fields).
 
 ## Hooks
 
@@ -260,7 +264,7 @@ After this hook runs, `getFilters()` returns `{ gender: ['male'] }` alongside an
 
 ### `orchestr:navigate-query:build`
 
-Fires at the end of `buildQueryUrl()`, after all modifications and normalization are applied, but before the final URL string is returned. Use this hook to transform standard filters into custom URL formats (path segments, shorthand params).
+Fires at the end of `entityQueryUrl()`, after all modifications and normalization are applied, but before the final URL string is returned. Use this hook to transform standard filters into custom URL formats (path segments, shorthand params).
 
 ```ts
 'orchestr:navigate-query:build': (ctx: {
@@ -294,7 +298,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 });
 ```
 
-With both hooks registered, `buildQueryUrl(query, { addFilter: { gender: ['male'] } })` produces `/shoes/__male` instead of `/shoes?products[f][gender]=male`. When a user visits that URL, the parsed hook re-injects the gender filter from the path.
+With both hooks registered, `entityQueryUrl(query, { addFilter: { gender: ['male'] } })` produces `/shoes/__male` instead of `/shoes?products[f][gender]=male`. When a user visits that URL, the parsed hook re-injects the gender filter from the path.
 
 ### Using hooks together
 
@@ -302,7 +306,7 @@ The two hooks are complementary. The `navigate-query:build` hook transforms filt
 
 ```mermaid
 flowchart TD
-    A["User clicks filter"] --> B["buildQueryUrl()"]
+    A["User clicks filter"] --> B["entityQueryUrl()"]
     B --> C["navigate-query:build hook<br/>filter → path suffix"]
     C --> D["URL: /shoes/__male"]
     D --> E["Page loads"]
@@ -337,7 +341,7 @@ To summarize how URL parameters flow through the system:
 
 **Writing** (user action to URL):
 
-1. User interaction triggers `buildQueryUrl(query, modifiers)`
+1. User interaction triggers `entityQueryUrl(query, modifiers)`
 2. Orchestr parses the current URL and registers the query identity
 3. Normalizes params from accepted prefixes to canonical prefix
 4. Applies modifiers (page, sort, filters) with automatic page resets
