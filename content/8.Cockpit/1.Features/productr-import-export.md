@@ -5,22 +5,24 @@ seo:
   title: Productr import and export | Cockpit
 sitemap:
   loc: /cockpit/features/productr-import-export
-  lastmod: 2026-12-23
+  lastmod: 2026-12-26
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-23
-  commit: 1eadf3e3fe72
+  verified: 2026-12-26
+  commit: 386a0f9eaea6
   sources:
     - apps/pim-api/src/plugins/import-export/README.md
     - apps/pim-api/admin/src/messages/en.json
-    - packages/app-productr/laioutr.manifest.json
+    - apps/pim-api/admin/src/features/files/ImportSteps.tsx
+    - apps/pim-api/src/plugins/import-export/api/fileOperations.ts
     - apps/pim-api/src/plugins/import-export/const/vocabulary.ts
     - apps/pim-api/src/plugins/import-export/business/xlsxWriter.ts
     - apps/pim-api/src/plugins/import-export/business/xlsx.ts
     - apps/pim-api/admin/src/features/files/ExportDialog.tsx
   entries:
     - productr@2026-12-23#productr-imports-excel-workbooks-xlsx-as-it-imports-csv-file
+    - productr@2026-12-23#an-import-can-now-replace-values-someone-set-in-productr-wit
 ---
 
 ## Import and export
@@ -91,11 +93,19 @@ The import runs in the background and shows its progress. When it ends, it count
 
 - A row is compared with what the catalogue holds, and only what differs is written. The same file imported twice changes nothing the second time.
 - An empty cell leaves the value as it is. An import never removes a value.
-- Values are written as a file import, so a value a person set in Productr stays in front of it. The preview names such columns. Prices, stock, categories, the family and `enabled` are replaced.
+- Values are written as a file import, so a value a person set in Productr stays in front of it. The preview names such columns. To let the file win, see [Replace values set in Productr](#replace-values-set-in-productr). Prices, stock, categories, the family and `enabled` are replaced.
 - A row that finds no variant adds one to the product its `product_code` or `product_id` names, or creates a product in its `family` and `family_variant`.
 - SKU, GTIN and the product code find records and are never changed by an import. A row whose identifiers disagree is refused.
 - A new product takes the slugs its row names and gets one from its name in every other language. When an existing product's slug changes, its old address keeps leading to it. A slug another product holds refuses the row.
 - Two rows that say different things about the same product or variant are refused, if they are close together in the file. Rows of one product far apart are not compared: the later one wins.
+
+### Replace values set in Productr
+
+A supplier's file is right and the corrections people made in Productr are out of date. Tick **Replace values set in Productr with the file's** in the preview before you start the import. The preview is read again and names, for the rows it tries, the columns in which the file replaces such values. It is off for every new import.
+
+- A value a person set is cleared where the file says otherwise, and the file's value takes its place. From then on the product follows the file.
+- Only the languages the file holds are touched. An empty cell still changes nothing.
+- A value that was set for all languages, before its attribute was kept per language, stays in front of the file's value.
 
 ### Refused rows
 
@@ -105,7 +115,7 @@ If an import stops before the end of the file, what it wrote stays written. Impo
 
 ## With the API or an AI assistant
 
-The same imports and exports run through the [Productr API](/data-api/management-api/productr#import-and-export) with the scopes **Read imports and exports** and **Run imports and exports**: your system uploads a CSV file or an Excel workbook, previews and starts its import, and starts an export in either format. A token issued for a connected system writes its import as that system. An export's file is downloaded on the page.
+The same imports and exports run through the [Productr API](/data-api/management-api/productr#import-and-export) with the scopes **Read imports and exports** and **Run imports and exports**: your system uploads a CSV file or an Excel workbook, previews and starts its import, and starts an export in either format. A token issued for a connected system writes its import as that system, and cannot replace attribute values a person set. An export's file is downloaded on the page.
 
 Larry Copilot and AI tools connected over [Laioutr MCP](/agent-api/laioutr-mcp/supported-tools) can preview and start the import of a file you uploaded on the page, and start an export, after you confirm.
 
