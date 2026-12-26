@@ -5,12 +5,12 @@ seo:
   title: Assetr | Cockpit
 sitemap:
   loc: /cockpit/features/assetr
-  lastmod: 2026-12-22
+  lastmod: 2026-12-26
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-22
-  commit: 7a08e527ef95
+  verified: 2026-12-26
+  commit: 386a0f9eaea6
   sources:
     - apps/cockpit/src/plugins/assetr/README.md
     - apps/cockpit/src/plugins/assetr/manifest.json
@@ -34,6 +34,10 @@ docsSync:
     - assetr@2026-12-21#the-archive-is-sorted-as-the-media-library-is-by-name-by-the
     - assetr@2026-12-21#another-click-on-a-sorted-column-header-in-the-library-or-th
     - drift@2026-12-22
+    - assetr@2026-12-23#a-copied-link-to-the-library-or-the-archive-now-keeps-your-s
+    - assetr@2026-12-23#a-files-details-now-show-the-path-to-its-folder-and-each-fol
+    - assetr@2026-12-23#a-pdf-in-the-laioutr-library-now-shows-in-its-file-details-w
+    - assetr@2026-12-23#download-in-the-bar-of-a-selection-in-the-library-and-the-ar
 ---
 
 ## Assetr
@@ -73,7 +77,7 @@ The folder column on the left shows the library's folder tree. Select a folder t
 - **Sort.** **Newest first**, **Oldest first**, **Name A–Z**, **Name Z–A** or **Largest first**. Names are ordered as people read them: upper and lower case together, accents and leading dashes or underscores ignored, and numbers by their value, so `Bild 2` comes before `Bild 10`.
 - **View.** **Grid** shows each file as a card with its picture, and the open folder's subfolders as tiles. **List** shows a table with **Name**, **Alt text**, **Type** and **Size**. An image without alt text is marked **Missing**. A click on the **Name** or **Size** header sorts the list by that column. A second click on **Name** turns the order, and the click after a column's last order goes back to the order the list opens in.
 
-A search, a filter and the open file belong to their folder: opening another folder starts without them.
+A search, a filter and the open file belong to their folder: opening another folder starts without them. The search is part of the page's address, so a link you copy opens the same results for a colleague, and the same open file. The type and tag filters are not part of the address.
 
 ## Upload files
 
@@ -93,11 +97,15 @@ A license can also set how many assets of every type the project stores. Past th
 
 ## Open a file
 
-Select a card or a row's name to open the file's details. The address of the page then names the file, so a copied link opens the same file for a colleague. The details have four tabs:
+Select a card or a row's name to open the file's details. The address of the page then names the file, so a copied link opens the same file for a colleague.
+
+A PDF in the Laioutr CDN library shows in the details with its pages, which you scroll and zoom. In a browser that shows no PDF inside a page, such as Chrome on Android, and for a PDF in another library, you see the file's icon instead. Each time the preview opens it loads the file, which counts toward the project's CDN traffic as a download does.
+
+The details have four tabs:
 
 | Tab | What it shows |
 | --- | --- |
-| **Details** | **Folder**, **MIME type**, **Dimensions**, **Size**, **File ID** and **Delivery URL**, then the editable **Name**, **Alt text** and **Tags**. Press **Save** to keep a change. |
+| **Details** | **Folder**, **MIME type**, **Dimensions**, **Size**, **File ID** and **Delivery URL**, then the editable **Name**, **Alt text** and **Tags**. Press **Save** to keep a change. **Folder** is the path to the file's folder: click a folder in it to open that folder. In the Laioutr CDN library, it also shows for a file you found with a search through all folders. |
 | **Usage** | Where the file is used: Studio sections and blocks, content entries and menus, each with draft or published. A use with a page of its own opens it. **Links outside Laioutr are not checked.** |
 | **Metadata** | The image's embedded metadata, such as camera, creator, copyright, keywords and color profile. A location stored in the file is never stored by Laioutr. |
 | **History** | The file's changes, newest first, with **Export as CSV** |
@@ -106,7 +114,9 @@ The header offers **Download**, **Copy URL** and **Delete…**.
 
 ## Organize files
 
-**Select several files.** Tick their boxes, or Shift+click to select every file from the one you ticked last. The selection bar offers **Edit tags…**, **Move to…** and **Delete…**. **Edit tags** adds and removes tags on every selected file and leaves their other tags as they are.
+**Select several files.** Tick their boxes, or Shift+click to select every file from the one you ticked last. The selection bar offers **Download**, **Edit tags…**, **Move to…** and **Delete…**. **Edit tags** adds and removes tags on every selected file and leaves their other tags as they are.
+
+**Download** saves the selected files one after another. Select at most 50 at a time; with more, nothing is downloaded. Your browser may ask once to allow several downloads; allow it so that every file arrives. A file with nothing to download yet is left out, and a message says how many were.
 
 **Move files.** Choose **Move to…** and pick a folder, then **Move here**. You can also drag files onto a folder in the tree or onto a folder tile; while you drag, a label says what moves and where.
 
