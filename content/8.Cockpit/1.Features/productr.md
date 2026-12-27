@@ -5,36 +5,34 @@ seo:
   title: Productr | Cockpit
 sitemap:
   loc: /cockpit/features/productr
-  lastmod: 2026-12-22
+  lastmod: 2026-12-27
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-22
-  commit: eb0a3c824b2d
+  verified: 2026-12-27
+  commit: f652de90f1d3
   sources:
     - packages/app-productr/laioutr.manifest.json
-    - packages/app-productr/README.md
-    - apps/cockpit/src/plugins/productr/README.md
-    - apps/pim-api/README.md
     - apps/pim-api/admin/src/messages/en.json
-    - apps/pim-api/admin/src/features/prices/MarketPriceLists.tsx
-    - apps/pim-api/admin/src/features/prices/MarketPriceReasons.tsx
-    - apps/pim-api/admin/src/features/products/ViewsMenu.tsx
     - apps/pim-api/src/plugins/model/README.md
     - apps/pim-api/src/plugins/prices/README.md
-    - apps/pim-api/src/plugins/prices/const/vocabulary.ts
-    - apps/pim-api/src/plugins/prices/business/margins.ts
-    - apps/pim-api/src/plugins/prices/api/priceRoutes.ts
-    - apps/pim-api/src/plugins/products/const/bulk.ts
-    - apps/pim-api/src/plugins/products/types/savedViews.ts
-    - apps/pim-api/src/plugins/associations/const/vocabulary.ts
-    - apps/pim-api/src/plugins/categories/const/vocabulary.ts
+    - apps/pim-api/src/plugins/products/README.md
     - apps/pim-api/src/plugins/channels/README.md
     - apps/pim-api/src/plugins/channels/const/ownChannels.ts
-    - apps/pim-api/src/plugins/channels/const/vocabulary.ts
-    - apps/pim-api/src/plugins/order-feeds/README.md
+    - apps/pim-api/src/plugins/quality/README.md
   entries:
     - productr@2026-12-22#price-lists-can-now-hold-the-manufacturer-s-recommended-reta
+    - productr@2026-12-23#a-products-history-shows-the-prices-and-stock-people-and-con
+    - productr@2026-12-23#a-variants-sku-gtin-and-option-values-can-be-corrected-on-th
+    - productr@2026-12-23#the-products-list-shows-each-products-picture-as-a-small-thu
+    - productr@2026-12-23#a-product-or-one-of-its-variants-that-an-open-order-still-ho
+    - productr@2026-12-23#products-show-how-many-required-fields-are-filled-rather-tha
+    - productr@2026-12-23#colour-size-and-other-list-options-are-chosen-from-the-attri
+    - productr@2026-12-24#the-products-list-shows-each-products-price-and-salable-stoc
+    - productr@2026-12-24#the-products-list-shows-how-ready-each-product-is-for-every-
+    - productr@2026-12-24#a-product-created-on-its-page-through-the-api-or-by-an-ai-ag
+    - productr@2026-12-24#a-product-no-longer-needs-images-to-count-as-ready-for-the-s
+    - drift@2026-12-27
 ---
 
 ## Productr
@@ -45,13 +43,13 @@ Open it in the project sidebar under **Productr**. Its pages are:
 
 | Page | What it is for |
 | --- | --- |
-| **Overview** | The catalogue at a glance: products, variants, families, completeness per language, data quality and readiness per channel |
+| **Overview** | The catalogue at a glance: products, variants, families, required fields per language, data quality and readiness per channel |
 | **Products** | The product list, with search, filters, saved views and changes in bulk, and each product's page |
 | **Categories** | The category trees and their categories |
 | **Associations** | The kinds of links between products, such as related products or accessories |
-| **Prices** | Price lists and the price lists of each market |
+| **Prices** | Price lists, the price lists of each market and the shop's time zone |
 | **Stock** | Stock sources, the sources each market sells from, and which source of orders reserves stock |
-| **Import and export** | Products, prices and stock as CSV files, see [Productr import and export](/cockpit/features/productr-import-export) |
+| **Import and export** | Products, prices and stock as CSV files or Excel workbooks, see [Productr import and export](/cockpit/features/productr-import-export) |
 | **Data model** | Families, attributes, attribute groups and family variants |
 | **Data quality** | What the checks find in the catalogue, and how severe each finding is |
 | **Channels** | What each channel needs, how many products are ready for it, and how the storefront takes products |
@@ -69,7 +67,7 @@ If the license ends or the app is removed from every environment, the storefront
 
 ## Overview
 
-The **Overview** counts the products, the variants, the families and the products without a family. **Completeness by language** shows, per language, the share of products that are complete: every value their family requires is filled, on every variant. A link shows the products that are not complete in a language.
+The **Overview** counts the products, the variants, the families and the products without a family. **Completeness by language** shows, per language, the share of products whose required fields are filled: every value their family requires, on every variant. A channel can need more than that, see [Channels and release](#channels-and-release). A link shows the products that are not complete in a language.
 
 The page also shows the **Data quality** findings and **Readiness by channel**, each with a link to its page.
 
@@ -109,11 +107,14 @@ The **Storefront** tab of an attribute sets how the storefront uses it:
 
 ## Products
 
-**Products** lists one row per product model, with its family, the number of its variants, the connected system it comes from, when it last changed and its completeness. Variants and languages are edited inside the product.
+**Products** lists one row per product model, with its family, the number of its variants, the connected system it comes from, when it last changed and its **Required fields**, the share that is filled. A small picture shows the image the shop shows first, or the first variant's image when the product has none. Variants and languages are edited inside the product.
+
+For one market, the list also shows each product's price and its salable stock over all variants. It is the market chosen above the list, or the project's first. One more column per channel shows the share of the channel's rules the product passes. An inactive product is marked **Inactive, not in the shop**, and an active one the shop does not show now is marked **Not in the shop**.
 
 - **Search** finds a name, a model code, a SKU or a GTIN.
-- **Add filter** narrows the list by a field: the family, whether the product is shown on the storefront, when it last changed, its completeness in a language, or any attribute. Each filter has a condition, such as **contains**, **is any of**, **is between** or **is empty**.
-- **Columns** chooses the attributes shown as columns.
+- **Add filter** narrows the list by a field: the family, whether the product is **Active**, when it last changed, its completeness in a language, or any attribute. Each filter has a condition, such as **contains**, **is any of**, **is between** or **is empty**.
+- **Channel** lists only the products that are ready for a channel, or only those it blocks.
+- **Columns** hides or shows the optional columns.
 - The storefront's own filters, including the price in a market, narrow the list the way a shopper's filters do.
 
 ### Saved views
@@ -126,32 +127,40 @@ Tick products in the list, or **Select all** matching products, then **Edit in b
 
 - **Set a value** of an attribute
 - **Change the family**
-- **Show on the storefront** or **Take off the storefront**
+- **Activate** or **Deactivate**
 - **Add to categories** or **Remove from categories**
 - **Link a product** or **Unlink a product** of an association type
 - **Release to** a channel, or **Withdraw the release**, see [Channels and release](#channels-and-release)
 - **Delete**
 
-**Preview** says how many products the change reaches and names a few. After you confirm, the change runs in the background and reports how many products it changed, how many were already as asked and which could not be changed. Each product records the change in its history.
+**Preview** says how many products the change reaches and names a few. After you confirm, the change runs in the background and reports how many products it changed, how many were already as asked and which could not be changed. **Delete** leaves out a product that an open order still holds, and reports it. Each product records the change in its history.
 
 ### A product's page
 
-**New product** creates a product model of a family with its first variant. A product's page has these tabs:
+**New product** creates a product model of a family with its first variant. It needs a name, because the shop knows a product by its name; only an import or a connected system may add the name later. A color, a size or another axis kept as a list is chosen from the attribute's options. With the permission **Change the data model**, you can add a missing option right there. A product's page has these tabs:
 
 | Tab | What it shows |
 | --- | --- |
 | **Attributes** | Name, model code, identifiers and the attributes of its family, by attribute group and per language |
-| **Variants** | Each variant with its SKU, GTIN, price, stock per source and the quantity each market may sell. **Add variant** adds one with a value for each axis. |
-| **Prices** | Each variant's prices per price list, quantity and validity, the lowest price of the last 30 days, and **Price per market** |
-| **Media** | The product's images, one per attribute of type **Asset**, picked from the media library |
+| **Variants** | Each variant with its SKU, GTIN, price, stock per source and the quantity each market may sell. **Add variant** adds one with a value for each axis; each variant's row lets you edit or delete it. |
+| **Prices** | Each variant's prices per price list, quantity and validity, the lowest price of the last 30 days, and **Price per market**. **Set price** sets one price on every variant you tick. |
+| **Media** | The product's images, by the attribute of type **Asset** that holds them, picked from the media library. The numbers show the order in the shop, and the first image is the cover. |
 | **Associations** | The products it links to, per association type |
-| **History** | Every change, with who made it: a person, a connected system or an agent run |
+| **History** | The changes people and connected systems made to values, variants, prices and stock, each with who made it. A change an AI assistant makes for a person is listed under that person. A deleted variant stays listed with what was done to it before. Stock that leaves with an order is not listed, nor are prices removed with their whole price list. |
 
 The **Identifiers** of a product are its **Product ID**, which Productr sets and which never changes, its **Model code**, set once when the product is created, and one **External ID** per connected system, which that system uses to find the product again. SKU and GTIN sit on each variant. Every other number is an attribute of type **Identifier**.
 
+Where the project has more than one language, a line above the tabs says how the product stands in each: whether it is the base language, translated, holds texts older than their original, or lacks required values.
+
 Removing an image on **Media** only removes the product's reference. The file stays in Assetr.
 
-**Delete product** removes the product model, its variants and their prices. A connected system that still delivers the product creates it again.
+**Delete product** removes the product model, its variants and their prices. A connected system that still delivers the product creates it again. To take a product off sale and keep its data, choose **Deactivate** in the product's menu instead: it disappears at once from the shop, every feed and every channel, and **Activate** brings it back.
+
+### Correct or delete a variant
+
+On the **Variants** tab, **Edit** on a variant's row corrects its SKU, its GTIN or the value of an axis, such as a size chosen wrongly. **Delete** removes the variant with its prices and its stock at every source. This cannot be undone.
+
+A variant that an open order still holds cannot be deleted or given another SKU until the order is shipped or cancelled, and its product cannot be deleted either. A product keeps at least one variant: to remove the last one, delete the product.
 
 ### Values and their source
 
@@ -208,6 +217,10 @@ Changing a kind applies at once to every market that holds the list. The kind is
 
 A price that changes keeps the one it replaces, so the lowest earlier price stays known. A product's **Prices** tab shows the **Lowest price, 30 days** of each variant, and **Price per market** says which price list each market takes for a variant and why the others were passed over.
 
+### The shop's time zone
+
+The days a price is valid start and end at midnight in the **Shop time zone**, which you set on **Prices**. It is UTC until you choose another. Changing it needs the permission **Change the data model**. Prices already set keep the moments they were saved with, so their first or last day may then read one day earlier or later.
+
 ### Recommended retail prices and cost prices
 
 No shop ever charges a recommended retail price or a cost price. Only regular and sale lists can be added to a market on **Prices per market**, and Productr refuses to turn a list that a market holds into a recommended or cost list: take it out of its markets first. A storefront, a product feed and the other products of the platform therefore never see these prices.
@@ -261,19 +274,23 @@ Each check has a severity: **Notice**, **Warning**, **Error** or **Off**. Changi
 - **Channels through Distributr**: every active feed of the production environment. A feed's required fields come from [Distributr](/cockpit/features/distributr) and are not defined again in Productr.
 - **Inside the platform**: other products that read product data, such as the checkout.
 
-Channels marked **Planned** show what they will need and count nothing yet. A channel's **Readiness policy** lists its rules and the share of products that pass each one; a product is ready when it passes them all. The storefront asks for a price on every variant in the first market, a name and a description in every language of the project, a slug, at least three images, every required attribute of the family and a valid GTIN where one is set. **Blocked products** lists the products a channel blocks and what each one lacks.
+Channels marked **Planned** show what they will need and count nothing yet. A channel's **Readiness policy** lists its rules and the share of products that pass each one; a product is ready when it passes them all. The storefront asks for a price on every variant in the first market, a name and a description in every language of the project, a slug, every required attribute of the family and a valid GTIN where one is set. **Blocked products** lists the products a channel blocks and what each one lacks.
+
+The storefront asks for no image unless you want it to. Under **Images** on the **Frontend** channel, choose how many a product needs, from **None needed** to at least 10. Every product is then counted again. With the release mode **Automatic when ready**, products with fewer images leave the shop. A product without an image is shown in the shop with a placeholder.
+
+What a product lacks for a channel is listed on its page too, and leads to the field to fill. A field that the product's family does not have says so, and **Add it to the family** opens the family in the data model.
 
 ### How the storefront takes products
 
-The storefront's **Release** mode decides which enabled products the shop shows:
+The storefront's **Release** mode decides which active products the shop shows. In every mode, a product needs a variant on sale in the market:
 
 | Mode | The shop shows |
 | --- | --- |
-| **Always** | Every enabled product with a price, ready or not |
-| **Automatic when ready** | An enabled product only while the storefront's readiness policy blocks nothing of it |
+| **Always** | Every active product with a price, ready or not |
+| **Automatic when ready** | An active product only while the storefront's readiness policy blocks nothing of it |
 | **Manual release** | Only products a person released, on the product's page or with **Edit in bulk** |
 
-A release is refused for a product that is disabled or that the channel still blocks. Once given, a release stays until it is withdrawn. Changing the mode takes effect at once; the dialog tells you how many products the shop then shows.
+A release is refused for a product that is inactive or that the channel still blocks. Once given, a release stays until it is withdrawn. Changing the mode takes effect at once. When you switch to **Manual release** and products in the shop now can be released, the dialog offers to release them first, so that the shop keeps showing them.
 
 ## Translations
 
@@ -289,9 +306,10 @@ Larry Copilot and AI tools connected over [Laioutr MCP](/agent-api/laioutr-mcp/s
 | --- | --- | --- |
 | See products | Content Manager and above | Open every Productr page except API access, and save your own views |
 | Edit products | Content Manager and above | Create, change and delete products and variants, set prices and stock, change products in bulk, import and export files, release products |
-| Change the data model | Project Manager and above | Change families, attributes, groups and options, categories, association types, price lists and their kinds, stock sources and the sources of each market, the source of orders that reserves stock, data quality checks and the release mode |
+| Change the data model | Project Manager and above | Change families, attributes, groups and options, categories, association types, price lists and their kinds, stock sources and the sources of each market, the source of orders that reserves stock, data quality checks, the shop's time zone, the release mode and how many images the storefront asks for |
 | See cost prices and margins | Project Manager and above | See cost lists and margins, and create cost lists |
-| Manage API access | Owner and Developer | Issue and revoke [API tokens](/data-api/management-api/productr) |
+| Manage API access | Owner and Developer | Issue [API tokens](/data-api/management-api/productr) that read, and revoke any token |
+| Issue API tokens that write | Owner | Issue tokens with a scope that writes or deletes |
 
 ## Related pages
 
