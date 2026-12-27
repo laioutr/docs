@@ -368,33 +368,39 @@ const topicsQuery = computed(() => {
   return buildBlogPostsByTopicsQuery({ id: 'content-grid:posts-by-topics', topicSlugs: topicSlugs.value, limit: props.limit });
 });
 
-const { result: topicsResult } = useEntityQuery(topicsQuery);
-const blogPosts = computed(() => topicsResult.value?.entities ?? []);
+const { data: topicPosts } = useEntityQuery(topicsQuery);
+const blogPosts = computed(() => topicPosts.value?.entities ?? []);
 ```
 
 `useEntityQuery` returns:
 
 | Field | Description |
 | --- | --- |
-| `result` | The entities of the query. `undefined` while the first answer is pending, when the first request itself failed, with no query, and when the handler answers that the subject does not exist. When the query fails as a whole on the server and there is no earlier answer, it is an empty set: check `status` or `error` as well. |
-| `status` | `'pending'`, `'success'` or `'error'`. It stays `'pending'` with no query. When the handler answers `notFound()`, it is `'success'` with an `undefined` `result`, for example for the cart of a visitor who has none. Up to Orchestr 0.103 it stayed `'pending'` in that case. Since Orchestr 0.100.0. |
+| `data` | The entities of the query. `undefined` while the first answer is pending, when the first request itself failed, with no query, and when the handler answers that the subject does not exist. When the query fails as a whole on the server and there is no earlier answer, it is an empty set: check `status` or `error` as well. |
+| `status` | `'pending'`, `'success'`, `'absent'` or `'error'`. It stays `'pending'` with no query. It is `'absent'` when the handler answers `notFound()`, for example for the cart of a visitor who has none. |
 | `isPending` | `true` while there is a query and it has no result and no error. |
-| `isFetching` | `true` while a request for the query runs, also one in the background. Since Orchestr 0.100.0. |
+| `isFetching` | `true` while a request for the query runs, also one in the background. |
 | `error` | The error of the last request that this component started (its first load, a changed query or `refresh()`) when the request itself failed. Also the error of a query that failed as a whole on the server when there is no earlier answer. With an earlier answer, a query that fails on the server and a fetch in the background that fails keep that answer and do not set `error`. |
 | `refresh()` | Fetches the query again now, also when its answer is fresh. |
 
 While the query is `undefined`, nothing runs. The result lands in the Orchestr store like a page query's, so its entities are cached and shared, and by default the query runs once on the server and hydrates on the client.
 
-Since Orchestr 0.100.0, a second argument takes two options:
+The second argument takes two options:
 
 | Option | Default | Description |
 | --- | --- | --- |
 | `staleTime` | from the query token | Milliseconds until the answer is stale for this component. |
-| `server` | `true` | With `false`, the server render does not run the query. On the first page the browser runs it after the hydration. |
+| `loading` | `'non-blocking'` | With `'deferred'`, the server render does not run the query. On the first page the browser runs it after the hydration. |
 
 When the answer is older than its stale time, which is the `staleTime` option or else that of the query token, `useEntityQuery` fetches it again in the background, for example when the tab becomes visible again. See [Freshness](/frontend/orchestr/freshness).
 
-To request a component that may have no app serving it, list it as `{ name: Component, optional: true }` in `components`. The answer then leaves the component out instead of failing the query, and the typed result marks it as possibly `undefined`.
+To request a component that may have no app serving it, list it as `{ token: Component, optional: true }` in `components`. The answer then leaves the component out instead of failing the query, and the typed result marks it as possibly `undefined`.
+
+A component or a link with `loading: 'non-blocking'` has its state in `states` of the entity, as in a [query field](/apps/app-development/loading-states#show-what-is-on-the-way).
+
+::warning
+**Changed in Orchestr 0.105.0.** After `notFound()`, `status` is `'absent'`. It was `'success'` with an `undefined` result before, so a check such as `status === 'success' && !result` no longer finds this case. `data`, `loading` and the form `{ token }` are new in this version. The earlier names `result`, `server: false` (now `loading: 'deferred'`) and `{ name }` still work, and the first two are deprecated.
+::
 
 ### Running a query outside a component
 

@@ -51,7 +51,7 @@ A `query` field (without `singleEntity`) resolves to a `ClientEntitySet`. The di
 
 ## Reading current state
 
-Treat the prop as `undefined`-tolerant: it is `undefined` while the query is loading or has errored. Wrap reads in computeds so they recompute when the URL changes:
+Treat the prop as `undefined`-tolerant: it is `undefined` while the query is loading or has errored. For a field that the page does not wait for, the prop is a state instead, with the entity set in its `data`: see [Loading States](/apps/app-development/loading-states#a-query-field-that-the-page-does-not-wait-for). Wrap reads in computeds so they recompute when the URL changes:
 
 ```vue
 <script setup lang="ts">

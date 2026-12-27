@@ -275,7 +275,7 @@ The options:
 | `staleTime` | from the token | Milliseconds until the answer is stale for this component. |
 | `refetchOnFocus` | `true` | Fetch a stale answer again when the visitor comes back to the tab. |
 | `refetchOnReconnect` | `true` | Fetch a stale answer again when the browser is online again. |
-| `server` | `true` | With `false`, the server render does not call the action, and the browser calls it after the hydration. |
+| `loading` | `'non-blocking'` | With `'deferred'`, the server render does not call the action, and the browser calls it after the hydration. Up to Orchestr 0.104 this was `server: false`, which still works and is deprecated. |
 | `app` | | The [app whose handler answers](#naming-the-app-per-call). |
 
 Components that read the same token, input and app share one answer and one request. In a component, the server render calls the action and hands the answer to the browser, so the hydration needs no request for a fresh answer.
@@ -283,7 +283,7 @@ Components that read the same token, input and app share one answer and one requ
 A stale answer stays on the screen. The browser fetches it again in the background when the visitor comes back to the tab, when the browser is online again, and when another component starts to read it.
 
 ::warning
-The server render puts the answer into the HTML of the page. For an action whose answer belongs to one visitor, such as their account, pass `server: false` on every page that a shared cache may store. See [SSR and Caching](/frontend/features/ssr-and-caching#handling-personalized-and-time-sensitive-content).
+The server render puts the answer into the HTML of the page. For an action whose answer belongs to one visitor, such as their account, pass `loading: 'deferred'` on every page that a shared cache may store. See [SSR and Caching](/frontend/features/ssr-and-caching#handling-personalized-and-time-sensitive-content).
 ::
 
 ### Mutation

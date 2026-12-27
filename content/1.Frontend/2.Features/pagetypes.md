@@ -136,7 +136,7 @@ It sends no request. `components` has each component that a query of the app loa
 | `'empty'` | The query answered with no entity. |
 | `'error'` | The query failed. |
 
-The subject changes with the page. In a listener of the Nuxt hook `page:finish` it is the subject of the new page, and in a route middleware it is still that of the page the visitor leaves.
+The subject changes with the page. In a listener of the Nuxt hook `page:finish` it is the subject of the new page, and in a route middleware it is still that of the page the visitor leaves. Since Frontend Core 0.105.0, a page can [open before the answer of the server](/apps/app-development/loading-states), and `page:finish` then runs with the status `'pending'` or with the entity that a list loaded. Follow the refs instead of reading them once in the hook.
 
 ::note
 The server renders a layout before the page has its answer, so the HTML of a layout has the status `'pending'`. Put markup that search engines must see into a section, or into the head with `useHead`.

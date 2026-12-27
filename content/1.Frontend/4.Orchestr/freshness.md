@@ -81,7 +81,7 @@ export const ProductStockQuery = defineQueryToken('my-app/product/stock', {
 A component can set its own stale time with the `staleTime` option of [`useEntityQuery`](/frontend/orchestr/queries#running-a-query-from-a-component). It takes the place of the stale time of the token for this component:
 
 ```ts
-const { result, status } = useEntityQuery(wire, { staleTime: 60_000 });
+const { data, status } = useEntityQuery(wire, { staleTime: 60_000 });
 ```
 
 A short stale time shows newer data and sends more requests to your backend: each visitor who comes back after the stale time sends one request.

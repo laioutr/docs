@@ -831,7 +831,11 @@ const { product } = defineProps<{
   :::
 
   :::field{name="components" type="EntityComponentToken[]"}
-  [Entity components](/frontend/orchestr/component-resolvers) to include in the response. Each token declares a slice of entity data (e.g. base info, pricing, images) that your component needs.
+  [Entity components](/frontend/orchestr/component-resolvers) to include in the response. Each token declares a slice of entity data (e.g. base info, pricing, images) that your component needs. Use `{ token, loading: 'non-blocking' }` for a component that a page does not wait for.
+  :::
+
+  :::field{name="loading" type="'blocking' | 'non-blocking'"}
+  With `'non-blocking'`, a click on a link shows the section or block before the query has its answer, and the prop is the state of the value. See [Loading States](/apps/app-development/loading-states).
   :::
 
   :::field{name="links" type="FieldDefinitionQueryFetchLinks"}

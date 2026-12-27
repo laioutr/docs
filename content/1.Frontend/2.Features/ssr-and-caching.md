@@ -417,7 +417,7 @@ For CDN caching to work, the SSR HTML for a given URL (and locale/market) must b
 - Wrap personalized UI (cart count, wishlist, "Hello, {name}") in `<ClientOnly>` or guard it with `import.meta.client` / `onMounted`.
 - Show a **skeleton placeholder** with matching dimensions to avoid layout shift.
 - For **time-sensitive data** (stock levels, live prices), either shorten the TTL for those routes or fetch the data client-side after hydration so the cached HTML stays stable.
-- Load that data with `server: false` on [`useEntityQuery`](/frontend/orchestr/queries#running-a-query-from-a-component) or [`useActionQuery`](/frontend/orchestr/actions#query). The server render then does not run it, and the browser runs it after the hydration.
+- Load that data with `loading: 'deferred'` on [`useEntityQuery`](/frontend/orchestr/queries#running-a-query-from-a-component) or [`useActionQuery`](/frontend/orchestr/actions#query). The server render then does not run it, and the browser runs it after the hydration.
 
 ---
 
