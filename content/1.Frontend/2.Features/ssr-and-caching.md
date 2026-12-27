@@ -466,19 +466,19 @@ Design your sections to use the same canonical component types (e.g. `product-ti
 
 ## Entry script loading
 
-The first page view downloads the storefront's JavaScript bundle and, by Nuxt's default, a set of
-`prefetch` and `modulepreload` hints for the chunks around it. On a slow mobile connection those
-hints compete with the hero image before the first paint. The `entryScript` block in the `config`
-section of your project's `laioutrrc.json` controls both. Without it, the entry script stays where
-Nuxt puts it and only the prefetch links and the entry's own preload leave the head. A faster first
-paint is the opt-in below:
+The first page view downloads the storefront's JavaScript bundle. Requested from the head, that bundle and the hints for the chunks around it compete with the stylesheets and the hero image before the first paint. A storefront on Laioutr Core 1.x therefore requests its entry script, and the chunks the entry imports, only after the window `load` event. The server-rendered page is complete without them.
+
+::note
+**Changed in Laioutr Core 1.0.** On Core 0.x the entry script stays in the head: `loading` defaults to `eager` and `hints` to `siblings`, and a project sets `after-paint` itself.
+::
+
+The page becomes interactive once the entry script ran, so an image or a frame that delays `load` delays that too. The wait has no upper limit. If interactivity matters more to your storefront than the first paint, keep the script in the head with the `entryScript` block in the `config` section of your project's `laioutrrc.json`:
 
 ```json [laioutrrc.json]
 {
   "config": {
     "entryScript": {
-      "loading": "after-paint",
-      "hints": "siblings"
+      "loading": "eager"
     }
   }
 }
@@ -486,10 +486,14 @@ paint is the opt-in below:
 
 | Setting | Values | Default | Effect |
 |---|---|---|---|
-| `loading` | `eager`, `after-paint` | `eager` | `eager` keeps the entry script in the head. `after-paint` removes it and requests it from a small inline script after the window `load` event and the next animation frame, so its bytes stop competing with the largest image. In a hidden tab or a page inside a frame, such as the Studio preview, the inline script requests it at once. |
-| `hints` | `all`, `siblings`, `with-entry`, `none` | `siblings` | `siblings` drops the prefetch links and the entry's own preload but keeps the preloads for the chunks the entry imports, so those are still discovered while the page parses and interactivity does not move. `with-entry` (frontend-core 0.66.1 and later, only with `loading: "after-paint"`) takes those preloads out of the head too, and the inline script requests them together with the entry, so they stop competing with the first paint and are still in flight before the entry needs them. Under `eager` it acts as `siblings`, and the build warns. `none` drops every hint, so the imported chunks also stop competing with the first paint, but interactivity comes around a second later on a slow connection, because the entry then discovers those chunks itself. `all` keeps Nuxt's output. |
+| `loading` | `after-paint`, `eager` | `after-paint` | `eager` keeps the entry script in the head. `after-paint` removes it and requests it from a small inline script after the window `load` event and the next animation frame, so its bytes stop competing with the largest image. In a hidden tab or a page inside a frame, such as the Studio preview, the inline script requests it at once. |
+| `hints` | `all`, `siblings`, `with-entry`, `none` | `with-entry`, or `siblings` with `loading: "eager"` | `siblings` drops the prefetch links and the entry's own preload but keeps the preloads for the chunks the entry imports, so those are still discovered while the page parses and interactivity does not move. `with-entry` (frontend-core 0.66.1 and later, only with `loading: "after-paint"`) takes those preloads out of the head too, and the inline script requests them together with the entry, so they stop competing with the first paint and are still in flight before the entry needs them. Under `eager` it acts as `siblings`, and the build warns. `none` drops every hint, so the imported chunks also stop competing with the first paint, but interactivity comes around a second later on a slow connection, because the entry then discovers those chunks itself. `all` keeps Nuxt's output. |
 
-Measured on the reference storefront's homepage under mobile throttling, against Nuxt's own head:
+Measured on Core 1.x with Lighthouse's mobile profile, the defaults raise the score of the reference
+storefront's homepage from 62 to between 76 and 81, and the first paint comes about 2.7 s earlier
+than with `eager` and `siblings`.
+
+Measured earlier on the same homepage under mobile throttling, against Nuxt's own head:
 `loading: "after-paint"` took the largest contentful paint from 4,018 to 3,226 ms with Time to
 Interactive unchanged. `hints: "none"` with the script eager took 900 ms off the largest
 contentful paint and added about 1.2 s to Time to Interactive.
@@ -497,7 +501,7 @@ contentful paint and added about 1.2 s to Time to Interactive.
 With `loading: "after-paint"`, `hints: "with-entry"` measured on another storefront's homepage made
 the first paint about 0.6 s earlier than `siblings`, and Vue hydrated at the same time. That holds
 while the imported chunks are smaller than the entry, because they now download alongside it. A
-project whose imported chunks outweigh its entry should measure before it switches.
+project whose imported chunks outweigh its entry should measure `siblings` too.
 
 The build checks both values. An unknown value logs a warning, and the build uses the default for that setting. A project with [`pageChunks`](#page-chunks) on always gets `{ "loading": "after-paint", "hints": "with-entry" }`, and the build warns when that replaces another value.
 
@@ -603,7 +607,7 @@ export default defineNuxtConfig({
 | **Stored 404 page**         | `laioutrrc.json` → `config.cachedNotFoundPage`    | On from frontend-core 0.83.0, off under `nuxt dev` |
 | **Shared cache pages**      | `laioutrrc.json` → `config.sharedCachePages`      | Off                                                |
 | **Client store**            | Automatic, in memory for the session              | Always on                                          |
-| **Entry script**            | `laioutrrc.json` → `config.entryScript`           | `eager`, `siblings`                                |
+| **Entry script**            | `laioutrrc.json` → `config.entryScript`           | `after-paint`, `with-entry`; `eager` on Core 0.x   |
 | **Page chunks**             | `laioutrrc.json` → `config.pageChunks`            | Off                                                |
 | **Link prefetching**        | `laioutrrc.json` → `config.prefetch`              | On, on hover and focus                             |
 | **Precompressed assets**    | `nuxt.config.ts` → `laioutr.precompressAssets`    | On in production builds                            |
