@@ -6,6 +6,7 @@ playground:
   base: ui-kit-molecules-emptystate
   defaultStory: with-cta
   height: 460px
+changelogKeys: [EmptyState]
 jiraIssueId: LUI-82
 links:
   - label: Figma
@@ -17,10 +18,18 @@ seo:
   description: Empty state component for product listing pages with friendly messaging when no products are available.
 sitemap:
   loc: /laioutr-ui/ui-kit/general/emptystate
-  lastmod: 2026-05-15
+  lastmod: 2026-12-27
   changefreq: monthly
   priority: 1.0
-
+docsSync:
+  verified: 2026-12-27
+  commit: f652de90f1d3
+  sources:
+    - packages/ui-kit/src/runtime/app/components/EmptyState/EmptyState.vue
+    - packages/ui-kit/src/runtime/app/components/EmptyState/EmptyState.stories.ts
+  entries:
+    - "ui@2.46.0#breaking-a-product-grid-with-no-products-shows-an-empty-stat"
+    - drift@2026-12-27
 ---
 
 ## Overview
@@ -54,15 +63,42 @@ Pass a `cta` object with `text` and `variant`, then handle `cta-click` to wire t
 
 ```vue
 <template>
-  <EmptyState
+  <LEmptyState
     heading="No saved items yet"
     subline="Tap the heart on any product to save it for later."
-    icon="essentials/heart"
+    icon="essentials/heart-outline"
     :cta="{ text: 'Browse new arrivals', variant: 'primary' }"
     @cta-click="$router.push('/new-arrivals')"
   />
 </template>
 ```
+
+### With a link
+
+::since-version{version="2.46.0" packages="@laioutr-core/ui-kit" changelog="ui"}
+::
+
+When the next step is another page, give `cta` an `href`. The button then renders as a link, so it works before the page is hydrated and a crawler can follow it. `cta-click` still fires on a click.
+
+::component-code
+---
+:name: LEmptyState
+story-id: ui-kit-molecules-emptystate--with-link
+---
+::
+
+```vue
+<template>
+  <LEmptyState
+    heading="No saved items yet"
+    subline="Tap the heart on any product to save it for later."
+    icon="essentials/heart-outline"
+    :cta="{ text: 'Browse new arrivals', variant: 'primary', href: '/new-arrivals' }"
+  />
+</template>
+```
+
+The Product Grid block shows its [empty state](/laioutr-ui/shop/product-listing-grid#empty-state) this way.
 
 ## Feature List
 
@@ -71,7 +107,7 @@ Pass a `cta` object with `text` and `variant`, then handle `cta-click` to wire t
 items:
   - "Three layout modes (icon, media, plain) driven by which props you pass, no `variant` flag to keep in sync"
   - "Media variant flips to side-by-side at the `sm` breakpoint and aligns text left; icon and plain modes center the content"
-  - "`cta` prop accepts text plus button variant and emits `cta-click` so the action wiring stays in the consumer"
+  - "`cta` prop accepts text, button variant and an optional `href`, and emits `cta-click` so the action wiring stays in the consumer"
   - "Built on `TextGroup` (heading plus subline) so empty pages match the rest of the storefront's typographic rhythm"
   - "Image variant uses `<LMedia>` with a 4:3 aspect ratio, keeping transparent assets aligned across rows"
   - "BEM modifiers (`empty-state--has-media`, `empty-state--plain`) expose per-state hooks for theme overrides"

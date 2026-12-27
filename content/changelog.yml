@@ -157,6 +157,14 @@ EmailInputForm:
       variant paints resting backgrounds and borders from the `--input-field-plain-*`
       tokens, so a footer or popup signup can sit flush on an already-styled surface.
 
+EmptyState:
+  - version: 2.46.0
+    type: added
+    changelog: ui
+    note: >-
+      `cta` takes an optional `href`. With it, the button renders as a link. See
+      [With a link](/laioutr-ui/ui-kit/general/emptystate#with-a-link).
+
 GridFill:
   - version: 2.4.0
     type: added
