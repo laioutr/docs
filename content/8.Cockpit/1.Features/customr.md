@@ -5,24 +5,21 @@ seo:
   title: Customr | Cockpit
 sitemap:
   loc: /cockpit/features/customr
-  lastmod: 2026-12-22
+  lastmod: 2026-12-27
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-22
-  commit: eb0a3c824b2d
+  verified: 2026-12-27
+  commit: f652de90f1d3
   sources:
     - apps/cockpit/src/plugins/customr/README.md
     - apps/cockpit/src/plugins/customr/manifest.json
     - packages/app-customr/laioutr.manifest.json
     - apps/customr-api/admin/src/messages/en.json
-    - apps/customr-api/admin/src/app-shell/AdminApp.tsx
-    - apps/customr-api/admin/src/features/profile/ProfilePage.tsx
-    - apps/customr-api/admin/src/features/sources/DataSourcesPage.tsx
     - apps/customr-api/admin/src/features/segments/SegmentPage.tsx
-    - apps/customr-api/admin/src/features/overview/OverviewPage.tsx
     - apps/customr-api/src/plugins/larry/README.md
-    - packages/app-customr/README.md
+    - packages/customr-contract/src/segmentStarts.ts
+    - packages/customr-contract/src/segmentSettings.ts
     - packages/customr-contract/src/contract.json
   entries:
     - customr@2026-12-17#larry-and-your-own-mcp-client-reach-every-customr-page-they
@@ -37,6 +34,10 @@ docsSync:
     - customr@2026-11-23#a-profile-is-erased-only-once-its-name-is-typed-to-confirm
     - customr@2026-11-23#customrs-pages-data-sources-and-rules-and-privacy-included
     - customr@2026-12-14#the-cdp-is-called-customr-again-on-its-pages-in-the-cockpit
+    - customr@2026-12-24#a-new-segment-can-start-from-a-prebuilt-one-and-where-checko
+    - customr@2026-12-24#larry-can-draft-a-segment-from-a-description-on-the-segments
+    - customr@2026-12-24#each-project-can-set-on-rules-and-privacy-how-many-days-its-
+    - drift@2026-12-27
 ---
 
 ## Customr
@@ -56,7 +57,7 @@ Customr keeps only the production environment's events. Every project's customer
 
 | Who | What they can do |
 | --- | --- |
-| Content Manager and above | See customers; import and export profiles; share saved views; create and publish segments; lock profiles; download a person's data; issue API tokens |
+| Content Manager and above | See customers; import and export profiles; share saved views; create and publish segments and set the numbers behind them; lock profiles; download a person's data; issue API tokens |
 | Project Manager and Owner | Also merge profiles, decide the review queue, undo merges, delete profiles and run the clean-up |
 
 ## Overview
@@ -95,6 +96,16 @@ Open a profile from the list. Its page shows **Contact points and consents**, **
 
 When the profile has possible duplicates, the header also links to the review queue with the number of open conflicts.
 
+### Order traits
+
+Where the project uses Checkoutr, **Traits** also shows what the buyer ordered there:
+
+- **Recent orders**: how many orders the profile placed in the last 150 days.
+- **Last order**: when the newest of them was placed.
+- **Checkout without order**: when the buyer last started a checkout in the last 7 days that no order followed for at least 60 minutes. An order placed after it clears the trait.
+
+Customr calculates traits once a day, and these three only once it has received an event from the project's Checkoutr. An order or a checkout of a buyer who gave no consent to analytics is not kept, so it does not count. You change the days and minutes under [Traits and segments](#traits-and-segments).
+
 ### A person's data request and erasure
 
 A person who asks what you hold about them gets the files **Data request** downloads.
@@ -124,7 +135,43 @@ A segment holds every profile its conditions describe, for example customers in 
 - **Used in** lists where Laioutr's products use the segment.
 - **Delete** removes the segment and the sizes counted for it, after you confirm.
 
-[Larry Copilot](/larry-ai/larry-copilot) can count a rule and draft a segment for you. He shows his draft as a card, saves it only once you confirm, and saves it only as a draft: you open it, check its size and publish it yourself. Larry can also change, publish and delete an existing segment, as described under [Larry and MCP clients](#larry-and-mcp-clients).
+### Start from a prebuilt segment
+
+While a new segment is still untouched, **Start from a prebuilt segment** offers ready-made ones. **Use** fills in the name, the description and the conditions; nothing is saved until you save. Check them and change what you need.
+
+| Prebuilt segment | Who is in it, with the default numbers |
+| --- | --- |
+| **New profiles** | Profiles Customr has known for less than 30 days, imported ones included |
+| **Repeat buyers** | At least 2 orders in the last 150 days |
+| **Loyal customers** | At least 3 orders in the last 150 days |
+| **Win back** | At least 2 orders in the last 150 days, but none in the last 60 days |
+| **Newsletter without purchase** | Agreed to marketing emails and ordered nothing in the last 150 days |
+| **Cart abandoners** | Started a checkout in the last 7 days and placed no order since, for at least 60 minutes |
+
+All but **New profiles** read the [order traits](#order-traits), so they are offered only once the project's Checkoutr sends its events to Customr.
+
+### Traits and segments
+
+**Rules and privacy → Traits and segments** holds the numbers behind the order traits and the prebuilt segments, for the whole project. A Content Manager and above can change them.
+
+| Setting | Default | Allowed |
+| --- | --- | --- |
+| **Orders counted over (days)** | 150 | 7 to 150 |
+| **Checkouts looked for over (days)** | 7 | 1 to 30 |
+| **Checkout open for (minutes)** | 60 | 15 to 1,440 |
+| **New profiles: known for at most (days)** | 30 | 1 to 365 |
+| **Repeat buyers: orders at least** | 2 | 2 to 100 |
+| **Loyal customers: orders at least** | 3 | 2 to 100 |
+| **Win-back: last order older than (days)** | 60 | 7 to 150 |
+| **Cart abandoners: checkout within (days)** | 7 | 1 to 30 |
+
+The first three change the traits themselves: a change applies from the next daily run, and every segment that uses the trait then counts over the new days. The others are the numbers a prebuilt segment starts with, so a change leaves saved segments as they are. **Win back** is offered only while its days are fewer than the days orders are counted over, and **Cart abandoners** only while its days are no more than the days checkouts are looked for over.
+
+### Draft and refine with Larry
+
+[Larry Copilot](/larry-ai/larry-copilot) can count a rule and draft a segment for you. **From description** on the **Segments** page opens Larry with the request begun: add which customers you mean and send it. **Refine with Larry**, under the conditions of a saved segment, does the same for that segment.
+
+Larry shows his draft as a card and saves it only once you confirm, always as a new draft. A refinement leaves the segment it started from unchanged. You open the draft, check its size and publish it yourself. Larry can also delete a segment, as described under [Larry and MCP clients](#larry-and-mcp-clients).
 
 ## Data sources
 
@@ -158,12 +205,12 @@ A visitor who has given the consent to analytics but has not signed in yet, and 
 - save and delete views of the profile list
 - lock or unlock a profile, erase it, undo a merge, or continue a merge that is still moving its events
 - read the review queue and decide a possible duplicate
-- list segments and where they are used, draft a new segment, and change, publish or delete an existing one
+- list segments and where they are used, draft a new segment, save a refinement of an existing one as a new draft, and delete one; publishing a segment and changing a saved one stay on its page
 - read the merge rules, preview the clean-up, start it and stop it
 - read the data sources and Customr's settings, and change the settings
 - list API tokens and revoke one
 
-Each tool needs the same role as the action on its page, so a Content Manager's assistant cannot erase or merge profiles. Every change waits for your confirmation before it runs, and it is recorded in the audit log under your name, as a change on the page is.
+Each tool needs the same role as the action on its page, so a Content Manager's assistant cannot erase or merge profiles. Changing settings through an assistant takes a Project Manager or Owner, also for the numbers under [Traits and segments](#traits-and-segments). Every change waits for your confirmation before it runs, and it is recorded in the audit log under your name, as a change on the page is.
 
 People reach the assistant by their initials: email addresses and phone numbers are masked, an address keeps only its country and whether it is a default, and an API token is shown without its first characters. Draft segments and counts name nobody.
 
