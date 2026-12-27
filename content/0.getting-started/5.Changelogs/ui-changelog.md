@@ -14,6 +14,20 @@ sitemap:
 
 All notable changes to **Laioutr UI** (`@laioutr-core/ui`, the commerce-specific organism components built on UI Kit) are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.46.0] - 2026-12-26
+
+### Minor Changes
+
+- **Breaking:** A product grid with no products shows an empty state: "No products found", with a link that resets the filters, or a link to the last page when the page lies past the end of the list. On a page past the end, the page links, "Load previous" and "Load more" do not show. `EmptyState`'s `cta` takes an `href`, and `ProductListingGrid` has an `empty` slot.
+
+  A locale defined in full with `defineLocale<Messages>` needs the five new `productListing.empty` texts. A locale built with `extendLocale` shows them in English until it translates them.
+
+### Patch Changes
+
+- The cart sheet shows the old quantity again when a change of the quantity fails. Before, the new quantity stayed on the page while the cart still had the old one. A change also stays visible when the visitor goes to the next page at once.
+
+  The sheet now loads the cart again when the visitor returns to the browser tab, so it shows a change from another tab. The checkout button shows its loading state from the click on a quantity, not from the start of the request. It keeps that state after a navigation, and it also shows it while a page adds a product.
+
 ## [2.45.4] - 2026-12-23
 
 ### Patch Changes

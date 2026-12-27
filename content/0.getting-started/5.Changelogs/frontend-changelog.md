@@ -14,6 +14,21 @@ sitemap:
 
 All notable changes to the **Laioutr frontend** (Nuxt based storefront, Frontend Core integration, and built in frontend features) will be documented in this file.
 
+## [0.104.0] - 2026-12-26
+
+### Minor Changes
+
+- `usePageSubject()` gives the entity that the current page is about, such as the product of a product page, to a plugin, a layout, a section or a block. It sends no request. `status` tells why there is no entity: the page has no subject (`'none'`), the answer is still to come (`'pending'`), the query handler called `notFound()` (`'notFound'`), the query answered with nothing (`'empty'`), or it failed (`'error'`).
+
+  ```ts
+  export default defineNuxtPlugin(() => {
+    const { status, entity, linkedIds } = usePageSubject<{ base: { title: string } }>('Event');
+    useHead({ title: () => entity.value?.components.base?.title });
+  });
+  ```
+
+  `components` has each component that a query of the app loaded for the entity. The subject changes with the page: listeners of `page:finish` read the new one. A page type names its subject with `pageSubject: true` on one of its `requiredQueries`. A page gives `'none'` when its type has no such mark, and when no section, block or SEO field uses the marked query.
+
 ## [0.102.0] - 2026-12-25
 
 ### Patch Changes

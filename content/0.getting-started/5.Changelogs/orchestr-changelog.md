@@ -14,6 +14,37 @@ sitemap:
 
 All notable changes to **Orchestr** (`@laioutr-core/orchestr`), the Laioutr data-fetching and query orchestration layer, will be documented in this file.
 
+## [0.104.0] - 2026-12-26
+
+### Minor Changes
+
+- `useActionMutation` can show a change on the page at the click, before the server answers. The change goes when the new data arrives, or when the action fails. It works for each query that shows the entity, and a navigation in between does not lose it.
+
+  ```ts
+  const { mutate, pendingInputs } = useActionMutation(CartRemoveItemsAction, {
+    optimistic: (itemIds, layer) => {
+      for (const itemId of itemIds) {
+        layer.removeEntity('CartItem', itemId);
+      }
+    },
+    collect: { wait: 500, merge: (first, next) => [...first, ...next] },
+  });
+  ```
+
+  **Values and lists.** `updateEntity` changes the components of an entity. The second argument can also add an entity to a query result or to a link, and take one out: `addToResults`, `removeFromResults`, `addToLink` and `removeFromLink`.
+
+  **Quick calls.** `collect` makes one request of several quick calls, such as the presses of a quantity button. `pendingInputs` has the inputs of this action that still wait for their answer, for a spinner on the part that changes. It covers each component that calls the action with `useActionMutation`, also after a navigation.
+
+  The action must name the queries that it makes old, in `invalidates` of its token or of the call. Without one the change goes as soon as the action answers.
+
+  **Invalidation.** An action or an invalidation by token or with `'all'` now also asks again for a shown query whose first request still runs or failed, and for each page that "load more" or "load previous" added to a shown list. Before, such a query kept data from before the action.
+
+### Patch Changes
+
+- The client hook `orchestr:action:fetch:finally` gets the `error` of an action that failed. Before, `error` was always `undefined`, so a listener could not tell a failure from a success.
+
+- `useEntityQuery` no longer stays `pending` when the query answers `notFound()`, such as the cart of a visitor who has none. `status` is `success` and `result` is `undefined`, so a component can show its empty state.
+
 ## [0.103.0] - 2026-12-25
 
 ### Minor Changes
