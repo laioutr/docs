@@ -5,23 +5,24 @@ seo:
   title: Channels | Cockpit
 sitemap:
   loc: /cockpit/features/channels
-  lastmod: 2026-12-22
+  lastmod: 2026-12-27
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-09
-  commit: 5b6c72624fff
+  verified: 2026-12-27
+  commit: f652de90f1d3
   sources:
     - apps/cockpit/src/plugins/channels/README.md
     - apps/cockpit/src/plugins/channels/const/channels.ts
     - apps/cockpit/src/plugins/channel-email/manifest.json
     - apps/cockpit/messages/en.json
-    - apps/cockpit/src/lib/mcp/business/McpServerRegistry.ts
+    - apps/channels-api/README.md
     - apps/cockpit/src/plugins/channel-push/README.md
     - apps/cockpit/src/plugins/channel-push/manifest.json
   entries:
     - cockpit@2026-11-09#when-an-own-mailbox-refuses-the-login-the-message-now-names
     - cockpit@2026-12-08#the-ai-tools-you-connect-over-mcp-no-longer-see-email-addres
+    - checkoutr@2026-12-18#order-emails-are-now-sent-in-every-project-with-checkoutr-al
 
 ---
 
@@ -48,11 +49,11 @@ Open **Channels** from the **Project** section of the sidebar, beside **Environm
 | Web and app push | **Not set up** until the Notifyr app is installed in the environment and Firebase access is given on the [Push](#the-push-channel) page. **In preparation** while Laioutr finishes the platform side, with nothing for you to change. **Connected** once access is set |
 | SMS, WhatsApp, Chat | **Planned**: not built yet, nothing to install, nothing sent |
 
-A channel that is **Not set up** shows the app it needs and a button to add it. Until the app is installed, that channel sends nothing from the environment, and a product that sends through it says so on its own settings.
+A channel that is **Not set up** shows the app it needs and a button to add it. Until the app is installed, that channel sends nothing from the environment, and a product that sends through it says so on its own settings. The exception is the [order emails of Checkoutr](#order-emails-of-checkoutr), which go out without the Essentials Mailer.
 
 ## The Email channel
 
-The Email channel sends what your website and your apps email to your team and your visitors. It is on in every environment that has the **Essentials Mailer** app. Open it with **Open** on **All channels**, or directly at [Email](https://cockpit.laioutr.cloud/o/_/p/_/channel-email). Its tabs are **Overview**, **Recipients**, **Sender**, **Protection & privacy** and **Delivery log**.
+The Email channel sends what your website and your apps email to your team and your visitors. It is on in every environment that has the **Essentials Mailer** app; only the [order emails of Checkoutr](#order-emails-of-checkoutr) go out without it. Open it with **Open** on **All channels**, or directly at [Email](https://cockpit.laioutr.cloud/o/_/p/_/channel-email). Its tabs are **Overview**, **Recipients**, **Sender**, **Protection & privacy** and **Delivery log**.
 
 The header has **Send a test email to me**: a test email goes to your own address with the settings in force. It is logged and never counts toward the project's emails.
 
@@ -84,6 +85,15 @@ Because the visitor is answered before the Cockpit sends anything, what happens 
 Storefronts send this way from version 0.1.4 of the Essentials Mailer. Where the Channels service cannot take a submission, the Mailer falls back to the storefront's own SMTP server if one is configured: see [How a submission is delivered](/apps/essentials/mailer#how-a-submission-is-delivered).
 
 The emails are written in German or English, in the visitor's language where it is one of the two, and in English otherwise.
+
+### Order emails of Checkoutr
+
+Every project with [Checkoutr](/cockpit/features/checkoutr) sends its order emails to the buyer, with or without the Essentials Mailer: the order confirmation, the payment reminder, the shipping notice, the cancellation, the refund and the receipt of a withdrawal the buyer declares for an order.
+
+- **They never count** toward the included emails, and they still go out when the month's emails are used up.
+- Without the Essentials Mailer, they come from the project's preset Laioutr address. With it, they come from the sender you set under [Sender](#sender), your own mailbox included.
+- Outside production they go to your team instead of the buyer, as every email does.
+- Each one that is sent is in the delivery log. The order's **Timeline** in Checkoutr says whether an email was sent and, if not, why.
 
 ### Recipients
 
@@ -138,6 +148,7 @@ With your own mailbox:
 | Submission limit | On by default. At most 5 submissions a minute from the same connection, where the website sends a client key |
 | Invisible bot check | Off by default. Switched on, every submission without the check's token is refused. The Essentials Mailer does not send one yet, so keep it off until it does |
 | Emails to visitors | By default at most 10 emails a day to one address a visitor typed, and 60 an hour to all visitors together. The license sets both, and they are always on |
+| Order emails | By default at most 20 a day to one address per environment |
 | Notifications to the team | By default at most 120 form notifications an hour per environment. Withdrawals are not counted here |
 | Test emails | By default at most 10 test emails a day per environment |
 | Resending from the delivery log | By default at most 20 emails resent a day per environment |
@@ -197,6 +208,7 @@ Every project with the Essentials Mailer includes **200 emails a month**, sent f
 | Withdrawal notice and confirmation | Test emails |
 | Emails from apps, such as the calendar's booking emails | Emails through your own mailbox |
 | | Emails of stage and dev environments |
+| | Order emails of Checkoutr |
 
 The Email channel's **Overview** shows **This month**: the emails used of the included ones, what waits to be sent, and when the month starts again.
 
