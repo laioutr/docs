@@ -6,12 +6,13 @@ playground:
   base: ui-blocks-productlistinggrid
   defaultStory: default
   height: 460px
+changelogKeys: [ProductListingGrid]
 seo:
   title: Product Listing Grid
   description: Responsive grid of product tiles.
 sitemap:
   loc: /laioutr-ui/shop/product-listing-grid
-  lastmod: 2026-12-09
+  lastmod: 2026-12-27
   changefreq: monthly
   priority: 1.0
 links:
@@ -20,17 +21,17 @@ links:
     to: https://www.figma.com/design/92moLelAY8lh8mI0rhCGzy/laioutr-UI?node-id=14795-155216&t=D15GraY4m5o14KTa-4
     target: _blank
 docsSync:
-  verified: 2026-12-09
-  commit: 5b6c72624fff
+  verified: 2026-12-27
+  commit: f652de90f1d3
   sources:
     - packages/ui-app/src/runtime/app/block/BlockProductsListing.vue
     - packages/ui-app/src/runtime/app/analytics/useProductListView.ts
     - packages/ui-app/src/runtime/app/analytics/useSearchResultsView.ts
     - packages/canonical-types/src/analytics/ecommerce/view-item-list.event.ts
     - packages/ui-app/src/runtime/app/utils/productListItems.ts
-    - packages/canonical-types/src/structured-data/listItem.ts
+    - packages/orchestr/src/runtime/app/imports/useEntityQueryControls.ts
     - packages/ui-app/src/runtime/app/shared-mappers/productTileMapper.ts
-    - packages/ui-app/src/runtime/app/context/ProductVariantContext.ts
+    - packages/ui/src/runtime/components/ProductListingGrid/ProductListingGrid.vue
   entries:
     - "@laioutr-app/ui@2.40.0#viewsearchresults-viewitemlist-and-selectitem-carry-a"
     - "@laioutr-app/ui@2.40.1#the-product-slider-and-the-product-listing-read-their-answer"
@@ -39,6 +40,7 @@ docsSync:
     - "@laioutr-app/ui@2.28.0#sectionproductdetail-and-blockproductslisting-can-emit-s"
     - "@laioutr-app/ui@2.20.0#the-product-tile-pins-a-variant-in-its-link-only-when-the"
     - "@laioutr-app/ui@2.18.0#a-productdetail-url-that-names-several-option-values-opens"
+    - "ui@2.46.0#breaking-a-product-grid-with-no-products-shows-an-empty-stat"
 ---
 
 ## Overview
@@ -65,6 +67,43 @@ items:
   - "Accepts the products array shape from any commerce backend, so onboarding catalogs needs no tile rewrite"
 ---
 ::
+
+## Empty state
+
+::since-version{version="2.46.0" packages="@laioutr-core/ui, @laioutr-app/ui" changelog="ui"}
+::
+
+Fill the `empty` slot to show something in place of the grid while `products` is empty. The content of the default slot, which sits above the grid, stays. Without the slot, an empty grid shows no message.
+
+The Product Grid block (`BlockProductsListing`) fills the slot with an [`EmptyState`](/laioutr-ui/ui-kit/general/emptystate) under the heading "No products found". The text and the link follow the reason the list shows no products, which the block reads from [`useEntityQueryControls`](/apps/app-development/loading-more-pages):
+
+| Reason | Text | Link |
+| --- | --- | --- |
+| The visitor's filters leave no product | "Try fewer filters, or reset them all." | "Reset all filters", to the list without the visitor's filters |
+| The page number is past the last page | "This page is past the end of the list." | "Go to the last page" |
+| The list has no products, and the visitor set no filter | "There are no products to show here." | None |
+
+A filter fixed in the block's query does not count as the visitor's. When the query failed, the block shows no empty state, so an outage does not read as "No products found".
+
+On a page past the end, the Pagination, Load More and Load Previous blocks that are bound to the same query show nothing.
+
+### Texts for your own locale
+
+The texts sit under `productListing.empty` in the UI Kit messages. A locale you define in full with `defineLocale<Messages>` needs all five of them. A locale you build with `extendLocale` shows the texts of the locale it extends until you translate them. The English texts are:
+
+```ts [locale/en.ts]
+productListing: {
+  empty: {
+    heading: 'No products found',
+    sublineFiltered: 'Try fewer filters, or reset them all.',
+    sublinePastEnd: 'This page is past the end of the list.',
+    sublineEmpty: 'There are no products to show here.',
+    lastPage: 'Go to the last page',
+  },
+},
+```
+
+The link that resets the filters uses the existing text `filter.resetAll`.
 
 ## Analytics in the Product Grid block
 

@@ -424,6 +424,40 @@ NavigationMenuTextItem:
       it overrides the surface-tone label color for that item; unset, the item
       inherits the surrounding surface tone.
 
+ProductListingGrid:
+  - version: 2.46.0
+    type: added
+    changelog: ui
+    note: >-
+      New `empty` slot, shown in place of the grid while `products` is empty. See
+      [Empty state](/laioutr-ui/shop/product-listing-grid#empty-state).
+  - version: 2.46.0
+    type: changed
+    breaking: true
+    changelog: ui
+    note: >-
+      The Product Grid block shows "No products found" when its list has no
+      products, with texts from five new messages under `productListing.empty`.
+    migration: |
+      Nothing to do for a locale built with `extendLocale`: it shows the texts of
+      the locale it extends until you translate them. Add the five messages to a
+      locale defined in full with `defineLocale<Messages>`:
+
+      ```ts
+      // Before: no `productListing` in `messages`
+
+      // After
+      productListing: {
+        empty: {
+          heading: 'No products found',
+          sublineFiltered: 'Try fewer filters, or reset them all.',
+          sublinePastEnd: 'This page is past the end of the list.',
+          sublineEmpty: 'There are no products to show here.',
+          lastPage: 'Go to the last page',
+        },
+      },
+      ```
+
 SectionGlossaryDetail:
   - version: 2.4.0
     type: added
