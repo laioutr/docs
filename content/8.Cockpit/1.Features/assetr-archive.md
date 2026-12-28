@@ -5,20 +5,21 @@ seo:
   title: Archive | Assetr | Cockpit
 sitemap:
   loc: /cockpit/features/assetr-archive
-  lastmod: 2026-12-22
+  lastmod: 2026-12-28
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-22
-  commit: 7a08e527ef95
+  verified: 2026-12-28
+  commit: 0332cbccde4e
   sources:
     - apps/cockpit/src/plugins/assetarchive/README.md
     - apps/cockpit/src/plugins/assetarchive/manifest.json
     - apps/cockpit/src/plugins/assetarchive/const/limits.ts
-    - apps/cockpit/src/plugins/assettrash/README.md
     - apps/cockpit/src/plugins/urlmapping/README.md
     - apps/cockpit/src/plugins/assetarchive/const/sorts.ts
-    - apps/cockpit/messages/en.json
+    - apps/cockpit/src/plugins/assettrash/README.md
+    - apps/cdn-legacy-redirect/src/archive/thumbnails.ts
+    - apps/cockpit/src/plugins/assetarchive/ui/ArchiveArea.tsx
   entries:
     - assetr@2026-12-04#files-and-folders-dragged-from-your-computer-onto-the-librar
     - assetr@2026-12-02#the-archive-can-be-searched-by-file-name-in-the-open-folder
@@ -29,6 +30,10 @@ docsSync:
     - assetr@2026-12-21#another-click-on-a-sorted-column-header-in-the-library-or-th
     - assetr@2026-12-20#folders-of-the-archive-can-be-deleted-a-folder-goes-to-the-t
     - drift@2026-12-22
+    - assetr@2026-12-23#the-archive-can-be-shown-as-a-grid-of-cards-like-the-library
+    - assetr@2026-12-23#a-picture-in-the-archive-keeps-its-preview-once-someone-has-
+    - assetr@2026-12-23#a-copied-link-to-the-library-or-the-archive-now-keeps-your-s
+    - assetr@2026-12-23#download-in-the-bar-of-a-selection-in-the-library-and-the-ar
 ---
 
 ## Assetr archive
@@ -73,12 +78,19 @@ Every file copied into the archive counts against its size.
 
 ### Find and open files
 
-The archive has its own folders and lists them like the library's list view: type, name, size and the day each file was archived, with a menu on each row. A file still on its way in shows **Queued for copying**, and a folder whose copy is still running says so with a link to the copy. **New folder** makes a folder in the open one.
+The archive has its own folders and shows them as the library does, as a **Grid** of cards or as a **List** with type, name, size and the day each file was archived. It opens in the view you last chose, here or in the library. Each file and folder has its menu in both. A file still on its way in shows **Queued for copying**, and a folder whose copy is still running says so with a link to the copy. **New folder** makes a folder in the open one.
 
-- **Search** by file name, in the open folder or in the whole archive (**Search in all folders**, on at first), and narrow to images, videos, audio or other files.
+- **Search** by file name, in the open folder or in the whole archive (**Search in all folders**, on at first), and narrow to images, videos, audio or other files. The page's address keeps the open folder and the search by name, so a link you copy opens the same search for a colleague. The file you have open is not part of the link.
 - **Sort** the list by name, by type, by the day archived or largest first, from the sort list or with a click on the **Name**, **Type**, **Size** or **Archived on** header. The list opens by name from A to Z, and the order you choose stays while you move between folders. A second click on a header turns the order where the column has two, and the click after the column's last order goes back to the order by name. Names are ordered as in the [library](/cockpit/features/assetr#find-files), files of one type stand by name, and folders stay before the files. A search of the whole archive offers the two orders by name only.
-- **A file's details** show its state, type, size, folder, where it came from, when it was archived and who put it there. **Show preview** displays JPEG, PNG, GIF, WebP, SVG and PDF files; other types show their icon.
-- **Download** a file from its row or its details.
+- **A file's details** show its state, type, size, folder, where it came from, when it was archived and who put it there.
+- **Show preview** loads a file's picture only when you ask for it. In a file's details it is offered for JPEG, PNG, GIF, WebP, SVG and PDF files, on a card for the same types except PDF. Other types show their icon. See [Previews that stay](#previews-that-stay).
+- **Download** a file from its menu or its details. To download several, select them and press **Download** in the selection bar: they download one after another, at most 50 at a time. A file whose copy failed or was stopped has nothing to download: it is left out, and a message says how many were. A file still waiting to be copied cannot be selected.
+
+#### Previews that stay
+
+The first time someone asks for the preview of a JPEG, PNG, GIF or WebP picture, the archive keeps a small copy of it. From then on the grid, the list and the file's details show that copy to everyone who opens the archive, without asking again.
+
+No copy is kept of an SVG or a PDF, nor of a picture larger than 20 MB. You see such a file itself after **Show preview**, and the next person asks again.
 
 ### Bring files back into the library
 
