@@ -5,12 +5,12 @@ seo:
   title: Apps | Cockpit
 sitemap:
   loc: /cockpit/features/apps
-  lastmod: 2026-12-09
+  lastmod: 2026-12-28
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-09
-  commit: 5b6c72624fff
+  verified: 2026-12-28
+  commit: aead43dc5126
   sources:
     - apps/cockpit/src/plugins/appcatalog/ui/ConnectedApps.tsx
     - apps/cockpit/src/plugins/appcatalog/ui/AppCatalog.tsx
@@ -20,6 +20,7 @@ docsSync:
     - apps/cockpit/src/features/project/integrations/ui/IntegrationDetailsModal.tsx
     - apps/cockpit/src/lib/app/manifest.json
     - apps/cockpit/messages/en.json
+    - apps/cockpit/src/plugins/appcatalog/business/installCompatibility.ts
   entries:
     - cockpit@2026-10-14#a-projects-apps-page-shows-the-apps-connected-to-it-browse
     - cockpit@2026-10-22#find-and-add-apps-in-the-marketplace-for-the-project-and-en
@@ -27,6 +28,7 @@ docsSync:
     - cockpit@2026-10-01#installing-an-app-asks-first-and-says-whether-it-fits-the-en
     - cockpit@2026-10-01#an-app-that-does-not-fit-the-environment-shows-a-greyed-add
     - cockpit@2026-11-30#when-an-app-would-add-something-another-app-in-the-environme
+    - cockpit@2026-12-28#an-app-that-brings-its-own-shop-data-can-now-be-added-to-an-
 ---
 
 ## Apps overview
@@ -89,7 +91,9 @@ Each card shows the app's logo, name, vendor, package name and short description
 **Add to** (or **Activate** on the Apps page) opens a dialog titled **Install** followed by the app and the environment. It explains that the Cockpit checks whether the app fits what the environment already runs: its Laioutr Core, its shop platform and its other apps. **Check compatibility** gives one of three answers:
 
 - **Compatible with this environment.** **Install** is offered.
-- **Some things cannot be checked. It may not work here.** Each open point is listed, for example an app made for a shop platform while the environment has none yet, a Laioutr Core version that does not match the environment or another app, or another app that already provides the same capability, such as bot protection. Tick **I understand the risk and want to install it anyway** to enable **Install**.
-- **This app cannot be installed here.** For example the app is made for another shop platform, the environment already has a commerce connector, or the license refuses it. **Install** stays disabled.
+- **Some things cannot be checked. It may not work here.** Each open point is listed, for example an app made for a shop platform while the environment has none yet, a Laioutr Core version that does not match the environment or another app, another app that already provides the same capability, such as bot protection, or a second app that brings shop data into an environment that already has a shop connected. Tick **I understand the risk and want to install it anyway** to enable **Install**.
+- **This app cannot be installed here.** For example the app is made for another shop platform, or the license refuses it. **Install** stays disabled.
+
+One storefront can connect several shop systems. When you add an app that brings its own shop data beside a connected shop, choose on the environment's **Data providers** page which of the two delivers products, categories and every other kind of data. The dialog links to that page.
 
 Once installed, the dialog says the next deployment of the environment installs the app. It offers **Deploy** for the environment, **Configure** when the app has settings to fill in, and **Open Package Management**. Nothing reaches the storefront until the environment is deployed.

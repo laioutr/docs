@@ -5,12 +5,12 @@ seo:
   title: Checkoutr | Cockpit
 sitemap:
   loc: /cockpit/features/checkoutr
-  lastmod: 2026-12-26
+  lastmod: 2026-12-28
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-26
-  commit: 386a0f9eaea6
+  verified: 2026-12-28
+  commit: aead43dc5126
   sources:
     - packages/checkoutr-contract/src/process.ts
     - packages/checkoutr-contract/src/paymentRules.ts
@@ -34,6 +34,9 @@ docsSync:
     - checkoutr@2026-12-23#a-payment-method-can-be-shown-only-for-carts-that-meet-a-con
     - checkoutr@2026-12-23#a-tax-class-can-now-be-taxed-at-the-buyers-billing-address-o
     - checkoutr@2026-12-23#a-market-that-keeps-its-own-list-in-the-checkout-settings-no
+    - checkoutr@2026-12-28#a-process-systems-token-stops-working-once-the-person-who-is
+    - checkoutr@2026-12-28#larry-and-other-agents-see-whether-a-return-has-a-reason-but
+    - checkoutr@2026-12-28#only-an-owner-can-give-a-process-systems-token-a-scope-that-
 ---
 
 ## Checkoutr
@@ -50,8 +53,8 @@ Every page shows the environment you chose in the Cockpit's menu. To look at ano
 | --- | --- |
 | Content Manager and above | See the checkout: every page except **API access** and **Buyer data** |
 | Project Manager and above | Also refund, capture, cancel, create payment links and change the settings |
-| Developer and above | Also open **API access**: add process systems, issue API tokens and set webhooks |
-| Owner | Also connect payment apps and export or erase a buyer's data |
+| Developer and above | Also open **API access**: add process systems, issue API tokens that only read and set webhooks |
+| Owner | Also issue API tokens that write, move money or read buyers' personal data, connect payment apps and export or erase a buyer's data |
 
 ### Get Checkoutr
 
@@ -133,14 +136,15 @@ The checkout does not only hide a method. It also refuses it when it is chosen, 
 
 Every change is confirmed with you first, on Larry's card or in your MCP client, and is recorded in the audit log as made by an agent for you. A payment link an assistant creates is copied on the order's page; the assistant never sees it.
 
-Some things are done only on the pages: exporting orders or a buyer's data, connecting a payment app, setting a remote source's address and key, issuing a token, and setting a webhook's address or a new secret. An assistant sees a buyer by their initials only, never their name, email, a token or a secret. See [Larry Copilot](/larry-ai).
+Some things are done only on the pages: exporting orders or a buyer's data, connecting a payment app, setting a remote source's address and key, issuing a token, and setting a webhook's address or a new secret. An assistant sees a buyer by their initials only, never their name, email, a token or a secret. It sees whether a return has a reason, never the text of the reason, which stays on the order's page. See [Larry Copilot](/larry-ai).
 
 ### API access
 
 **API access** is where a Developer or Owner connects the environment's process systems, such as an ERP, an order management system or a warehouse. They read paid orders and report shipments, cancellations, returns, invoices and credit notes through Checkoutr's REST API.
 
 - **Add a process system** with a name, for every market or only some. The markets are chosen once and cannot be changed later. An environment holds up to 10 process systems.
-- **Issue token** gives the system an API token with the scopes you choose and a validity of 30, 90, 180 or 365 days, up to 10 live tokens per system. A token that captures or refunds needs **Amount limits** in one currency, per call and per day; they cannot be changed later. The token is shown once; copy it then. **Start from a template** ticks the scopes for one kind of system: **Process system (ERP)**, **Warehouse and shipping**, **Accounting and reporting** or **Customer service**. You can change the scopes before you issue the token. No template includes capturing or refunding. The scopes and routes are described under [Process API](/checkout/process-api).
+- **Issue token** gives the system an API token with the scopes you choose and a validity of 30, 90, 180 or 365 days, up to 10 live tokens per system. A token that captures or refunds needs **Amount limits** in one currency, per call and per day; they cannot be changed later. The token is shown once; copy it then. Only an Owner can give a scope that writes, moves money or reads a buyer's personal data. For anyone else those scopes are disabled and marked **Owners only**, and the reading scopes `orders:read`, `events:read` and `config:read` stay open. **Start from a template** ticks the scopes for one kind of system, as far as you may give them: **Process system (ERP)**, **Warehouse and shipping**, **Accounting and reporting** or **Customer service**. You can change the scopes before you issue the token. No template includes capturing, refunding or reading buyers' personal data. The scopes and routes are described under [Process API](/checkout/process-api).
+- A token stops working once the person who issued it leaves the organization or no longer holds the access it was issued with. The project's people are told 30, 7 and 1 day before a token expires.
 - **Webhook** sets the https address that receives the webhook types you choose, signed as Standard Webhooks. **New secret** replaces the signing secret. The types and what each webhook carries are listed under [Webhooks](/checkout#webhooks).
 - The webhook deliveries are listed with their status. A delivery given up on can be sent again with **Send again**; the system may receive it twice and drops the repeat by its webhook id.
 - **Revoke** ends a token, and **Remove system** revokes all of its tokens and stops its webhook. Neither can be undone.
