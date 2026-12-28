@@ -11,12 +11,12 @@ seo:
   description: Off-canvas mini-cart sheet.
 sitemap:
   loc: /laioutr-ui/shop/cart/cart-sheet
-  lastmod: 2026-12-09
+  lastmod: 2026-12-28
   changefreq: monthly
   priority: 1.0
 docsSync:
-  verified: 2026-12-09
-  commit: 5b6c72624fff
+  verified: 2026-12-28
+  commit: 0332cbccde4e
   sources:
     - packages/ui/src/runtime/components/CartSheet/CartSheet.vue
     - packages/ui-app/src/runtime/app/connected-components/ConnectedCartSheet.vue
@@ -25,6 +25,7 @@ docsSync:
     - packages/ui-kit/src/runtime/app/locale/en.ts
   entries:
     - "@laioutr-core/ui@2.37.0#a-storefront-can-read-subscription-plans-productvariantsub"
+    - drift@2026-12-28
 ---
 
 ## Overview
@@ -48,8 +49,8 @@ items:
   - "Off-canvas sheet driven by v-model:open so the same header button opens it from any page"
   - "Auto-swaps to EmptyStateCart when the cart-content has no line items, no extra v-if needed"
   - "Bundles CartListItem rows, FreeDeliveryProgress, CartSummaryBox, and CartCouponCodeAccordion in one cart-content shape"
-  - "paymentLogos slot renders the accepted payment methods at the bottom so trust signals stay visible at checkout entry"
-  - "Single event surface (item-delete, item-quantity-change, apply-coupon-code, remove-discount) keeps cart logic in your store"
+  - "paymentLogos in cart-content renders the accepted payment methods at the bottom so trust signals stay visible at checkout entry"
+  - "Single event surface (item-delete, item-quantity-change, apply-coupon-code, remove-discount, checkout) keeps cart logic in your store"
   - "One contract drives both desktop and mobile mini-cart, removing the need for separate sheet templates"
 ---
 ::
