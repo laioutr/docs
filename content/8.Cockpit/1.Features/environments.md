@@ -5,12 +5,12 @@ seo:
   title: Environments | Cockpit
 sitemap:
   loc: /cockpit/features/environments
-  lastmod: 2026-12-15
+  lastmod: 2026-12-28
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-15
-  commit: 961bb99c9c6c
+  verified: 2026-12-28
+  commit: 0332cbccde4e
   sources:
     - apps/cockpit/src/plugins/environments/ui/EnvironmentCard.tsx
     - apps/cockpit/src/plugins/environments/ui/EnvironmentDetailPage.tsx
@@ -28,6 +28,8 @@ docsSync:
     - laioutr@2026-09-24#copying-into-an-environment-says-when-app-versions-cannot-mo
     - drift@2026-12-14
     - laioutr@2026-12-14#snapshots-of-an-environment-are-now-taken-and-restored-on-th
+    - cockpit@2026-12-22#an-environment-s-platform-settings-now-show-the-laioutr-core
+    - drift@2026-12-28
 
 ---
 
@@ -78,9 +80,9 @@ Versions and apps are managed in **Package Management**: open it under **Setting
 The **Laioutr Core** card sets how new platform versions reach the environment, under **How new versions arrive**:
 
 - **Pinned**: it stays on the version you chose until you change it.
-- **Follow a tag**: the next build installs whatever the tag points at that day.
+- **Follow new releases**: each deployment installs the newest release of what you choose under **What to follow**. That is the major the environment runs, unless you choose one major, such as **Newest 0.x**, or a tag.
 
-The card shows the version the environment is set to and what its last build installed (**Last built**). When the registry serves a newer version, it shows **Update available** and **Update to** that version.
+The card shows the release the next deployment installs and what the last build installed (**Last built**). When a pinned environment is behind the newest version, it shows **Update available** and **Update to** that version. A change that would move the environment to another major asks you to confirm first and names the installed apps that cannot follow. See [Laioutr Core](/cockpit/features/package-management#laioutr-core).
 
 ### App versions
 
