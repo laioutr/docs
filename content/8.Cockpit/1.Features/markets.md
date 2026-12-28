@@ -5,21 +5,21 @@ seo:
   title: Markets | Cockpit
 sitemap:
   loc: /cockpit/features/markets
-  lastmod: 2026-12-09
+  lastmod: 2026-12-28
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-09
-  commit: 5b6c72624fff
+  verified: 2026-12-28
+  commit: 0332cbccde4e
   sources:
     - apps/cockpit/src/features/project/markets/MarketsOverviewPage.tsx
     - apps/cockpit/src/features/project/markets/MarketSettingsPage.tsx
-    - apps/cockpit/src/features/project/markets/hooks/useDeleteMarket.tsx
     - apps/cockpit/src/features/project/markets/ui/MarketDomainsEditor.tsx
     - apps/cockpit/src/plugins/domains/ui/MarketDomainsPicker.tsx
     - apps/cockpit/src/plugins/domains/README.md
     - apps/cockpit/src/plugins/environments/event/MoveMarketsToTenantAddress.ts
-    - apps/cockpit/messages/en.json
+    - apps/cockpit/src/features/project/markets/hooks/useDeleteMarket.tsx
+    - apps/cockpit/src/lib/hosting/business/DeployWaits.ts
   entries:
     - cockpit@2026-11-26#a-language-a-market-still-needs-cant-be-deleted-and-deleti
     - cockpit@2026-11-26#a-market-in-draft-on-your-own-domain-is-pointed-out-because
@@ -28,6 +28,7 @@ docsSync:
     - laioutr@2026-10-28#a-markets-domains-are-chosen-from-the-domains-set-up-on-the
     - laioutr@2026-11-04#markets-on-laioutr-cloud-can-now-choose-the-projects-cloud
     - laioutr@2026-11-06#on-laioutr-cloud-every-market-can-choose-the-projects-clou
+    - cockpit@2026-12-23#everyone-on-a-project-now-sees-when-a-change-to-markets-or-l
 
 ---
 
@@ -116,7 +117,9 @@ If you rename the market, the **slug** may update; when it does, Cockpit can **r
 
 The market editor may remind you to add **missing languages** in **Translations** so every domain can be assigned a language. A **documentation** link in the footer points to further reading outside the Cockpit.
 
-Markets are part of the environment's build. After you add, change or delete a market or change the default market, the page says that your changes take effect with the next deploy of the environment, and offers **Deploy** if your role may deploy it.
+Markets are part of the environment's build. While a saved change to a market, the default market or a [language](/cockpit/features/translations) waits for a deployment, the market pages say that it takes effect with the next deploy of the environment, and offer **Deploy** if your role may deploy it. Everyone who can open these pages sees the notice, whoever saved the change.
+
+The notice goes once a deployment that carries the change is under way. It comes back if that deployment fails, or if you go back to a deployment from before the change. An environment last deployed before the end of December 2026 may show it only to the person who saved the change, until its next deployment.
 
 ### Deleting a market
 
