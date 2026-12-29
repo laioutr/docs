@@ -5,15 +5,15 @@ seo:
   title: Marketplace | Cockpit
 sitemap:
   loc: /cockpit/features/marketplace
-  lastmod: 2026-12-17
+  lastmod: 2026-12-29
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-17
-  commit: 76800ae7fbaf
+  verified: 2026-12-29
+  commit: e698d4bec117
   sources:
+    - apps/cockpit/src/plugins/appcatalog/business/installCompatibility.ts
     - apps/cockpit/src/plugins/appcatalog/README.md
-    - apps/cockpit/src/plugins/appcatalog/manifest.json
     - apps/cockpit/src/plugins/appcatalog/ui/MarketplacePage.tsx
     - apps/cockpit/src/plugins/appcatalog/ui/PlannedRequestButton.tsx
     - apps/cockpit/src/plugins/appcatalog/ui/AppCatalog.tsx
@@ -31,6 +31,7 @@ docsSync:
     - cockpit@2026-10-01#installing-an-app-asks-first-and-says-whether-it-fits-the-en
     - cockpit@2026-10-01#an-app-that-does-not-fit-the-environment-shows-a-greyed-add-
     - cockpit@2026-12-15#adding-a-product-from-the-marketplace-puts-its-licence-on-th
+    - cockpit@2026-12-28#an-app-that-brings-its-own-shop-data-can-now-be-added-to-an
 ---
 
 ## Marketplace
@@ -105,8 +106,12 @@ The **Apps** tab shows the apps you can install in the chosen environment, group
 A card shows **Installed in** and the environment, with **Manage**, once the app is there. Otherwise **Add to** followed by the environment's name opens the install dialog:
 
 1. The dialog asks **Install {app} into environment {environment}?** and **Check compatibility** checks whether the app fits what the environment already runs: its Laioutr Core version, its shop platform and its other apps.
-2. The answer is one of three. **Compatible with this environment.** offers **Install**. **Some things cannot be checked. It may not work here.** names each finding and needs **I understand the risk and want to install it anyway** ticked first; your acceptance is recorded in the audit log. **This app cannot be installed here.** offers no install, for example when the app is made for another shop platform or the environment already has a shop platform connector. Where the environment already has a shop platform connector, the finding names the shop platform and the connector the environment uses, and gives two ways out: remove that connector there first, or use another environment. **Package Management of** followed by the environment's name opens the first. Where the dialog opened for a product and the project has more environments, **Pick another environment** moves the install to one of them.
+2. The answer is one of three. **Compatible with this environment.** offers **Install**. **Some things cannot be checked. It may not work here.** names each finding and needs **I understand the risk and want to install it anyway** ticked first; your acceptance is recorded in the audit log. **This app cannot be installed here.** offers no install, for example when the app is made for another shop platform.
 3. Once installed, the dialog offers **Configure** for the app's settings, **Open Package Management** and **Deploy** with the environment's name. The next deployment of the environment installs the app.
+
+An app that connects a shop or brings its own shop data can go into an environment that already has a shop connected. The check then answers **Some things cannot be checked. It may not work here.** and names the shop platform and the connector the environment uses. The dialog links to the environment's **Data providers** page and to its Package Management. Where the dialog opened for a product and the project has more environments, **Pick another environment** moves the install to one of them.
+
+Deploy the environment after the install, because its [Data providers](https://cockpit.laioutr.cloud/o/_/p/_/settings/data-providers) page lists an app only once the deployed storefront contains it. There you choose which of the two delivers products, categories and every other kind of data. Save your choice and deploy again to apply it. Where no app is chosen yet, the order of the apps decides, so the new app can already deliver data after the first deployment. Try this in an environment other than production first.
 
 An app that does not fit shows **Does not fit** and the environment's name on its card. An app that needs a license shows **Needs** and the license, with **Get license** where you may buy it.
 
