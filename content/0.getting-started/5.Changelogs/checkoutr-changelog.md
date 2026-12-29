@@ -6,13 +6,23 @@ seo:
   description: Changelog for Checkoutr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/checkoutr-changelog
-  lastmod: 2026-12-24
+  lastmod: 2026-12-28
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Checkoutr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-28]
+
+### Changed
+
+- A process system's token stops working once the person who issued it leaves the organization or no longer holds the access it was issued with, and the project's people are told before a token ends.
+- Each process system can keep up to 50 returns and 50 documents on an order, withdrawn ones included, so one system no longer takes another's room.
+- Larry and other agents see whether a return has a reason, but never its text, which stays on the order's page.
+- Only an Owner can give a process system's token a scope that writes, moves money or reads buyers' personal data, and no token template ticks buyers' data any more.
+- The process API's OpenAPI description now opens only with a valid API token.
 
 ## [2026-12-24]
 

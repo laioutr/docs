@@ -6,13 +6,19 @@ seo:
   description: Changelog for Notifyr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/notifyr-changelog
-  lastmod: 2026-12-16
+  lastmod: 2026-12-28
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Notifyr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-28]
+
+### Added
+
+- Your app can now register its devices with Notifyr, using an app key you copy and replace on the Notifyr page, so campaigns reach those devices.
 
 ## [2026-12-16]
 
