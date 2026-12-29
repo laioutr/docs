@@ -5,11 +5,11 @@ seo:
   title: Channels | Cockpit
 sitemap:
   loc: /cockpit/features/channels
-  lastmod: 2026-12-28
+  lastmod: 2026-12-29
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-28
+  verified: 2026-12-29
   commit: aead43dc5126
   sources:
     - apps/cockpit/src/plugins/channels/README.md
@@ -26,6 +26,9 @@ docsSync:
     - cockpit@2026-12-08#the-ai-tools-you-connect-over-mcp-no-longer-see-email-addres
     - checkoutr@2026-12-18#order-emails-are-now-sent-in-every-project-with-checkoutr-al
     - notifyr@2026-12-28#your-app-can-now-register-its-devices-with-notifyr-using-an-
+    - notifyr@2026-12-29#an-environment-without-an-app-key-now-says-that-laioutr-issu
+    - notifyr@2026-12-29#the-devices-card-on-notifyrs-settings-page-shows-the-environ
+    - notifyr@2026-12-29#your-app-now-sends-a-firebase-app-check-token-whenever-it-re
 ---
 
 ## Channels
@@ -203,11 +206,14 @@ Outside production every push goes only to the **Test topic**, a Firebase topic 
 
 Your own Android or iOS app registers the devices it runs on with Notifyr, so that campaigns reach them. It proves which environment it belongs to with that environment's **app key** (`nfa_...`). The key is built into your app and is public like the app itself. It registers and removes devices and reads nothing else.
 
-Find the key and the **Registration address** under **App devices** on the [Settings page of Notifyr](https://cockpit.laioutr.cloud/o/_/p/_/appadmin/notifyr/settings). Laioutr issues one key for every environment Notifyr is installed in, within the hour. Developers and Owners can **Copy** it and **Replace key**; everyone else sees its first characters. A replaced key stops working, so build the new one into your app and release it. The card also counts the devices a campaign reaches.
+Because anyone can read the key out of your app, a registration that keeps a device also proves that it comes from a genuine build of your app: it carries a **Firebase App Check** token in the `X-App-Attestation` header. The token must be issued for the Firebase project this environment pushes to, the one its access on the [Push page](#the-push-channel) belongs to. Set up App Check for your app in Firebase, with Play Integrity on Android and App Attest on iOS, and fetch a fresh token before each registration. A development build uses App Check's debug provider; keep its debug tokens out of your production Firebase project.
+
+Find the key and the **Registration address** under **App devices** on the [Settings page of Notifyr](https://cockpit.laioutr.cloud/o/_/p/_/appadmin/notifyr/settings). Laioutr issues one key for every environment Notifyr is installed in, within the hour. Until then the card says that the environment has no app key yet. Developers and Owners, who may use Notifyr's **API access**, see the key whole and can **Copy** it and **Replace key**; everyone else sees its first characters. A replaced key stops working, so build the new one into your app and release it. The card also counts the devices a campaign reaches.
 
 ```bash [Terminal]
 curl -X PUT https://api.laioutr.cloud/notifyr/v1/devices \
   -H "Authorization: Bearer nfa_..." \
+  -H "X-App-Attestation: <Firebase App Check token>" \
   -H "Content-Type: application/json" \
   -d '{
     "token": "<Firebase registration token>",
@@ -221,6 +227,8 @@ curl -X PUT https://api.laioutr.cloud/notifyr/v1/devices \
 The answer is `{ "registered": true, "subscribe": [...], "unsubscribe": [...] }`. Subscribe the device to the Firebase topics under `subscribe` and unsubscribe it from those under `unsubscribe`.
 
 - A device is kept only while push is allowed on it and the person agreed to marketing. Otherwise it is removed and nothing of it is kept.
+- A registration without an App Check token, or with one that is expired, forged or issued for another Firebase project, is refused with `403` and `app not attested`, and nothing is kept. When the token cannot be checked at that moment, the answer is `503` with `app not checked`: try again later.
+- Leaving needs no token. Removing a device, and a registration that withdraws push or marketing, work without one, so a device that can no longer prove itself still stops receiving campaigns.
 - `attributes` takes only the attributes and values declared in the environment's Notifyr settings.
 - Remove a device with `DELETE` on the same address and the body `{ "token": "..." }`, for example on sign-out.
 - A device is also removed when the push service reports it gone, or after 270 days without a registration (the card shows the number in force). Register again when the token, the permission, the consent or the chosen values change.
