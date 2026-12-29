@@ -6,13 +6,19 @@ seo:
   description: Changelog for Laioutr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/laioutr-changelog
-  lastmod: 2026-12-22
+  lastmod: 2026-12-28
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Laioutr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-28]
+
+### Fixed
+
+- **Studio**: Opening the settings of a button whose link was saved by an older version no longer shows an error page in Studio, so the link can be changed again.
 
 ## [2026-12-22]
 

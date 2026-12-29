@@ -5,20 +5,20 @@ seo:
   title: Productr | Cockpit
 sitemap:
   loc: /cockpit/features/productr
-  lastmod: 2026-12-28
+  lastmod: 2026-12-29
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-28
-  commit: aead43dc5126
+  verified: 2026-12-29
+  commit: e698d4bec117
   sources:
+    - apps/cockpit/src/plugins/appcatalog/business/installCompatibility.ts
     - packages/app-productr/laioutr.manifest.json
     - apps/pim-api/admin/src/messages/en.json
     - apps/pim-api/src/plugins/model/README.md
     - apps/pim-api/src/plugins/prices/README.md
     - apps/pim-api/src/plugins/products/README.md
     - apps/pim-api/src/plugins/channels/README.md
-    - apps/pim-api/src/plugins/channels/const/ownChannels.ts
     - apps/pim-api/src/plugins/quality/README.md
   entries:
     - productr@2026-12-22#price-lists-can-now-hold-the-manufacturer-s-recommended-reta
@@ -33,7 +33,7 @@ docsSync:
     - productr@2026-12-24#a-product-created-on-its-page-through-the-api-or-by-an-ai-ag
     - productr@2026-12-24#a-product-no-longer-needs-images-to-count-as-ready-for-the-s
     - drift@2026-12-27
-    - cockpit@2026-12-28#an-app-that-brings-its-own-shop-data-can-now-be-added-to-an-
+    - cockpit@2026-12-28#an-app-that-brings-its-own-shop-data-can-now-be-added-to-an
 ---
 
 ## Productr
@@ -62,7 +62,9 @@ The catalogue belongs to the project, so it is the same in every environment.
 
 Productr needs two things: a license that includes Productr, and the Productr app installed in an environment from the [Marketplace](/cockpit/features/marketplace). As soon as both hold, the project is connected and Productr's pages appear in the sidebar. A new project starts with its languages and markets and a starter data model.
 
-Productr is the shop backend of every environment it is installed in: the storefront takes its products, variants, categories, search and filters from Productr. It can also run beside another shop connector in the same environment. The environment's **Data providers** page then decides which app delivers each kind of data. Each environment's storefront reads the catalogue with a key of its own, which the Cockpit issues and writes into the deployment; you set nothing by hand.
+In an environment without another shop, Productr is the shop backend: the storefront takes its products, variants, categories, search and filters from Productr. You can also install it in an environment that already has a shop connected. Deploy the environment after the install, because its [Data providers](https://cockpit.laioutr.cloud/o/_/p/_/settings/data-providers) page lists an app only once the deployed storefront contains it. There you choose which of the two delivers products, categories and every other kind of data. Save your choice and deploy again to apply it. Where no app is chosen yet, the order of the apps decides, so the new app can already deliver data after the first deployment. Try this in an environment other than production first.
+
+Each environment's storefront reads the catalogue with a key of its own, which the Cockpit issues and writes into the deployment; you set nothing by hand.
 
 If the license ends or the app is removed from every environment, the storefronts stop reading the catalogue. The catalogue is kept and is read again once both hold again.
 
