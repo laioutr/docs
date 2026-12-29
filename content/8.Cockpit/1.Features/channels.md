@@ -5,12 +5,12 @@ seo:
   title: Channels | Cockpit
 sitemap:
   loc: /cockpit/features/channels
-  lastmod: 2026-12-27
+  lastmod: 2026-12-28
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-27
-  commit: f652de90f1d3
+  verified: 2026-12-28
+  commit: aead43dc5126
   sources:
     - apps/cockpit/src/plugins/channels/README.md
     - apps/cockpit/src/plugins/channels/const/channels.ts
@@ -19,11 +19,13 @@ docsSync:
     - apps/channels-api/README.md
     - apps/cockpit/src/plugins/channel-push/README.md
     - apps/cockpit/src/plugins/channel-push/manifest.json
+    - apps/notifyr-api/src/plugins/devices/README.md
+    - packages/notifyr-contract/src/devices.ts
   entries:
     - cockpit@2026-11-09#when-an-own-mailbox-refuses-the-login-the-message-now-names
     - cockpit@2026-12-08#the-ai-tools-you-connect-over-mcp-no-longer-see-email-addres
     - checkoutr@2026-12-18#order-emails-are-now-sent-in-every-project-with-checkoutr-al
-
+    - notifyr@2026-12-28#your-app-can-now-register-its-devices-with-notifyr-using-an-
 ---
 
 ## Channels
@@ -165,7 +167,7 @@ Both are recorded in the audit log, without the address.
 
 ## The Push channel
 
-The Push channel sends notifications to your app through your own Firebase project (Firebase Cloud Messaging). Its page opens in environments where the Notifyr app is installed: **Open** on **All channels**, or directly at [Push](https://cockpit.laioutr.cloud/o/_/p/_/channel-push). The page sets up two things, the access to your Firebase project and a test topic. No Laioutr product sends push messages yet, so nothing reaches a device from here today.
+The Push channel sends notifications to your app through your own Firebase project (Firebase Cloud Messaging). Its page opens in environments where the Notifyr app is installed: **Open** on **All channels**, or directly at [Push](https://cockpit.laioutr.cloud/o/_/p/_/channel-push). The page sets up two things, the access to your Firebase project and a test topic. A campaign of Notifyr reaches the devices your app registers, see [Register your app's devices](#register-your-apps-devices).
 
 Each environment has its own access, and only Project Managers and Owners change it.
 
@@ -196,6 +198,34 @@ The file is read in your browser and sent only to Laioutr. Firebase checks it th
 ### Test topic
 
 Outside production every push goes only to the **Test topic**, a Firebase topic you subscribe your test devices to, never to your customers' devices. Without a topic nothing is pushed from that environment. A topic uses letters, digits and `-`, `_`, `.`, `~`, `%` only. In production the test topic does not apply.
+
+### Register your app's devices
+
+Your own Android or iOS app registers the devices it runs on with Notifyr, so that campaigns reach them. It proves which environment it belongs to with that environment's **app key** (`nfa_...`). The key is built into your app and is public like the app itself. It registers and removes devices and reads nothing else.
+
+Find the key and the **Registration address** under **App devices** on the [Settings page of Notifyr](https://cockpit.laioutr.cloud/o/_/p/_/appadmin/notifyr/settings). Laioutr issues one key for every environment Notifyr is installed in, within the hour. Developers and Owners can **Copy** it and **Replace key**; everyone else sees its first characters. A replaced key stops working, so build the new one into your app and release it. The card also counts the devices a campaign reaches.
+
+```bash [Terminal]
+curl -X PUT https://api.laioutr.cloud/notifyr/v1/devices \
+  -H "Authorization: Bearer nfa_..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "token": "<Firebase registration token>",
+    "platform": "ios",
+    "pushPermission": true,
+    "marketingConsent": { "given": true, "at": "2026-12-28T09:00:00Z", "version": "2026-01" },
+    "attributes": {}
+  }'
+```
+
+The answer is `{ "registered": true, "subscribe": [...], "unsubscribe": [...] }`. Subscribe the device to the Firebase topics under `subscribe` and unsubscribe it from those under `unsubscribe`.
+
+- A device is kept only while push is allowed on it and the person agreed to marketing. Otherwise it is removed and nothing of it is kept.
+- `attributes` takes only the attributes and values declared in the environment's Notifyr settings.
+- Remove a device with `DELETE` on the same address and the body `{ "token": "..." }`, for example on sign-out.
+- A device is also removed when the push service reports it gone, or after 270 days without a registration (the card shows the number in force). Register again when the token, the permission, the consent or the chosen values change.
+
+The full description is served as OpenAPI 3.1 at `https://api.laioutr.cloud/notifyr/v1/devices/openapi.json`.
 
 ## What counts, and the monthly quota
 
