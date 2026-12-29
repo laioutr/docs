@@ -201,6 +201,8 @@ The menus of the storefront's header and footer stay in [Contentr](/cockpit/feat
 
 A type's key and how it is shown are fixed once the type exists. Set a product's links on its **Associations** tab, in the order you choose, or for many products with **Edit in bulk**. A list holds up to 100 products per type, and a product up to 500 links. Deleting a type removes its links from every product; the products stay.
 
+To show linked products in your shop, open the product page in Studio, add a product slider and choose the type's template under **Associated products**. Studio offers a template for each of the types every project starts with: related products, up-sell, cross-sell and accessories. The slider lists the linked products in the order set here, and only those on sale in the visitor's market. The **Associations** page and a product's **Associations** tab say this too, and on the tab each linked product's name is a link that opens that product.
+
 ## Prices
 
 ### Price lists

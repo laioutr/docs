@@ -5,7 +5,7 @@ seo:
   title: Customr | Cockpit
 sitemap:
   loc: /cockpit/features/customr
-  lastmod: 2026-12-27
+  lastmod: 2026-12-29
   changefreq: monthly
   priority: 0.8
 docsSync:
@@ -104,7 +104,7 @@ Where the project uses Checkoutr, **Traits** also shows what the buyer ordered t
 - **Last order**: when the newest of them was placed.
 - **Checkout without order**: when the buyer last started a checkout in the last 7 days that no order followed for at least 60 minutes. An order placed after it clears the trait.
 
-Customr calculates traits once a day, and these three only once it has received an event from the project's Checkoutr. An order or a checkout of a buyer who gave no consent to analytics is not kept, so it does not count. You change the days and minutes under [Traits and segments](#traits-and-segments).
+Customr calculates traits once a day, and these three only once it has received an event from the project's Checkoutr. An order or a checkout of a buyer who gave no consent to analytics is not kept, so it does not count. A buyer who ticks the checkout's box to keep the order in their customer profile gives that consent for the order, which is then kept (see [Consent boxes in the checkout](/checkout/storefront#consent-boxes-in-the-checkout)). You change the days and minutes under [Traits and segments](#traits-and-segments).
 
 ### A person's data request and erasure
 
