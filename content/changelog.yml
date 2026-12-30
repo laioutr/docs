@@ -755,3 +755,12 @@ BuildManifest:
       New optional field `packages`. The build manifest names the platform and
       the apps the build installed, each with its version. See
       [Installed packages in the build manifest](/apps/app-development/tasks#installed-packages-in-the-build-manifest).
+
+Container:
+  - version: 2.45.0
+    type: changed
+    changelog: ui
+    note: >-
+      Images inside a `Container` load as wide as their column instead of as
+      wide as the browser window, and an image with `sizes` of its own keeps
+      them. See [Image widths](/laioutr-ui/cms/container#image-widths).
