@@ -6,13 +6,19 @@ seo:
   description: Changelog for Productr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/productr-changelog
-  lastmod: 2026-12-24
+  lastmod: 2026-12-29
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Productr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-29]
+
+### Fixed
+
+- The Associations page and a product's Associations tab say how to show linked products in your shop, and a linked product's name reads as a link.
 
 ## [2026-12-24]
 

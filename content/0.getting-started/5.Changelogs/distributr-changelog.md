@@ -6,13 +6,19 @@ seo:
   description: Changelog for Distributr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/distributr-changelog
-  lastmod: 2026-12-02
+  lastmod: 2026-12-29
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Distributr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-29]
+
+### Fixed
+
+- Feeds from a shop that does not report a product's categories, such as Shopify, now fill the category column from the categories of the shop's navigation menu, so channels such as idealo and Google receive a category path like "Shoes > Running > Trail shoes" for each product.
 
 ## [2026-12-02]
 

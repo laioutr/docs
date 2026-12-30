@@ -6,13 +6,25 @@ seo:
   description: Changelog for Notifyr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/notifyr-changelog
-  lastmod: 2026-12-28
+  lastmod: 2026-12-29
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Notifyr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-29]
+
+### Changed
+
+- **Breaking:** Your app now sends a Firebase App Check token whenever it registers a device to keep, so nobody else can register devices with your public app key; removing a device still works without one.
+
+### Fixed
+
+- An environment without an app key now says that Laioutr issues one within the hour once Notifyr is installed in that environment.
+- Checkout's order emails now appear among Notifyr's default templates, ready to be sent through Notifyr.
+- The Devices card on Notifyr's Settings page shows the environment's app key with Copy and Replace to whoever may use API access.
 
 ## [2026-12-28]
 
