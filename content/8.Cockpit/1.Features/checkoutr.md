@@ -12,14 +12,14 @@ docsSync:
   verified: 2026-12-30
   commit: 01cfd7f35a4c
   sources:
+    - apps/checkoutr-api/admin/src/features/orders/ShippingGroupsCard.tsx
+    - apps/checkoutr-api/src/plugins/shipping/manifest.json
     - apps/checkoutr-api/admin/src/features/orders/totalExplanation.ts
     - apps/checkoutr-api/src/plugins/orders/business/orderRows.ts
     - apps/checkoutr-api/admin/src/features/shared/typedMoney.ts
     - apps/checkoutr-api/admin/src/features/overview/OverviewPage.tsx
     - apps/checkoutr-api/src/plugins/remote-sources/README.md
     - apps/checkoutr-api/admin/src/messages/en.json
-    - packages/checkoutr-contract/src/tax.ts
-    - apps/checkoutr-api/src/plugins/larry/business/agentOrders.ts
   entries:
     - checkoutr@2026-12-08#larry-and-your-own-ai-assistant-over-mcp-can-now-do-in-check
     - checkoutr@2026-12-07#process-systems-that-receive-every-webhook-type-now-also-get
@@ -43,6 +43,8 @@ docsSync:
     - checkoutr@2026-12-30#explain-this-total-on-an-order-shows-each-step-from-its-line
     - checkoutr@2026-12-30#open-steps-of-the-checkoutr-setup-now-lead-to-the-page-where
     - checkoutr@2026-12-30#an-environment-with-no-order-yet-says-so-on-the-orders-page
+    - checkoutr@2026-12-24#an-orders-shipping-groups-show-where-each-delivery-goes-and
+    - checkoutr@2026-12-24#buyers-can-send-some-units-of-a-line-to-up-to-four-further-a
 ---
 
 ## Checkoutr
@@ -87,6 +89,8 @@ To find an order, type its number or the buyer's email into the search and press
 
 An order's page shows its lines and totals, the buyer and addresses, its payments, shipping groups, tax, a withdrawal if one was declared, the returns and documents its process systems reported, and a **Timeline** of everything that happened, including each order email and whether it was sent. States are derived from the payments and from the process system's reports; nobody sets them by hand.
 
+Each shipping group is one delivery, with its method, its cost and estimate, and how many units of each line it ships. A group that goes to a further delivery address names the address it goes to. A shipment a process system reported stands under the delivery it names, or under the one delivery all its lines belong to; a shipment that spans deliveries, or carries a line split over several of them, is listed apart under **Reported shipments**.
+
 **Returns and documents** appears once a process system has reported one. It lists each **Return announced** or **Return received** with its lines and the reason, and each **Invoice** or **Credit note** with its number and, where the system sent one, its link. An entry the system withdrew stays, struck through and marked **Withdrawn**. These entries are records only: a return or a credit note gives no money back, so use **Refund** for that.
 
 **Explain this total**, beside the order's lines, opens the steps from the lines to the total the order was placed at: the value of the lines, each discount or surcharge, the shipping, what reverse charge relieved, and the VAT, added to a net market's prices or included in a gross market's. The steps are read as the order stored them when it was placed, and nothing is calculated again. Should the stored parts not add up to the stored total, the dialog says so.
@@ -122,7 +126,7 @@ On a payment app's page, an Owner connects the app through the provider's own pa
 
 - **General**: the **Checkout type**, whether a market's **Prices** include tax, **Guest checkout**, the **Order numbers** (a **Prefix** and which number leads) and the **Shop name** used in the order emails. Order emails go through the project's [Email channel](/cockpit/features/channels). Here you also set the **Remote totals check**: your process system's own calculation, which Checkoutr asks at every order, as described below.
 - **Payments**: the methods the checkout offers, their order and their conditions, described under [Choose the payment methods](#choose-the-payment-methods), and the **Capture timing**, **Immediately**, **Manually, on the order** or **At shipment**. An order keeps the timing it was placed under.
-- **Shipping**: what the buyer pays when an order is split into several deliveries, what a method's free-from value is compared with, and the **Shipping methods**. Each method has a **Name**, a **Price** and **Currency**, a **Free from** value or **Never free**, what it **Carries**, the countries it **Delivers to**, a delivery estimate in working days and, if you like, a **Carrier**. Without a method that carries a line, that line cannot be ordered.
+- **Shipping**: what the buyer pays when an order is split into several deliveries, what a method's free-from value is compared with, **Further delivery addresses**, and the **Shipping methods**. Switched on, **Further delivery addresses** lets a buyer send part of the order to up to four further addresses in the delivery country; each address is a delivery of its own and costs as the setting for several deliveries says. It is off by default. Each method has a **Name**, a **Price** and **Currency**, a **Free from** value or **Never free**, what it **Carries**, the countries it **Delivers to**, a delivery estimate in working days and, if you like, a **Carrier**. Without a method that carries a line, that line cannot be ordered.
 - **Tax**: the **Tax classes**, the **Tax Basic** switch with its rates per country, and the **Registrations** (an own VAT ID or a One Stop Shop registration). A VAT ID of an EU country offers the box **Under the EU threshold**: tick it on one registration when your sales to consumers in other EU countries stay under the EU threshold, and Tax Basic taxes those sales in that country, at its rate, wherever no registration of yours covers the other EU country. Only one registration keeps the mark. **Shipping and tax** then marks the registration **under the EU threshold**. The checkout starts with the classes **Standard rate**, **Reduced rate** and **Not taxable**; an environment that already stores its own classes keeps them. The first class of the list is the class of every line whose catalogue names none, so such a product is taxed at the delivery country's standard rate once Tax Basic is switched on and has a rate and a registration for that country. Under **Taxed where**, a class is taxed at the **Delivery address** (the default), at the **Buyer's seat (billing address)** or in **A fixed country**, which you choose under **Country of the supply**. Use a fixed country for tickets to an event, for example.
 - **Discounts**: how discount amounts are allocated and handed on, and who calculates discounts.
 
