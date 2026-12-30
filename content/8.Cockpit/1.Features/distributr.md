@@ -5,22 +5,20 @@ seo:
   title: Distributr | Cockpit
 sitemap:
   loc: /cockpit/features/distributr
-  lastmod: 2026-12-22
+  lastmod: 2026-12-30
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-22
-  commit: 78eea1e4eb7f
+  verified: 2026-12-30
+  commit: bf444d67e71b
   sources:
+    - apps/cockpit/src/plugins/catalogreader/business/listedCategories.ts
+    - apps/cockpit/src/plugins/distributr/business/StorefrontMenus.ts
     - apps/cockpit/src/plugins/distributr/README.md
     - apps/cockpit/src/plugins/distributr/manifest.json
-    - apps/cockpit/src/plugins/distributr/templates/partner.json
-    - apps/cockpit/src/plugins/distributr/ui/FeedFormModal.tsx
     - apps/cockpit/src/plugins/distributr/ui/FeedDetailPage.tsx
-    - apps/cockpit/src/plugins/distributr/ui/feedColumns.tsx
     - apps/cockpit/src/plugins/distributr/ui/ChannelsPage.tsx
     - apps/cockpit/src/plugins/distributr/business/FeedGenerator.ts
-    - apps/cockpit/src/plugins/distributr/templates/google-spec.json
     - apps/cockpit/messages/en.json
   entries:
     - distributr@2026-11-23#a-new-partner-channel-exports-the-product-and-variant-data-y
@@ -32,6 +30,7 @@ docsSync:
     - laioutr@2026-10-08#ask-larry-checks-that-a-product-feed-is-ready-and-says-what
     - laioutr@2026-09-16#a-feed-can-now-exclude-categories-brands-and-skus-by-list
     - drift@2026-12-22
+    - distributr@2026-12-29#feeds-from-a-shop-that-does-not-report-a-products-categories
 
 ---
 
@@ -142,6 +141,16 @@ Cockpit suggests the fields your storefront actually returned for a real product
 
 Leaving a field unbound is not fatal. The feed still generates, that column is empty, and the run tells you which one.
 
+### Where the category comes from
+
+Columns such as `categoryPath` for idealo or `product_type` for Google Shopping carry a product's category. What fills them depends on the connector of your shop.
+
+When the connector reports the categories of each product, the column joins their names. The **Transform** decides how: `categoryPath` puts the market's **Category separator** between them, and `categoryPathTight`, which some legacy templates use, always writes `>` without spaces. The connector reports which categories a product is in, not how they are nested, so the result is not always a path.
+
+When it does not, as with Shopify, Distributr takes the categories from your storefront's navigation menus. It reads up to five menus that the global sections and pages of the environment show, and keeps the path each menu nests a category by, such as `Shoes > Running > Trail shoes`. A product takes the deepest category that lists it. If no menu links to a category, Distributr uses the storefront's list of categories instead, where the connector offers one, and the column holds the category's name alone. Shopify's connector offers no such list, so a Shopify storefront needs a menu that links to its categories.
+
+A product that no category lists has an empty category column. If your storefront links to categories neither from a menu nor from a list, the column stays empty for every product, and a feed with a category exclusion or a condition on the category stops with an error. To fill a column from another value, change its **Source field** in the column mapping.
+
 ### The ID of each row
 
 A channel tells its rows apart by one column, such as `id` for Google Shopping, and every value in it has to be unique across the file. On Google Shopping, AWIN, idealo and eBay, whose rows are variants, the template fills that column with the variant's SKU, and with the product's ID where the variant has no SKU.
@@ -175,7 +184,7 @@ A feed regenerates on its **Refresh** interval. You can also run one by hand: wi
 
 If a run is interrupted it continues from where it stopped instead of starting over, and a feed that is already running will not start a second time. The list shows progress in the row, so you can tell a long run from a stuck one without opening it.
 
-When several feeds of the same market come due together, they share a single read of the catalogue. Five channels cost one pass over your products, not five.
+When several feeds of the same market come due together, they share a single read of the catalogue. Five channels cost one pass over your products, not five. A feed that needs categories joins only a read that was started for a feed that needs them too, so it can run on its own.
 
 ### What a run tells you
 
@@ -185,6 +194,7 @@ The run log names exactly what it is talking about:
 - a column only your **channel account** can fill — a marketplace's own category number lives in that account, and no catalogue has it. This is what gets a file rejected on the first upload, and nothing else warns you about it;
 - two rows with the **same ID**, which a channel reads as one product replacing the other;
 - a **link** that would have been a slug instead of a full address;
+- where the **categories** came from when the shop's connector does not report them, and how many products are in none of them;
 - which parts of your catalogue the run asked for — the first thing to check when a column is unexpectedly empty.
 
 If a run had to leave something out, it says so. If it could not start at all, it says why.
