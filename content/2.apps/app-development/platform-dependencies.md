@@ -32,7 +32,7 @@ When you build a custom app, the Laioutr platform already installs several Nuxt 
 The platform runs on **Nuxt 3.16.2**.
 
 ::caution
-Nuxt can only load one version of any given module. If your app calls `installModule('@nuxt/image')` while frontend-core already registered `@nuxt/image@1.x`, Nuxt silently skips the second registration. But if your app's `node_modules` resolves a different major version (e.g. `@nuxt/image@2.x`), the version that loads first wins and every other app in the project gets that version instead of the one it expects. The `@nuxt/image` 2.x API is not backwards-compatible with 1.x, so other Laioutr apps will break at runtime.
+Nuxt can only load one version of any given module. If your app installs `@nuxt/image` while frontend-core already registered `@nuxt/image@1.x`, Nuxt silently skips the second registration. But if your app's `node_modules` resolves a different major version (e.g. `@nuxt/image@2.x`), the version that loads first wins and every other app in the project gets that version instead of the one it expects. The `@nuxt/image` 2.x API is not backwards-compatible with 1.x, so other Laioutr apps will break at runtime.
 
 Do not install your own version of any module in the tables below. If you need a feature from a newer release, coordinate with the platform team first.
 ::
@@ -71,7 +71,21 @@ const now = useNow();
 **Breaking in 0.101.0.** Frontend Core and Orchestr no longer install Pinia or Pinia Colada. An app or storefront that uses Pinia itself must now install it.
 ::
 
-Up to version 0.100.1, every Laioutr project had `@pinia/nuxt` and `@pinia/colada-nuxt`. If your app defines or reads a Pinia store, add `pinia` and `@pinia/nuxt` to the `dependencies` of its own `package.json`, and install the module in the `setup` of your app's module:
+Up to version 0.100.1, every Laioutr project had `@pinia/nuxt` and `@pinia/colada-nuxt`. If your app defines or reads a Pinia store, add `pinia` and `@pinia/nuxt` to the `dependencies` of its own `package.json`, and declare the module as a dependency of your app's module:
+
+```ts [src/module.ts]
+import { defineNuxtModule } from '@nuxt/kit';
+
+export default defineNuxtModule({
+  moduleDependencies: {
+    '@pinia/nuxt': {},
+  },
+});
+```
+
+Declare it for every build, not only when `nuxt.options._prepare` is set. The Nuxt config of a project that Laioutr builds is generated, so your app cannot rely on an entry there.
+
+Laioutr Core 0.x runs Nuxt 3.16.2, which does not know `moduleDependencies`. There, install the module in the `setup` of your app's module, on every build:
 
 ```ts [src/module.ts]
 import { defineNuxtModule, installModule } from '@nuxt/kit';
@@ -82,8 +96,6 @@ export default defineNuxtModule({
   },
 });
 ```
-
-Call it on every build, not only when `nuxt.options._prepare` is set. The Nuxt config of a project that Laioutr builds is generated, so your app cannot rely on an entry there.
 
 In a playground, or in a storefront whose Nuxt config you maintain yourself, you can list the module instead:
 

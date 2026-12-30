@@ -63,7 +63,19 @@ export default defineNuxtModule<ModuleOptions>({
   2. Add runtime to transpile: `nuxt.options.build.transpile.push(resolve("./runtime"))`.
   3. Merge options into runtime config (see [Configuration](#configuration)).
   4. Call `registerLaioutrApp` with `name`, `version`, and the appropriate dirs (`orchestrDirs`, `sections`, `blocks`, `pageWrapper`).
-  5. On `nuxt.options._prepare`, call `installModule` for peer dependencies so auto-imports and aliases work in consuming apps. Check [Platform Dependencies](/apps/app-development/platform-dependencies) first to avoid installing modules the platform already provides.
+- **moduleDependencies:** Name the peer modules your app needs for its types, and return them only when `nuxt.options._prepare` is set, so auto-imports and aliases work while you develop the app. Nuxt sets these modules up after your module and finds them from your package. Check [Platform Dependencies](/apps/app-development/platform-dependencies) first to avoid installing modules the platform already provides.
+
+```ts
+import type { ModuleDependencies } from '@nuxt/schema';
+
+export default defineNuxtModule<ModuleOptions>({
+  // ...
+  moduleDependencies: (nuxt): ModuleDependencies =>
+    nuxt.options._prepare ? { '@laioutr-core/frontend-core': {} } : {},
+});
+```
+
+Laioutr Core 0.x runs Nuxt 3.16.2, which does not know `moduleDependencies`. There, call `installModule` for the peer modules in `setup` when `nuxt.options._prepare` is set. On Laioutr Core 1.x, `installModule` ignores module dependencies, so an app that installs Frontend Core with it gets none of the modules that Frontend Core brings.
 
 ### registerLaioutrApp
 
