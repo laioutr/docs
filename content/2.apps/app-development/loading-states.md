@@ -173,7 +173,7 @@ The same holds for a function that you give the product to. Pass a getter, such 
 
 ### Follow the page subject in a plugin
 
-On a page that opens early, the Nuxt hook `page:finish` runs before the answer of the server. A plugin that needs the entity of the page follows [`usePageSubject()`](/frontend/features/pagetypes#read-the-page-subject-in-an-app) in its place.
+On a page that opens early, the Nuxt hook `page:finish` runs before the answer of the server. A plugin that needs the entity of the page follows [`usePageSubject()`](/frontend/features/pagetypes#read-the-page-subject-in-an-app) in its place. One that reads the title of the page listens to [`frontend-core:page:ready`](/frontend/features/hooks#page-ready).
 
 ## Related
 

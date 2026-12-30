@@ -553,6 +553,22 @@ The config is cacheable in its own right: its URL carries a hash of the project 
 
 `frontend-core:link:intent` fires on the same signal, so an app can warm its own work for the page a visitor is heading to. See [Hooks](/frontend/features/hooks).
 
+### The query of the page subject
+
+::since-version{version="0.105.0" packages="@laioutr-core/frontend-core" changelog="frontend"}
+::
+
+When the render config is there, the storefront also loads the query that the page type marks with [`pageSubject`](/frontend/features/pagetypes): the product of a product page, or the category of a listing page. A click then joins the running request or finds the answer, so the visitor waits a shorter time. The other queries of the page start with the click.
+
+Each product or category that a visitor rests on costs one query request, also when the visitor does not open it. An answer that the browser already has sends no request.
+
+The storefront loads the config but not the query in these cases:
+
+- The link goes to a different market or language.
+- The link only scrolled into view, in a project that prefetches in the viewport.
+- The page is still hydrating.
+- The storefront runs inside Studio.
+
 ### Turning prefetching off
 
 ::since-version{version="0.49.0" packages="@laioutr-core/frontend-core" changelog="frontend"}
@@ -560,7 +576,7 @@ The config is cacheable in its own right: its URL carries a hash of the project 
 
 `<NuxtLink>` prefetches on hover and focus, not when a link enters the viewport, because each prefetch also loads a render config. To choose another trigger, set `experimental.defaults.nuxtLink.prefetchOn` in your `nuxt.config.ts`.
 
-Set `prefetch` to `false` in the `config` section of `laioutrrc.json` to turn off both kinds of prefetch: the render config, and the route, layout and middleware chunks that Nuxt loads. The plugins for them are then not bundled, so the storefront makes no speculative request at all. The first navigation to a page is then slower, in exchange for fewer requests. The default is `true`.
+Set `prefetch` to `false` in the `config` section of `laioutrrc.json` to turn off each kind of prefetch: the render config, the query of the page subject, and the route, layout and middleware chunks that Nuxt loads. The plugins for them are then not bundled, so the storefront makes no speculative request at all. The first navigation to a page is then slower, in exchange for fewer requests. The default is `true`.
 
 ```json [laioutrrc.json]
 {

@@ -84,7 +84,7 @@ Declares data the page needs from the current route:
 - **`alias`**: name used in page templates to reference the query result (e.g. `'product'`).
 - **`entityType`**: the entity type for Studio and Orchestr (e.g. `'Product'`).
 - **`default`**: a query template with a **token** (the query to execute) and **inputRules** that bind route params to query input. For example, `{ slug: { join: ['/', { var: 'route.params.slug' }] } }` passes the route's `:slug` param to the product query.
-- **`pageSubject`** (optional, `true`): marks the query whose not-found makes the page a 404. At most one entry per page type.
+- **`pageSubject`** (optional, `true`): marks the query whose not-found makes the page a 404. The storefront also loads this query [before the click](/frontend/features/ssr-and-caching#the-query-of-the-page-subject), when a visitor rests on a link to the page. At most one entry per page type.
 
 #### The page subject
 

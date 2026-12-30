@@ -244,7 +244,9 @@ Fires after the URL query string is parsed, before Orchestr reads pagination, so
 | --------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `params`        | The parsed `QueryParams` instance. Mutate it to inject or transform parameters before they reach the query handler. |
 | `queryPrefixes` | Accepted prefixes for this query. `queryPrefixes[0]` is the canonical prefix.                                       |
-| `route`         | The current Vue Router route object.                                                                                |
+| `route`         | The route whose URL is read: the open page, or the page of a link that the visitor may open next.                   |
+
+The hook also runs when a visitor rests on a link, because the [query of the page subject](/frontend/features/ssr-and-caching#the-query-of-the-page-subject) loads before the click. Read the URL from `route`, not from `useRoute()` or `window.location`: both still name the open page at that moment.
 
 Register this hook in a Nuxt plugin:
 
