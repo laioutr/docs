@@ -5,21 +5,21 @@ seo:
   title: Checkoutr | Cockpit
 sitemap:
   loc: /cockpit/features/checkoutr
-  lastmod: 2026-12-29
+  lastmod: 2026-12-30
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-29
-  commit: e698d4bec117
+  verified: 2026-12-30
+  commit: 01cfd7f35a4c
   sources:
+    - apps/checkoutr-api/admin/src/messages/en.json
+    - packages/checkoutr-contract/src/tax.ts
     - apps/checkoutr-api/src/plugins/larry/business/agentOrders.ts
     - apps/cockpit/src/plugins/servicetenants/README.md
     - packages/checkoutr-contract/src/process.ts
     - packages/checkoutr-contract/src/paymentRules.ts
     - packages/app-checkoutr/laioutr.manifest.json
-    - apps/checkoutr-api/admin/src/messages/en.json
     - apps/checkoutr-api/admin/src/features/api/ApiAccessPage.tsx
-    - apps/checkoutr-api/src/plugins/pricing/manifest.json
   entries:
     - checkoutr@2026-12-08#larry-and-your-own-ai-assistant-over-mcp-can-now-do-in-check
     - checkoutr@2026-12-07#process-systems-that-receive-every-webhook-type-now-also-get
@@ -37,6 +37,7 @@ docsSync:
     - checkoutr@2026-12-28#a-process-systems-token-stops-working-once-the-person-who-is
     - checkoutr@2026-12-28#larry-and-other-agents-see-whether-a-return-has-a-reason-but
     - checkoutr@2026-12-28#only-an-owner-can-give-a-process-systems-token-a-scope-that
+    - checkoutr@2026-12-30#a-shop-under-the-eu-threshold-for-sales-to-consumers-in-othe
 ---
 
 ## Checkoutr
@@ -111,7 +112,7 @@ On a payment app's page, an Owner connects the app through the provider's own pa
 - **General**: the **Checkout type**, whether a market's **Prices** include tax, **Guest checkout**, the **Order numbers** (a **Prefix** and which number leads) and the **Shop name** used in the order emails. Order emails go through the project's [Email channel](/cockpit/features/channels).
 - **Payments**: the methods the checkout offers, their order and their conditions, described under [Choose the payment methods](#choose-the-payment-methods), and the **Capture timing**, **Immediately**, **Manually, on the order** or **At shipment**. An order keeps the timing it was placed under.
 - **Shipping**: what the buyer pays when an order is split into several deliveries, what a method's free-from value is compared with, and the **Shipping methods**. Each method has a **Name**, a **Price** and **Currency**, a **Free from** value or **Never free**, what it **Carries**, the countries it **Delivers to**, a delivery estimate in working days and, if you like, a **Carrier**. Without a method that carries a line, that line cannot be ordered.
-- **Tax**: the **Tax classes**, the **Tax Basic** switch with its rates per country, and the **Registrations** (an own VAT ID or a One Stop Shop registration). The checkout starts with the classes **Standard rate**, **Reduced rate** and **Not taxable**; an environment that already stores its own classes keeps them. The first class of the list is the class of every line whose catalogue names none, so such a product is taxed at the delivery country's standard rate once Tax Basic is switched on and has a rate and a registration for that country. Under **Taxed where**, a class is taxed at the **Delivery address** (the default), at the **Buyer's seat (billing address)** or in **A fixed country**, which you choose under **Country of the supply**. Use a fixed country for tickets to an event, for example.
+- **Tax**: the **Tax classes**, the **Tax Basic** switch with its rates per country, and the **Registrations** (an own VAT ID or a One Stop Shop registration). A VAT ID of an EU country offers the box **Under the EU threshold**: tick it on one registration when your sales to consumers in other EU countries stay under the EU threshold, and Tax Basic taxes those sales in that country, at its rate, wherever no registration of yours covers the other EU country. Only one registration keeps the mark. **Shipping and tax** then marks the registration **under the EU threshold**. The checkout starts with the classes **Standard rate**, **Reduced rate** and **Not taxable**; an environment that already stores its own classes keeps them. The first class of the list is the class of every line whose catalogue names none, so such a product is taxed at the delivery country's standard rate once Tax Basic is switched on and has a rate and a registration for that country. Under **Taxed where**, a class is taxed at the **Delivery address** (the default), at the **Buyer's seat (billing address)** or in **A fixed country**, which you choose under **Country of the supply**. Use a fixed country for tickets to an event, for example.
 - **Discounts**: how discount amounts are allocated and handed on, and who calculates discounts.
 
 On **Tax** and **Discounts** you can also set a remote source: a service of your own that answers the tax of a line, or the promotions and codes of a cart. Type its https address and key, then **Test typed** to check them before you **Save source**; **Test** checks the source already held. The key is never shown again; **Replace key** and **Remove** ask for confirmation first.
