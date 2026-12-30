@@ -12,14 +12,14 @@ docsSync:
   verified: 2026-12-30
   commit: 01cfd7f35a4c
   sources:
+    - apps/checkoutr-api/admin/src/features/orders/totalExplanation.ts
+    - apps/checkoutr-api/src/plugins/orders/business/orderRows.ts
+    - apps/checkoutr-api/admin/src/features/shared/typedMoney.ts
+    - apps/checkoutr-api/admin/src/features/overview/OverviewPage.tsx
     - apps/checkoutr-api/src/plugins/remote-sources/README.md
     - apps/checkoutr-api/admin/src/messages/en.json
     - packages/checkoutr-contract/src/tax.ts
     - apps/checkoutr-api/src/plugins/larry/business/agentOrders.ts
-    - apps/cockpit/src/plugins/servicetenants/README.md
-    - packages/checkoutr-contract/src/process.ts
-    - packages/checkoutr-contract/src/paymentRules.ts
-    - packages/app-checkoutr/laioutr.manifest.json
   entries:
     - checkoutr@2026-12-08#larry-and-your-own-ai-assistant-over-mcp-can-now-do-in-check
     - checkoutr@2026-12-07#process-systems-that-receive-every-webhook-type-now-also-get
@@ -39,6 +39,10 @@ docsSync:
     - checkoutr@2026-12-28#only-an-owner-can-give-a-process-systems-token-a-scope-that
     - checkoutr@2026-12-30#a-shop-under-the-eu-threshold-for-sales-to-consumers-in-othe
     - checkoutr@2026-12-30#checkoutr-can-compare-every-order-with-your-process-systems
+    - checkoutr@2026-12-30#find-an-order-on-the-orders-page-by-its-number-or-the-buyers
+    - checkoutr@2026-12-30#explain-this-total-on-an-order-shows-each-step-from-its-line
+    - checkoutr@2026-12-30#open-steps-of-the-checkoutr-setup-now-lead-to-the-page-where
+    - checkoutr@2026-12-30#an-environment-with-no-order-yet-says-so-on-the-orders-page
 ---
 
 ## Checkoutr
@@ -66,7 +70,7 @@ Add Checkoutr to a project in the Marketplace. Adding it installs its storefront
 
 **Overview** says whether the checkout of this environment is ready and what needs you:
 
-- **Setup** checks that the storefront is connected, that every market has a shipping method, that a payment app is installed and connected, that at least one payment method is ready, that a tax source is set, and whether a process system is connected.
+- **Setup** checks that the storefront is connected, that every market has a shipping method, that a payment app is installed and connected, that at least one payment method is ready, that a tax source is set, and whether a process system is connected. Each open step has **Set up**, which leads to the page where you finish it: **Apps** for the payment app, **Payments** for the payment methods, **Shipping and tax** for the shipping methods, **Settings** for the tax source and **API access** for a process system. A process system is optional: without one, orders are kept in Checkoutr. A storefront that is not connected yet is connected in the Cockpit: install the Checkoutr app on the environment and deploy it.
 - **Needs attention** lists partially paid orders, payment methods that are not ready, authorized payments close to their capture deadline, events a receiving system did not take, and paid orders the process system has not acknowledged.
 - Tiles show **Orders today**, the **Completion rate** from cart to order, **Open payments** and **Not acknowledged**.
 - **Latest orders**, a **Checkout funnel** over the last days, and the **Connections** to payment apps, tax sources and discounts.
@@ -75,13 +79,19 @@ Payments in production are live; every other environment takes test payments onl
 
 ### Orders
 
-**Orders** lists every order of the environment with its **Payment**, **Fulfilment** and **Process system** state. Filter by **All**, **Pending payment**, **Paid**, **Not acknowledged**, **Partially fulfilled**, **Expired**, **Partially paid** or **Cancelled**. **Export** writes the newest orders under the filter, at most 5,000, into a CSV file with each buyer's name, after you confirm. The export is recorded in the audit log.
+**Orders** lists every order of the environment with its **Payment**, **Fulfilment** and **Process system** state. Filter by **All**, **Pending payment**, **Paid**, **Not acknowledged**, **Partially fulfilled**, **Expired**, **Partially paid** or **Cancelled**. An environment without any order yet says so.
+
+To find an order, type its number or the buyer's email into the search and press **Search**. A text with an `@` is read as an email, compared without regard to case, and lists that buyer's orders in this environment, newest first; any other text finds the order with exactly that number. The search looks only within the filter you chose. A buyer with very many orders may not be listed whole, and the page says so: search by the order's number to find one for certain. **Clear** goes back to the list.
+
+**Export** writes the newest orders under the filter, at most 5,000, into a CSV file with each buyer's name, after you confirm. The export is recorded in the audit log.
 
 An order's page shows its lines and totals, the buyer and addresses, its payments, shipping groups, tax, a withdrawal if one was declared, the returns and documents its process systems reported, and a **Timeline** of everything that happened, including each order email and whether it was sent. States are derived from the payments and from the process system's reports; nobody sets them by hand.
 
 **Returns and documents** appears once a process system has reported one. It lists each **Return announced** or **Return received** with its lines and the reason, and each **Invoice** or **Credit note** with its number and, where the system sent one, its link. An entry the system withdrew stays, struck through and marked **Withdrawn**. These entries are records only: a return or a credit note gives no money back, so use **Refund** for that.
 
-Whoever may act on orders finds these buttons on the order's page. Each opens a dialog that says what will happen, and nothing moves until you confirm:
+**Explain this total**, beside the order's lines, opens the steps from the lines to the total the order was placed at: the value of the lines, each discount or surcharge, the shipping, what reverse charge relieved, and the VAT, added to a net market's prices or included in a gross market's. The steps are read as the order stored them when it was placed, and nothing is calculated again. Should the stored parts not add up to the stored total, the dialog says so.
+
+Whoever may act on orders finds these buttons on the order's page. Each opens a dialog that says what will happen, and nothing moves until you confirm. Type an amount as you write it, such as `1234.56`, `1234,56`, `1.234,56` or `1 234,56`. A single separator is read as the decimal point, so `1.234` in euros is refused rather than read as 1,234 euros. A shipping method's price and free-from value on **Settings** are read the same way.
 
 - **Refund** sends an amount back to the buyer through the payment apps that took it. A refund cannot be undone.
 - **Capture** captures an amount of what the buyer authorised. What is captured can only be refunded.
