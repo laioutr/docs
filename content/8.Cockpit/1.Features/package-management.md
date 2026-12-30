@@ -5,21 +5,21 @@ seo:
   title: Package Management | Cockpit
 sitemap:
   loc: /cockpit/features/package-management
-  lastmod: 2026-12-23
+  lastmod: 2026-12-30
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-23
-  commit: 1eadf3e3fe72
+  verified: 2026-12-30
+  commit: 01cfd7f35a4c
   sources:
+    - apps/cockpit/src/lib/app/business/installer.ts
+    - apps/cockpit/messages/en.json
     - apps/cockpit/src/plugins/environments/manifest.json
     - apps/cockpit/src/plugins/environments/ui/PackageManagementPage.tsx
     - apps/cockpit/src/plugins/environments/ui/EnvironmentAppsCard.tsx
     - apps/cockpit/src/plugins/environments/ui/EnvironmentVersionsCard.tsx
     - apps/cockpit/src/plugins/appcatalog/business/AppRemovalCheck.ts
     - apps/cockpit/src/plugins/environments/business/MajorMoveCheck.ts
-    - apps/cockpit/src/plugins/environments/const/platformSpecifier.ts
-    - apps/cockpit/messages/en.json
   entries:
     - cockpit@2026-09-30#projects-open-in-their-live-environment-with-a-new-dashboar
     - cockpit@2026-10-16#package-management-shows-the-name-and-description-an-app-has
@@ -31,6 +31,8 @@ docsSync:
     - cockpit@2026-10-02#package-management-shows-when-an-apps-settings-have-not-rea
     - cockpit@2026-12-11#an-app-your-organization-publishes-to-the-laioutr-registry-n
     - cockpit@2026-12-22#an-environment-s-platform-settings-now-show-the-laioutr-core
+    - cockpit@2026-12-30#package-management-names-the-major-an-app-follows-and-the-re
+    - cockpit@2026-12-30#an-app-can-follow-the-tag-latest-which-installs-its-newest-r
 ---
 
 ## Package Management
@@ -91,7 +93,13 @@ All changes you make in the table wait for one **Save**. **Discard changes** dro
 
 ### Change an app's version
 
-Pick a version in the app's **Version** list. A version under **Pinned versions** keeps the app on that version. Where the app offers it, the list also has a group of tags to follow, such as `latest`, each with the version it points to now. A followed tag installs whatever it points to at each deployment, including versions nobody on your team chose. Where an update is out, the row offers **Update to** and the version.
+Pick a version in the app's **Version** list. It has three groups:
+
+- **Follow its major**: the app's major as `2.x`, with the version it stands at now. Each deployment installs the newest release of that major, so fixes and new features arrive by themselves while a new major waits for you. A row you add starts here where a release of the app fits the environment.
+- **Follow a tag**: the tags the app's publisher set, such as `latest`, each with the version it points at now. Each deployment installs whatever the tag points at that moment. `latest` is the app's newest release of any major, so it can bring a new major too; a release made for another major of Laioutr Core is still refused before the build.
+- **Pinned versions**: one version, which stays until you choose another.
+
+A followed major or tag installs releases nobody on your team chose, and saving it on production says so. The environment's versions card and the comparison of two environments show an app that follows its major as **follows its major**. Where an update is out for a pinned app, the row offers **Update to** and the version.
 
 ### Add an app
 

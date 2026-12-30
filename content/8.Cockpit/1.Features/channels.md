@@ -5,22 +5,21 @@ seo:
   title: Channels | Cockpit
 sitemap:
   loc: /cockpit/features/channels
-  lastmod: 2026-12-29
+  lastmod: 2026-12-30
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-29
-  commit: aead43dc5126
+  verified: 2026-12-30
+  commit: 01cfd7f35a4c
   sources:
+    - apps/checkoutr-api/src/plugins/messages/business/templates.ts
+    - apps/checkoutr-api/src/plugins/messages-notifyr/README.md
     - apps/cockpit/src/plugins/channels/README.md
     - apps/cockpit/src/plugins/channels/const/channels.ts
     - apps/cockpit/src/plugins/channel-email/manifest.json
     - apps/cockpit/messages/en.json
     - apps/channels-api/README.md
     - apps/cockpit/src/plugins/channel-push/README.md
-    - apps/cockpit/src/plugins/channel-push/manifest.json
-    - apps/notifyr-api/src/plugins/devices/README.md
-    - packages/notifyr-contract/src/devices.ts
   entries:
     - cockpit@2026-11-09#when-an-own-mailbox-refuses-the-login-the-message-now-names
     - cockpit@2026-12-08#the-ai-tools-you-connect-over-mcp-no-longer-see-email-addres
@@ -29,6 +28,7 @@ docsSync:
     - notifyr@2026-12-29#an-environment-without-an-app-key-now-says-that-laioutr-issu
     - notifyr@2026-12-29#the-devices-card-on-notifyrs-settings-page-shows-the-environ
     - notifyr@2026-12-29#your-app-now-sends-a-firebase-app-check-token-whenever-it-re
+    - checkoutr@2026-12-30#buyers-on-a-french-storefront-receive-their-order-emails-in
 ---
 
 ## Channels
@@ -98,6 +98,7 @@ Every project with [Checkoutr](/cockpit/features/checkoutr) sends its order emai
 - **They never count** toward the included emails, and they still go out when the month's emails are used up.
 - Without the Essentials Mailer, they come from the project's preset Laioutr address. With it, they come from the sender you set under [Sender](#sender), your own mailbox included.
 - Outside production they go to your team instead of the buyer, as every email does.
+- They are written in English, German or French: in the first language of the market's languages that is one of the three, so a Swiss market in French (`fr-CH`) gets French and one in German (`de-CH`) German, and in English where none is.
 - Each one that is sent is in the delivery log. The order's **Timeline** in Checkoutr says whether an email was sent and, if not, why.
 
 ### Recipients

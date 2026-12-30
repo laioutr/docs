@@ -5,21 +5,21 @@ seo:
   title: Environments | Cockpit
 sitemap:
   loc: /cockpit/features/environments
-  lastmod: 2026-12-28
+  lastmod: 2026-12-30
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-28
-  commit: 0332cbccde4e
+  verified: 2026-12-30
+  commit: 01cfd7f35a4c
   sources:
+    - apps/cockpit/src/lib/app/business/installer.ts
+    - apps/cockpit/messages/en.json
     - apps/cockpit/src/plugins/environments/ui/EnvironmentCard.tsx
     - apps/cockpit/src/plugins/environments/ui/EnvironmentDetailPage.tsx
     - apps/cockpit/src/plugins/environments/ui/EnvironmentVersionsCard.tsx
     - apps/cockpit/src/plugins/environments/ui/EnvironmentAppsCard.tsx
     - apps/cockpit/src/plugins/environments/ui/PromoteDialog.tsx
     - apps/cockpit/src/plugins/environments/business/PromotedVersions.ts
-    - apps/cockpit/messages/en.json
-    - apps/cockpit/src/lib/snapshots/ui/SnapshotsCard.tsx
   entries:
     - laioutr@2026-10-30#the-environments-page-shows-each-environments-campaign-as-a
     - laioutr@2026-10-16#an-app-in-package-management-can-follow-latest-and-update-on
@@ -30,7 +30,8 @@ docsSync:
     - laioutr@2026-12-14#snapshots-of-an-environment-are-now-taken-and-restored-on-th
     - cockpit@2026-12-22#an-environment-s-platform-settings-now-show-the-laioutr-core
     - drift@2026-12-28
-
+    - cockpit@2026-12-30#package-management-names-the-major-an-app-follows-and-the-re
+    - cockpit@2026-12-30#an-app-can-follow-the-tag-latest-which-installs-its-newest-r
 ---
 
 ## Environments
@@ -86,7 +87,7 @@ The card shows the release the next deployment installs and what the last build 
 
 ### App versions
 
-Each app carries its own version per environment, so **stage** can run a newer app than production while you check it. An app is either pinned to a version or follows a tag, so that each deploy installs what the tag points at. Versions the environment's platform cannot install are listed and greyed out with the reason; the next step for those is the platform version, not the app.
+Each app carries its own version per environment, so **stage** can run a newer app than production while you check it. An app is pinned to a version, follows its major, so that each deploy installs the newest release of that major, or follows a tag such as `latest`, so that each deploy installs what the tag points at. Versions the environment's platform cannot install are listed and greyed out with the reason; the next step for those is the platform version, not the app.
 
 ### Adding and removing apps
 
