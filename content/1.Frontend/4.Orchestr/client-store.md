@@ -42,11 +42,11 @@ Every query that a page runs ends up in the **client store** of Orchestr. The pa
 import { GetCurrentCartQuery } from '@laioutr-core/canonical-types/ecommerce';
 import { CartBase, CartCost } from '@laioutr-core/canonical-types/entity/cart';
 
-const { result, status } = useEntityQuery(
+const { data, status } = useEntityQuery(
   { id: 'cart', queryName: GetCurrentCartQuery, components: [CartBase, CartCost] },
-  { server: false }
+  { loading: 'deferred' }
 );
-const cart = computed(() => result.value?.entities[0]);
+const cart = computed(() => data.value?.entities[0]);
 ```
 
 The store exists once for each Nuxt app: once for each server render, and once in the browser. You reach it through auto-imported functions:
@@ -60,6 +60,7 @@ The store exists once for each Nuxt app: once for each server render, and once i
 | Read the entity that the page is about | [`usePageSubject`](/frontend/features/pagetypes#read-the-page-subject-in-an-app) |
 | Read an entity that some query already loaded | [`useEntityCache`](#read-stored-entities-with-useentitycache) |
 | Load a part of the query behind a query prop yourself | [`entityQueryOf`](#the-query-behind-a-prop-with-entityqueryof) |
+| Open a page with the entities that the browser already has | [`defineClientQueryHandler`](/apps/app-development/loading-states#name-the-entities-of-a-query) |
 | Fetch data again after something changed | [`invalidateEntityQueries`](#invalidating-results) |
 
 The page renderer and `useEntityQuery` fetch an old answer again when the visitor comes back to it. [Freshness](/frontend/orchestr/freshness) describes when.
@@ -142,7 +143,7 @@ A section sometimes needs entities of its query prop that the page did not load,
 
 ```ts
 const query = computed(() => entityQueryOf(props.products));
-const { result: lastProducts } = useEntityQuery(() =>
+const { data: lastProducts } = useEntityQuery(() =>
   query.value && {
     ...query.value,
     id: `${query.value.id}~tail`,
@@ -171,7 +172,7 @@ At the end of a server render, the store hands what its queries answered to the 
 A call in the browser reads the answer of the server render when its query is equal, also with a different query id. When it asks for no component or link beyond what the equal query of the server render asked for, it sends no request.
 
 ::warning
-A query whose answer belongs to one visitor (a cart, a customer) must not run in a server render that a shared cache stores. The browser would read that shared answer. Run such a query in the browser only: pass `server: false` to `useEntityQuery`. See [SSR and Caching](/frontend/features/ssr-and-caching#handling-personalized-and-time-sensitive-content).
+A query whose answer belongs to one visitor (a cart, a customer) must not run in a server render that a shared cache stores. The browser would read that shared answer. Run such a query in the browser only: pass `loading: 'deferred'` to `useEntityQuery`. See [SSR and Caching](/frontend/features/ssr-and-caching#handling-personalized-and-time-sensitive-content).
 ::
 
 ## Deprecated names
@@ -189,6 +190,8 @@ A query whose answer belongs to one visitor (a cart, a customer) must not run in
 | `useOrchestrStore().getSubjectNotFound(query)` | [`usePageSubject()`](/frontend/features/pagetypes#read-the-page-subject-in-an-app) |
 | `useOrchestrQueryState` | `useEntityQueryControls` |
 | `buildQueryUrl`, `navigateQuery` | `entityQueryUrl` |
+| `result` of `useEntityQuery` (since 0.105.0) | `data` |
+| `server: false` of `useEntityQuery` and `useActionQuery` (since 0.105.0) | `loading: 'deferred'` |
 
 Two of them behave differently from their replacement:
 
@@ -210,8 +213,8 @@ const refresh = async () => {
 onMounted(refresh);
 
 // After
-const { result } = useEntityQuery(query, { server: false });
-const cart = computed(() => result.value?.entities[0]);
+const { data } = useEntityQuery(query, { loading: 'deferred' });
+const cart = computed(() => data.value?.entities[0]);
 ```
 
 The cart actions name the cart query in their token, so the second version also needs no call after "add to cart".
@@ -231,4 +234,4 @@ Since Orchestr 0.93.0 the store is no Pinia store. These no longer exist:
 - `nuxtApp.payload.pinia.orchestr`. The new payload key holds a private format, so do not read it.
 - The plugin name `orchestr:restore-raw-containers`. Remove it from `dependsOn`.
 
-If you removed an entity type from the payload to keep it out of the HTML of a cached page, remove that hook and run the query with `server: false`.
+If you removed an entity type from the payload to keep it out of the HTML of a cached page, remove that hook and run the query with `loading: 'deferred'`.

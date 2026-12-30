@@ -70,7 +70,7 @@ The `variant` query parameter picks the variant the page opens on. It takes a va
 3. The product's default variant, by its id, or else the first variant matching the default's option values.
 4. The first variant of the product.
 
-A page opened without `?variant=` therefore shows the product's default variant. When the URL carries a single `variant` value, the page replaces it with the id of the variant it opened on. Once a shopper picks another variant, the URL's `variant` changes to that variant's id.
+A page opened without `?variant=` therefore shows the product's default variant. When a first visit carries a single `variant` value in the URL, the page replaces it with the id of the variant it opened on. After a click on a product tile, the page can open before its variants arrive: the value then stays in the URL as it is, and it selects the same variant. Once a shopper picks another variant, the URL's `variant` changes to that variant's id.
 
 Product tiles in listings and sliders link to the product page with a `variant` parameter only when the connector marks the default variant as authored (`origin: 'authored'` on the product's `defaultVariant` component). The link then carries the variant's id, or its option values when the default names no id. A default the connector derives, for example from stock, stays out of the link, so a product keeps one URL when a size sells out.
 

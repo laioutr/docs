@@ -130,17 +130,19 @@ dispatch: sync
 kind: lifecycle
 payload:
   - { field: path, type: string, description: The resolved in-app path the visitor is heading to. Never an external URL. }
+  - { field: route, type: RouteLocationResolved, description: 'The resolved route of the link, with its params, its URL query and its hash. Since 0.105.0.' }
   - { field: page, type: MetaPage, description: The page matched for that path. }
   - { field: market, type: RenderMarket, description: The market resolved for the target path, not the one the visitor is currently on. }
   - { field: language, type: RenderLanguage, description: The language resolved for the target path. }
+  - { field: trigger, type: "'interaction' | 'visibility'", description: 'interaction for a pointer or the focus on the link. visibility for a link that scrolled into view, in a project that turned that trigger on. Since 0.105.0.' }
 whenItFires: When a visitor rests on or tabs to an in-app link, after a short delay a passing cursor does not survive. Once per link per intent.
 ---
 
-Warm what the next page will need. Frontend Core already fetches that page's render config on this signal, so opening the link can cost no request at all; use the hook to load your own work alongside it.
+Warm what the next page will need. Frontend Core already fetches that page's render config and the query of its [page subject](/frontend/features/ssr-and-caching#the-query-of-the-page-subject) on this signal. Use the hook to load your own work alongside it.
 
 `market` and `language` are resolved for the **target**, which a link may cross, so a link into another market reports where it lands rather than where the visitor is.
 
-Nothing reports the intent ending and a request already sent is never cancelled, so keep the handler cheap.
+Nothing reports the intent ending and a request already sent is never cancelled, so keep the handler cheap. In a project that prefetches in the viewport, a listing page reports one intent for each product in view. Check for `trigger === 'interaction'` before work that is only worth it for one link.
 
 #example
 ```ts [app/plugins/warm-next-page.ts]
@@ -149,6 +151,35 @@ export default defineNuxtPlugin((nuxtApp) => {
     if (!path.startsWith('/products/')) return;
 
     useMyCatalogStore().prime({ path, market, language });
+  });
+});
+```
+::
+
+### Page Ready
+
+::hook-meta
+---
+name: frontend-core:page:ready
+title: Page ready
+surface: client
+register: nuxt-plugin
+dispatch: sync
+kind: lifecycle
+whenItFires: In the browser, one time for each page that opens, the first one included. The page has its data, and its own title is in the document.
+---
+
+Read `document.title` or the whole page here, for example to send a page view. A page can open before its answer is there, with the [data that the browser already has](/apps/app-development/loading-states). The Nuxt hook `page:finish` runs at that moment, and `document.title` can still be the title of the page before.
+
+The hook does not fire for a page that the visitor leaves before its data is there, for a page that redirects, or when only the query of the URL changes. A plugin that needs the entity of the page follows [`usePageSubject()`](/frontend/features/pagetypes#read-the-page-subject-in-an-app).
+
+Available since Frontend Core 0.105.0.
+
+#example
+```ts [app/plugins/page-view.client.ts]
+export default defineNuxtPlugin((nuxtApp) => {
+  nuxtApp.hook('frontend-core:page:ready', () => {
+    window.dataLayer?.push({ event: 'page_view', page_title: document.title, page_path: window.location.pathname });
   });
 });
 ```
@@ -836,7 +867,7 @@ kind: modify
 payload:
   - { field: params, type: QueryParams, description: The parsed query params — mutate directly. }
   - { field: queryPrefixes, type: QueryPrefixes, description: The active query prefixes. }
-  - { field: route, type: RouteLocation, description: The current route. }
+  - { field: route, type: RouteLocation, description: The route whose URL is read. It is the target of a link when its query loads before the click. }
 whenItFires: After parsing the URL, before reading pagination, sort, and filter.
 related:
   - { label: URL Query Parameters, to: /frontend/orchestr/url-query-params#hooks }
