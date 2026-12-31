@@ -6,7 +6,7 @@ seo:
   description: Changelog for Cockpit, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/cockpit-changelog
-  lastmod: 2026-12-28
+  lastmod: 2026-12-30
   changefreq: weekly
   priority: 1.0
 
@@ -15,6 +15,17 @@ sitemap:
 All notable changes to **Cockpit** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Studio and Hosting changes are on the [Laioutr changelog](/getting-started/changelogs/laioutr-changelog).
+
+## [2026-12-30]
+
+### Added
+
+- An app can follow the tag latest, which installs its newest release of any major, beside following the major it runs.
+- Larry and your own AI client can now tell you how your project's background jobs ran, such as image imports and feeds, and which of them failed.
+
+### Changed
+
+- Package Management names the major an app follows and the release its next deployment installs, where it showed only the word latest before.
 
 ## [2026-12-28]
 

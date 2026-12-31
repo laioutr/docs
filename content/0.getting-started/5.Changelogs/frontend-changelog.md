@@ -14,6 +14,12 @@ sitemap:
 
 All notable changes to the **Laioutr frontend** (Nuxt based storefront, Frontend Core integration, and built in frontend features) will be documented in this file.
 
+## [0.104.1] - 2026-12-30
+
+### Patch Changes
+
+- The Studio preview of a page with a dynamic route, such as a product detail page, shows the chosen entry again. Since 0.100.0 the preview frame stayed on the address it opened with, so `useRoute()` had no params and the page's queries ran without its slug.
+
 ## [0.104.0] - 2026-12-26
 
 ### Minor Changes

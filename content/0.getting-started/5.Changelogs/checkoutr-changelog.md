@@ -6,13 +6,35 @@ seo:
   description: Changelog for Checkoutr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/checkoutr-changelog
-  lastmod: 2026-12-28
+  lastmod: 2026-12-30
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Checkoutr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-30]
+
+### Added
+
+- An order's shipping groups show where each delivery goes and how many units of each line it ships, and its status counts every delivery on its own.
+- Buyers can send some units of a line to up to four further addresses in the same country at checkout, change or remove them again, and choose a shipping method for each, while the line stays one line in the cart, wherever you switch on Further delivery addresses in the shipping settings.
+- A shop under the EU threshold for sales to consumers in other EU countries can mark its VAT ID so, and those sales are taxed at its home country's rate wherever no One Stop Shop covers them.
+- Checkoutr can compare every order with your process system's own calculation and notes any difference on the order's timeline, without ever holding the order back.
+- Buyers on a French storefront receive their order emails in French.
+- Explain this total on an order shows each step from its lines to the total it was placed at.
+- Find an order on the Orders page by its number or the buyer's email.
+
+### Changed
+
+- The German Checkoutr admin now addresses you informally throughout, as the rest of the Cockpit does.
+- Open steps of the Checkoutr setup now lead to the page where you finish them, and amounts like 1.234,56 are accepted wherever you type one.
+- An environment with no order yet says so on the Orders page, instead of saying no order matches.
+
+### Fixed
+
+- The Overview's Setup card no longer marks the storefront connected for an environment Checkoutr is not connected to.
 
 ## [2026-12-28]
 

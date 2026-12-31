@@ -16,9 +16,9 @@ All notable changes to **Notifyr** are documented here, following [Keep a Change
 
 ## [2026-12-29]
 
-### Changed
+### Added
 
-- **Breaking:** Your app now sends a Firebase App Check token whenever it registers a device to keep, so nobody else can register devices with your public app key; removing a device still works without one.
+- You can let only your own Android and iOS apps register devices for push campaigns: name them on the Push page, and a new device is then kept only when Firebase App Check proves it comes from one of them.
 
 ### Fixed
 
