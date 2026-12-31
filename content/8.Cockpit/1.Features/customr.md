@@ -24,6 +24,7 @@ docsSync:
     - packages/customr-contract/src/traits.ts
     - packages/customr-contract/src/inboundEvents.ts
     - packages/customr-contract/src/consents.ts
+    - packages/customr-contract/src/segments.ts
   entries:
     - customr@2026-12-17#larry-and-your-own-mcp-client-reach-every-customr-page-they
     - customr@2026-12-07#the-cdp-is-listed-in-the-marketplace-where-adding-it-instal
@@ -44,6 +45,7 @@ docsSync:
     - customr@2026-12-30#a-customers-value-on-profiles-is-now-what-their-orders-throu
     - customr@2026-12-30#data-sources-shows-checkoutr-once-its-carts-checkouts-and-or
     - customr@2026-12-30#the-overview-counts-the-customers-you-may-reach-with-marketi
+    - customr@2026-12-30#segments-can-ask-whether-a-customers-email-address-is-known
 ---
 
 ## Customr
@@ -138,6 +140,8 @@ To undo a merge, open the profile that kept both, press **Identifiers**, and cho
 
 A segment holds every profile its conditions describe, for example customers in one language who were active in the last 30 days. Build its conditions in the rule editor on **Segments → New segment** from the profile's fields, its traits and its consents. **Profiles in segment** counts while you edit.
 
+**Email known** asks whether a profile holds an email address. Customr updates it once a day, so a profile that gains or loses an address counts from the next daily run. It says nothing about marketing: to reach only customers who agreed, add the consent, such as **Marketing by email**, as a condition of its own.
+
 - **Save as draft** keeps it without counting it every day.
 - **Publish** asks you to confirm; a published segment is counted once a day over the project's profiles. **Back to draft** stops that.
 - **Used in** lists where Laioutr's products use the segment.
@@ -179,7 +183,7 @@ The first three change the traits themselves: a change applies from the next dai
 
 [Larry Copilot](/larry-ai/larry-copilot) can count a rule and draft a segment for you. **From description** on the **Segments** page opens Larry with the request begun: add which customers you mean and send it. **Refine with Larry**, under the conditions of a saved segment, does the same for that segment.
 
-Larry shows his draft as a card and saves it only once you confirm, always as a new draft. A refinement leaves the segment it started from unchanged. You open the draft, check its size and publish it yourself. Larry can also delete a segment, as described under [Larry and MCP clients](#larry-and-mcp-clients).
+Larry names a segment's fields as its page does, such as **Customer since** or **Marketing by email**. He shows his draft as a card and saves it only once you confirm, always as a new draft. A refinement leaves the segment it started from unchanged. You open the draft, check its size and publish it yourself. Larry can also delete a segment, as described under [Larry and MCP clients](#larry-and-mcp-clients).
 
 ## Data sources
 
