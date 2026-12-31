@@ -23,6 +23,7 @@ docsSync:
     - packages/customr-contract/src/contract.json
     - packages/customr-contract/src/traits.ts
     - packages/customr-contract/src/inboundEvents.ts
+    - packages/customr-contract/src/consents.ts
   entries:
     - customr@2026-12-17#larry-and-your-own-mcp-client-reach-every-customr-page-they
     - customr@2026-12-07#the-cdp-is-listed-in-the-marketplace-where-adding-it-instal
@@ -42,6 +43,7 @@ docsSync:
     - drift@2026-12-27
     - customr@2026-12-30#a-customers-value-on-profiles-is-now-what-their-orders-throu
     - customr@2026-12-30#data-sources-shows-checkoutr-once-its-carts-checkouts-and-or
+    - customr@2026-12-30#the-overview-counts-the-customers-you-may-reach-with-marketi
 ---
 
 ## Customr
@@ -69,19 +71,20 @@ Customr keeps only the production environment's events. Every project's customer
 The **Overview** shows who the customers are and how they can be reached:
 
 - **Profiles**, **With customer account** and **Visitors**, each with its change against an earlier day.
+- **With marketing consent**: the customers you may reach with marketing, by email or SMS. A profile counts when it can be reached for marketing over at least one channel, in the sense of **Reachability per channel** below. Visitors are not counted.
 - **Key events today** against yesterday.
 - **Data quality**: profiles with a customer number, merges made automatically, how many wait in the review queue, and how many known profiles have a consent.
 - **Happening now**: new profiles and merges as they happen.
 - **Signals from Larry**: possible duplicates to decide, inactive profiles to clean up, and published segments that changed by a fifth or more in a week, each with a link to where you act.
 - **Reachability per channel**: how many profiles are reachable by email and by SMS. Reachable means the contact point is known and the consent to marketing over that channel is given.
 
-You can arrange the four figure cards at the top (**Profiles**, **With customer account**, **Visitors** and **Key events today**): drag a card to move it, or use its menu to change its size. With the keyboard, press Space to pick a card up, the arrow keys to move it and Space again to drop it. The arrangement is kept in your browser.
+You can arrange the five figure cards at the top (**Profiles**, **With customer account**, **With marketing consent**, **Visitors** and **Key events today**): drag a card to move it, or use its menu to change its size. With the keyboard, press Space to pick a card up, the arrow keys to move it and Space again to drop it. The arrangement is kept in your browser.
 
 While a project has no profiles yet, the page offers the import.
 
 ## Profiles
 
-**Profiles** lists every person and every company account once. Search by **Name, email or customer no.**, narrow the list with the chips (**All**, **With customer account**, **Without customer account**, **Visitors**, **Company accounts**) and the column filters, and choose the columns under **Columns**.
+**Profiles** lists every person and every company account once. Search by **Name, email or customer no.**, narrow the list with the chips (**All**, **With customer account**, **Without customer account**, **With marketing consent**, **Visitors**, **Company accounts**) and the filters, and choose the columns under **Columns**. **With marketing consent**, as a chip or as the **Marketing consent** filter, lists exactly the customers the Overview counts as reachable with marketing.
 
 - **Views** saves the filters, the columns and the page size as a view, never the search. Tick **Share with everyone who sees Customr in this project** to share it.
 - **Export** downloads the list as a CSV in the columns shown, the latest profiles first, with the list's filters and search. Each export is recorded in the audit log.
