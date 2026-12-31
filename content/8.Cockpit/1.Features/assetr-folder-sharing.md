@@ -5,18 +5,23 @@ seo:
   title: Folder sharing | Assetr | Cockpit
 sitemap:
   loc: /cockpit/features/assetr-folder-sharing
-  lastmod: 2026-12-11
+  lastmod: 2026-12-31
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-11
+  verified: 2026-12-31
+  commit: 05eb6538ca28
   sources:
     - apps/cockpit/src/plugins/assetshare/README.md
     - apps/cockpit/src/plugins/assetshare/manifest.json
     - apps/cockpit/src/plugins/assetshare/business/FolderSharing.ts
     - apps/cockpit/src/plugins/assetshare/business/SharingOffer.ts
+    - apps/cockpit/src/plugins/assetr/business/cdn/VisibleLibrary.ts
+    - apps/cockpit/src/lib/cockpit-actions/media/listAssets.ts
     - apps/cdn-api/src/lib/hidden-folders.ts
     - apps/cockpit/messages/en.json
+  entries:
+    - drift@2026-12-31
 ---
 
 ## Assetr folder sharing
@@ -60,7 +65,13 @@ The roles offered are the built-in roles and your organization's own roles that 
 
 ### Outside the Cockpit
 
-The Studio media picker, your storefront's media endpoints, AI assistants connected over MCP and the API keys you issue for the library do not know which person is asking. They never see a restricted folder, its subfolders or its files, for anyone, until it is opened again.
+The Studio media picker, your storefront's media endpoints and the API keys you issue for the library do not know which person is asking. They never see a restricted folder, its subfolders or its files, for anyone, until it is opened again.
+
+What an AI assistant connected over MCP sees depends on the tool it uses:
+
+- `media_list_assets`, the tool that finds files for Studio, reads the library through your storefront, so a restricted folder is hidden from it, whoever asks. This is what the confirmation means when it says that AI assistants stop seeing the folder.
+- The library's own tools act as the person the assistant works for. `assetr_list_files` and `assetr_get_file` show a restricted folder's files only to someone who may see that folder, and `assetr_update_file`, `assetr_move_files` and `assetr_delete_files` change them only for someone who may edit there.
+- `assetshare_set_folder` changes a folder's sharing only for someone who may manage that folder.
 
 A restriction does not change a file's delivery address: anyone who already has a file's link can still load it. An image placed on a page before its folder was restricted keeps showing there.
 
