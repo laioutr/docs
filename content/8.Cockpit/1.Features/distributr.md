@@ -5,16 +5,16 @@ seo:
   title: Distributr | Cockpit
 sitemap:
   loc: /cockpit/features/distributr
-  lastmod: 2026-12-30
+  lastmod: 2026-12-31
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-30
-  commit: bf444d67e71b
+  verified: 2026-12-31
+  commit: 05eb6538ca28
   sources:
     - apps/cockpit/src/plugins/catalogreader/business/listedCategories.ts
     - apps/cockpit/src/plugins/distributr/business/StorefrontMenus.ts
-    - apps/cockpit/src/plugins/distributr/README.md
+    - apps/cockpit/src/plugins/distributr/business/FeedRunService.ts
     - apps/cockpit/src/plugins/distributr/manifest.json
     - apps/cockpit/src/plugins/distributr/ui/FeedDetailPage.tsx
     - apps/cockpit/src/plugins/distributr/ui/ChannelsPage.tsx
@@ -31,6 +31,7 @@ docsSync:
     - laioutr@2026-09-16#a-feed-can-now-exclude-categories-brands-and-skus-by-list
     - drift@2026-12-22
     - distributr@2026-12-29#feeds-from-a-shop-that-does-not-report-a-products-categories
+    - drift@2026-12-31
 
 ---
 
@@ -184,7 +185,7 @@ A feed regenerates on its **Refresh** interval. You can also run one by hand: wi
 
 If a run is interrupted it continues from where it stopped instead of starting over, and a feed that is already running will not start a second time. The list shows progress in the row, so you can tell a long run from a stuck one without opening it.
 
-When several feeds of the same market come due together, they share a single read of the catalogue. Five channels cost one pass over your products, not five. A feed that needs categories joins only a read that was started for a feed that needs them too, so it can run on its own.
+When several feeds of the same environment come due together and have the same storefront endpoint, market, language and currency, they can share a single read of the catalogue. Five such channels then cost one pass over your products, not five. Two kinds of feed can run on their own: a **Partner channel** feed always reads alone, and a feed that needs categories joins only a read that was started for a feed that needs them too.
 
 ### What a run tells you
 
