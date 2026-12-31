@@ -3,7 +3,7 @@ title: User Session
 description: One visitor session per storefront, known on the server and in the browser. Read the signed-in visitor with getUserSession on the server and useUserSession in components; an installed app such as Shopify brings the login.
 sitemap:
   loc: /frontend/features/user-session
-  lastmod: 2026-12-03
+  lastmod: 2026-12-31
   changefreq: monthly
   priority: 1
 ---
@@ -21,6 +21,8 @@ Shopify and Customr each bring a driver. In the Cockpit, the Data providers page
 - **Off**: nobody signs in through the session, and the drivers' logins are off. A connector's own login without a driver, such as Shopware's, stays.
 
 The tab writes `config.session.driver` in the environment's `laioutrrc.json`: a package name, `false` for Off, or nothing for Automatic. The choice applies at the next deploy.
+
+Customr's login is a hosted sign-in page: the customer types their email and the six-digit code Customr sends to it, with no password. The page and the code email are written in German and English: a German storefront shows them in German and an English one in English. For any other storefront language the browser's preferred language decides between the two, and English is the fallback.
 
 A session has one of three states:
 

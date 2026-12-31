@@ -5,12 +5,12 @@ seo:
   title: Channels | Cockpit
 sitemap:
   loc: /cockpit/features/channels
-  lastmod: 2026-12-30
+  lastmod: 2026-12-31
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-30
-  commit: 01cfd7f35a4c
+  verified: 2026-12-31
+  commit: aa9ae6b3fa7e
   sources:
     - apps/checkoutr-api/src/plugins/messages/business/templates.ts
     - apps/checkoutr-api/src/plugins/messages-notifyr/README.md
@@ -20,6 +20,9 @@ docsSync:
     - apps/cockpit/messages/en.json
     - apps/channels-api/README.md
     - apps/cockpit/src/plugins/channel-push/README.md
+    - apps/cockpit/src/plugins/channels/ui/logDetails.ts
+    - apps/notifyr-api/src/plugins/campaigns/README.md
+    - apps/notifyr-api/src/plugins/overview/README.md
   entries:
     - cockpit@2026-11-09#when-an-own-mailbox-refuses-the-login-the-message-now-names
     - cockpit@2026-12-08#the-ai-tools-you-connect-over-mcp-no-longer-see-email-addres
@@ -29,6 +32,9 @@ docsSync:
     - notifyr@2026-12-29#the-devices-card-on-notifyrs-settings-page-shows-the-environ
     - notifyr@2026-12-29#your-app-now-sends-a-firebase-app-check-token-whenever-it-re
     - checkoutr@2026-12-30#buyers-on-a-french-storefront-receive-their-order-emails-in
+    - channels@2026-12-31#the-delivery-log-shows-a-waiting-forms-emails-and-that-it-is
+    - notifyr@2026-12-31#a-campaign-can-no-longer-be-sent-where-the-environment-has-n
+    - notifyr@2026-12-31#the-overview-says-what-an-open-channels-check-means-and-that
 ---
 
 ## Channels
@@ -54,7 +60,7 @@ Open **Channels** from the **Project** section of the sidebar, beside **Environm
 | Web and app push | **Not set up** until the Notifyr app is installed in the environment and Firebase access is given on the [Push](#the-push-channel) page. **In preparation** while Laioutr finishes the platform side, with nothing for you to change. **Connected** once access is set |
 | SMS, WhatsApp, Chat | **Planned**: not built yet, nothing to install, nothing sent |
 
-A channel that is **Not set up** shows the app it needs and a button to add it. Until the app is installed, that channel sends nothing from the environment, and a product that sends through it says so on its own settings. The exception is the [order emails of Checkoutr](#order-emails-of-checkoutr), which go out without the Essentials Mailer.
+A channel that is **Not set up** shows the app it needs and a button to add it. That button, like **Add Notifyr** wherever a page says a channel cannot be sent from this environment, opens the Marketplace's apps searched for that app, so its card is the one in front of you. Until the app is installed, that channel sends nothing from the environment, and a product that sends through it says so on its own settings. The exception is the [order emails of Checkoutr](#order-emails-of-checkoutr), which go out without the Essentials Mailer.
 
 ## The Email channel
 
@@ -236,6 +242,8 @@ The answer is `{ "registered": true, "subscribe": [...], "unsubscribe": [...] }`
 
 The full description is served as OpenAPI 3.1 at `https://api.laioutr.cloud/notifyr/v1/devices/openapi.json`.
 
+An environment without the Notifyr app has no app key, so no new device registers there. If no device was registered there before either, a campaign of that environment would reach nobody: Notifyr refuses to schedule it, test it or send it now, and says why. Notifyr's **Overview** says the same, and counts the devices a campaign of the environment reaches. It also checks that messages can be handed to Channels. Laioutr's team looks after that connection, so while the check is open nothing is needed from you.
+
 ## What counts, and the monthly quota
 
 Every project with the Essentials Mailer includes **200 emails a month**, sent from the preset Laioutr address. Only emails of the production environment are counted, and all of the project's counted emails share the 200. The month starts again on the 1st (German time).
@@ -264,8 +272,8 @@ Sending emails the law requires, such as the confirmation of a withdrawal, is yo
 
 The log lists every message to your people and your visitors, through any channel and through the Cockpit's own mail. It is a record and is never edited. It is not an inbox: the messages themselves arrive in the recipients' mailboxes.
 
-- **Messages**: time, channel, purpose, product, recipient, status and whether it counted. Filter by channel, status, product, sender and counted, or search by recipient or purpose.
-- **Received from the website**: what the website sent through Channels, when it arrived, when it was processed, the form, and how it ended (for example **Sent**, **Held at the quota**, **Not sent at the quota**, **Caught by the trap**, **Too many**). A link opens the emails it made. What a visitor typed is cleared once it is processed.
+- **Messages**: time, channel, purpose, product, recipient, status and whether it counted. Filter by channel, status, product, sender and counted, or search by recipient or purpose. Each status chip counts the messages your other filters choose, and **All** is their sum.
+- **Received from the website**: what the website sent through Channels, when it arrived, when it was processed, the form, and how it ended (for example **Sent**, **Held at the quota**, **Not sent at the quota**, **Caught by the trap**, **Too many**). A link opens the emails it made. A submission that still waits for another try shows how often it was tried, that it is tried again by itself, and the emails its tries made so far, so you can see why they did not go. What a visitor typed is cleared once it is processed.
 
 A click anywhere on a row opens the message.
 
@@ -285,7 +293,7 @@ A form counts as sent only once its notice to your team went out. When your own 
 | Unknown | Handed over more than a day ago, with no outcome since. It may have arrived |
 | Check · nothing sent | A check of your own mailbox. No email was sent |
 
-Opening a message shows its delivery events. Where its text is kept, **Show text** opens it (each opening is recorded in the audit log) and **Resend** sends it again as a new entry, only while the address still receives these emails. A held email cannot be opened; it is only sent.
+Opening a message shows its delivery events and its details under readable names, such as **Form**, **Order ID** or **Copy of message**, and a sentence where the message was a test or went to the team because the environment is not production. Values the reader cannot act on are left out. Where its text is kept, **Show text** opens it (each opening is recorded in the audit log) and **Resend** sends it again as a new entry, only while the address still receives these emails. A held email cannot be opened; it is only sent.
 
 ## Settings
 

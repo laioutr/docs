@@ -5,12 +5,12 @@ seo:
   title: Customr | Cockpit
 sitemap:
   loc: /cockpit/features/customr
-  lastmod: 2026-12-29
+  lastmod: 2026-12-31
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-27
-  commit: f652de90f1d3
+  verified: 2026-12-31
+  commit: aa9ae6b3fa7e
   sources:
     - apps/cockpit/src/plugins/customr/README.md
     - apps/cockpit/src/plugins/customr/manifest.json
@@ -21,6 +21,10 @@ docsSync:
     - packages/customr-contract/src/segmentStarts.ts
     - packages/customr-contract/src/segmentSettings.ts
     - packages/customr-contract/src/contract.json
+    - packages/customr-contract/src/traits.ts
+    - packages/customr-contract/src/inboundEvents.ts
+    - packages/customr-contract/src/consents.ts
+    - packages/customr-contract/src/segments.ts
   entries:
     - customr@2026-12-17#larry-and-your-own-mcp-client-reach-every-customr-page-they
     - customr@2026-12-07#the-cdp-is-listed-in-the-marketplace-where-adding-it-instal
@@ -38,6 +42,10 @@ docsSync:
     - customr@2026-12-24#larry-can-draft-a-segment-from-a-description-on-the-segments
     - customr@2026-12-24#each-project-can-set-on-rules-and-privacy-how-many-days-its-
     - drift@2026-12-27
+    - customr@2026-12-30#a-customers-value-on-profiles-is-now-what-their-orders-throu
+    - customr@2026-12-30#data-sources-shows-checkoutr-once-its-carts-checkouts-and-or
+    - customr@2026-12-30#the-overview-counts-the-customers-you-may-reach-with-marketi
+    - customr@2026-12-30#segments-can-ask-whether-a-customers-email-address-is-known
 ---
 
 ## Customr
@@ -65,19 +73,20 @@ Customr keeps only the production environment's events. Every project's customer
 The **Overview** shows who the customers are and how they can be reached:
 
 - **Profiles**, **With customer account** and **Visitors**, each with its change against an earlier day.
+- **With marketing consent**: the customers you may reach with marketing, by email or SMS. A profile counts when it can be reached for marketing over at least one channel, in the sense of **Reachability per channel** below. Visitors are not counted.
 - **Key events today** against yesterday.
 - **Data quality**: profiles with a customer number, merges made automatically, how many wait in the review queue, and how many known profiles have a consent.
 - **Happening now**: new profiles and merges as they happen.
 - **Signals from Larry**: possible duplicates to decide, inactive profiles to clean up, and published segments that changed by a fifth or more in a week, each with a link to where you act.
 - **Reachability per channel**: how many profiles are reachable by email and by SMS. Reachable means the contact point is known and the consent to marketing over that channel is given.
 
-You can arrange the four figure cards at the top (**Profiles**, **With customer account**, **Visitors** and **Key events today**): drag a card to move it, or use its menu to change its size. With the keyboard, press Space to pick a card up, the arrow keys to move it and Space again to drop it. The arrangement is kept in your browser.
+You can arrange the five figure cards at the top (**Profiles**, **With customer account**, **With marketing consent**, **Visitors** and **Key events today**): drag a card to move it, or use its menu to change its size. With the keyboard, press Space to pick a card up, the arrow keys to move it and Space again to drop it. The arrangement is kept in your browser.
 
 While a project has no profiles yet, the page offers the import.
 
 ## Profiles
 
-**Profiles** lists every person and every company account once. Search by **Name, email or customer no.**, narrow the list with the chips (**All**, **With customer account**, **Without customer account**, **Visitors**, **Company accounts**) and the column filters, and choose the columns under **Columns**.
+**Profiles** lists every person and every company account once. Search by **Name, email or customer no.**, narrow the list with the chips (**All**, **With customer account**, **Without customer account**, **With marketing consent**, **Visitors**, **Company accounts**) and the filters, and choose the columns under **Columns**. **With marketing consent**, as a chip or as the **Marketing consent** filter, lists exactly the customers the Overview counts as reachable with marketing.
 
 - **Views** saves the filters, the columns and the page size as a view, never the search. Tick **Share with everyone who sees Customr in this project** to share it.
 - **Export** downloads the list as a CSV in the columns shown, the latest profiles first, with the list's filters and search. Each export is recorded in the audit log.
@@ -103,8 +112,9 @@ Where the project uses Checkoutr, **Traits** also shows what the buyer ordered t
 - **Recent orders**: how many orders the profile placed in the last 150 days.
 - **Last order**: when the newest of them was placed.
 - **Checkout without order**: when the buyer last started a checkout in the last 7 days that no order followed for at least 60 minutes. An order placed after it clears the trait.
+- **Order value without tax**: what the orders of the last 150 days came to, each order's total less its tax. It counts the orders as they were placed, before cancellations or refunds, and in the currency most of them were paid in. The **Profiles** list shows it in its **Order value** column.
 
-Customr calculates traits once a day, and these three only once it has received an event from the project's Checkoutr. An order or a checkout of a buyer who gave no consent to analytics is not kept, so it does not count. A buyer who ticks the checkout's box to keep the order in their customer profile gives that consent for the order, which is then kept (see [Consent boxes in the checkout](/checkout/storefront#consent-boxes-in-the-checkout)). You change the days and minutes under [Traits and segments](#traits-and-segments).
+Customr calculates traits once a day, and these four only once it has received an event from the project's Checkoutr. An order or a checkout of a buyer who gave no consent to analytics is not kept, so it does not count. A buyer who ticks the checkout's box to keep the order in their customer profile gives that consent for the order, which is then kept (see [Consent boxes in the checkout](/checkout/storefront#consent-boxes-in-the-checkout)). You change the days and minutes under [Traits and segments](#traits-and-segments).
 
 ### A person's data request and erasure
 
@@ -129,6 +139,8 @@ To undo a merge, open the profile that kept both, press **Identifiers**, and cho
 ## Segments
 
 A segment holds every profile its conditions describe, for example customers in one language who were active in the last 30 days. Build its conditions in the rule editor on **Segments → New segment** from the profile's fields, its traits and its consents. **Profiles in segment** counts while you edit.
+
+**Email known** asks whether a profile holds an email address. Customr updates it once a day, so a profile that gains or loses an address counts from the next daily run. It says nothing about marketing: to reach only customers who agreed, add the consent, such as **Marketing by email**, as a condition of its own.
 
 - **Save as draft** keeps it without counting it every day.
 - **Publish** asks you to confirm; a published segment is counted once a day over the project's profiles. **Back to draft** stops that.
@@ -171,7 +183,7 @@ The first three change the traits themselves: a change applies from the next dai
 
 [Larry Copilot](/larry-ai/larry-copilot) can count a rule and draft a segment for you. **From description** on the **Segments** page opens Larry with the request begun: add which customers you mean and send it. **Refine with Larry**, under the conditions of a saved segment, does the same for that segment.
 
-Larry shows his draft as a card and saves it only once you confirm, always as a new draft. A refinement leaves the segment it started from unchanged. You open the draft, check its size and publish it yourself. Larry can also delete a segment, as described under [Larry and MCP clients](#larry-and-mcp-clients).
+Larry names a segment's fields as its page does, such as **Customer since** or **Marketing by email**. He shows his draft as a card and saves it only once you confirm, always as a new draft. A refinement leaves the segment it started from unchanged. You open the draft, check its size and publish it yourself. Larry can also delete a segment, as described under [Larry and MCP clients](#larry-and-mcp-clients).
 
 ## Data sources
 
@@ -179,6 +191,7 @@ Larry shows his draft as a card and saves it only once you confirm, always as a 
 
 - **Platform events**: views, cart and search events the storefront sends, with when the last one arrived. Events are kept only while a customer is signed in or a visitor has consented to the processing of their data. The card counts how many events were **Not kept for lack of consent** in the last days, without saying whose. **Details** shows two more figures, described below.
 - **Import and API**: the last CSV import, the **Server API** status, the **Import** button and **API access**.
+- **Checkoutr**: shown once the project's Checkoutr has sent carts, checkouts or orders to Customr, with when its last event arrived. Like the storefront's, its events are kept only with the visitor's consent and only from production, and the profiles' [order traits](#order-traits) come from them.
 
 ### What happens before a visitor signs in or consents
 
@@ -194,7 +207,7 @@ A visitor who has given the consent to analytics but has not signed in yet, and 
 
 ## Clean-up
 
-**Rules and privacy → Clean-up** counts the profiles without activity and without a consent in force for the months the project chose. **Show profiles** lists them. **Delete** removes them for good once you type their number; the deletion runs in the background, can be stopped, and never touches a locked profile. **What data may be used for** shows, read only, which data marketing and advertising may use.
+**Rules and privacy → Clean-up** counts the profiles without activity and without a consent in force for the months the project chose. **Show profiles** lists them. **Delete** removes them for good once you type their number; the deletion runs in the background, can be stopped, and never touches a locked profile. **What data may be used for** shows, read only, what each purpose may use profile and contact data, orders and website behaviour for: the service always, marketing and advertising only with the person's consent to that purpose.
 
 ## Larry and MCP clients
 

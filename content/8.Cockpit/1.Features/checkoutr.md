@@ -5,12 +5,12 @@ seo:
   title: Checkoutr | Cockpit
 sitemap:
   loc: /cockpit/features/checkoutr
-  lastmod: 2026-12-30
+  lastmod: 2026-12-31
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-30
-  commit: 01cfd7f35a4c
+  verified: 2026-12-31
+  commit: aa9ae6b3fa7e
   sources:
     - apps/checkoutr-api/admin/src/features/orders/ShippingGroupsCard.tsx
     - apps/checkoutr-api/src/plugins/shipping/manifest.json
@@ -45,6 +45,8 @@ docsSync:
     - checkoutr@2026-12-30#an-environment-with-no-order-yet-says-so-on-the-orders-page
     - checkoutr@2026-12-24#an-orders-shipping-groups-show-where-each-delivery-goes-and
     - checkoutr@2026-12-24#buyers-can-send-some-units-of-a-line-to-up-to-four-further-a
+    - checkoutr@2026-12-31#the-orders-list-filters-by-fulfilled-orders-and-an-environme
+    - checkoutr@2026-12-31#the-overview-of-an-environment-without-checkoutr-now-says-th
 ---
 
 ## Checkoutr
@@ -77,11 +79,13 @@ Add Checkoutr to a project in the Marketplace. Adding it installs its storefront
 - Tiles show **Orders today**, the **Completion rate** from cart to order, **Open payments** and **Not acknowledged**.
 - **Latest orders**, a **Checkout funnel** over the last days, and the **Connections** to payment apps, tax sources and discounts.
 
+An environment Checkoutr is not connected to yet shows only that: the notice says that this environment is not connected yet, and that Checkoutr appears once its app is installed in this environment and the project's license includes Checkoutr. Setup, figures and orders appear after that.
+
 Payments in production are live; every other environment takes test payments only.
 
 ### Orders
 
-**Orders** lists every order of the environment with its **Payment**, **Fulfilment** and **Process system** state. Filter by **All**, **Pending payment**, **Paid**, **Not acknowledged**, **Partially fulfilled**, **Expired**, **Partially paid** or **Cancelled**. An environment without any order yet says so.
+**Orders** lists every order of the environment with its **Payment**, **Fulfilment** and **Process system** state. Filter by **All**, **Pending payment**, **Paid**, **Not acknowledged**, **Partially fulfilled**, **Fulfilled**, **Expired**, **Partially paid** or **Cancelled**. An environment without any order yet says so. **Partially fulfilled** and **Fulfilled** go by what was shipped, so a paid order that shipped is listed under them and still under **Paid**.
 
 To find an order, type its number or the buyer's email into the search and press **Search**. A text with an `@` is read as an email, compared without regard to case, and lists that buyer's orders in this environment, newest first; any other text finds the order with exactly that number. The search looks only within the filter you chose. A buyer with very many orders may not be listed whole, and the page says so: search by the order's number to find one for certain. **Clear** goes back to the list.
 
