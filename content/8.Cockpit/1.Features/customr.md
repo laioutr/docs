@@ -22,6 +22,7 @@ docsSync:
     - packages/customr-contract/src/segmentSettings.ts
     - packages/customr-contract/src/contract.json
     - packages/customr-contract/src/traits.ts
+    - packages/customr-contract/src/inboundEvents.ts
   entries:
     - customr@2026-12-17#larry-and-your-own-mcp-client-reach-every-customr-page-they
     - customr@2026-12-07#the-cdp-is-listed-in-the-marketplace-where-adding-it-instal
@@ -40,6 +41,7 @@ docsSync:
     - customr@2026-12-24#each-project-can-set-on-rules-and-privacy-how-many-days-its-
     - drift@2026-12-27
     - customr@2026-12-30#a-customers-value-on-profiles-is-now-what-their-orders-throu
+    - customr@2026-12-30#data-sources-shows-checkoutr-once-its-carts-checkouts-and-or
 ---
 
 ## Customr
@@ -182,6 +184,7 @@ Larry shows his draft as a card and saves it only once you confirm, always as a 
 
 - **Platform events**: views, cart and search events the storefront sends, with when the last one arrived. Events are kept only while a customer is signed in or a visitor has consented to the processing of their data. The card counts how many events were **Not kept for lack of consent** in the last days, without saying whose. **Details** shows two more figures, described below.
 - **Import and API**: the last CSV import, the **Server API** status, the **Import** button and **API access**.
+- **Checkoutr**: shown once the project's Checkoutr has sent carts, checkouts or orders to Customr, with when its last event arrived. Like the storefront's, its events are kept only with the visitor's consent and only from production, and the profiles' [order traits](#order-traits) come from them.
 
 ### What happens before a visitor signs in or consents
 
