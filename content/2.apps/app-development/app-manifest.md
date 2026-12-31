@@ -6,7 +6,7 @@ seo:
   description: Declare the settings your app needs in laioutr.manifest.json, so customers enter them per environment in the Cockpit with a form, encrypted secrets and a connection test.
 sitemap:
   loc: /apps/app-development/app-manifest
-  lastmod: 2026-10-02
+  lastmod: 2026-12-31
   changefreq: monthly
   priority: 1
 ---
@@ -287,7 +287,7 @@ A section can declare one request that proves its values reach the service. The 
   :::
 
   :::field{name="body" type="string"}
-  A request body, with `POST` only.
+  A request body, with `POST` only. Declare its `Content-Type` in `headers` so values are escaped for it, see below.
   :::
 
   :::field{name="expect" type="string"}
@@ -300,6 +300,7 @@ A section can declare one request that proves its values reach the service. The 
 How the Cockpit runs the test:
 
 - A value is encoded where it lands in the URL, so it can name a host but cannot add a path, a query or a fragment.
+- A value in the body is escaped for the body's `Content-Type` header: inside a JSON string for `application/json` (write the placeholder inside quotes, `"{{password}}"`), and URL-encoded for `application/x-www-form-urlencoded`. So a correct password with a quotation mark, a backslash, `+` or `&` passes and cannot add a field. A body of any other type gets the value as typed.
 - The resulting host must match `hosts`, use `https` with no port, and resolve to a public address. A private, loopback or link-local address is refused.
 - Redirects are not followed. The request times out after 10 seconds.
 - The browser learns only whether the test passed or why not: a value is missing, the host is not allowed, the service did not answer, it refused the credentials (`401`/`403`), nothing answered at that address (`404`), or another answer. It never sees the request address, the answer or any part of a credential.
