@@ -46,6 +46,7 @@ docsSync:
     - checkoutr@2026-12-24#an-orders-shipping-groups-show-where-each-delivery-goes-and
     - checkoutr@2026-12-24#buyers-can-send-some-units-of-a-line-to-up-to-four-further-a
     - checkoutr@2026-12-31#the-orders-list-filters-by-fulfilled-orders-and-an-environme
+    - checkoutr@2026-12-31#the-overview-of-an-environment-without-checkoutr-now-says-th
 ---
 
 ## Checkoutr
@@ -77,6 +78,8 @@ Add Checkoutr to a project in the Marketplace. Adding it installs its storefront
 - **Needs attention** lists partially paid orders, payment methods that are not ready, authorized payments close to their capture deadline, events a receiving system did not take, and paid orders the process system has not acknowledged.
 - Tiles show **Orders today**, the **Completion rate** from cart to order, **Open payments** and **Not acknowledged**.
 - **Latest orders**, a **Checkout funnel** over the last days, and the **Connections** to payment apps, tax sources and discounts.
+
+An environment Checkoutr is not connected to yet shows only that: the notice says that this environment is not connected yet, and that Checkoutr appears once its app is installed in this environment and the project's license includes Checkoutr. Setup, figures and orders appear after that.
 
 Payments in production are live; every other environment takes test payments only.
 
