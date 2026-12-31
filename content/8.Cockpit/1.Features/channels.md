@@ -34,6 +34,7 @@ docsSync:
     - checkoutr@2026-12-30#buyers-on-a-french-storefront-receive-their-order-emails-in
     - channels@2026-12-31#the-delivery-log-shows-a-waiting-forms-emails-and-that-it-is
     - notifyr@2026-12-31#a-campaign-can-no-longer-be-sent-where-the-environment-has-n
+    - notifyr@2026-12-31#the-overview-says-what-an-open-channels-check-means-and-that
 ---
 
 ## Channels
@@ -241,7 +242,7 @@ The answer is `{ "registered": true, "subscribe": [...], "unsubscribe": [...] }`
 
 The full description is served as OpenAPI 3.1 at `https://api.laioutr.cloud/notifyr/v1/devices/openapi.json`.
 
-An environment without the Notifyr app has no app key, so no new device registers there. If no device was registered there before either, a campaign of that environment would reach nobody: Notifyr refuses to schedule it, test it or send it now, and says why. Notifyr's **Overview** says the same, and counts the devices a campaign of the environment reaches.
+An environment without the Notifyr app has no app key, so no new device registers there. If no device was registered there before either, a campaign of that environment would reach nobody: Notifyr refuses to schedule it, test it or send it now, and says why. Notifyr's **Overview** says the same, and counts the devices a campaign of the environment reaches. It also checks that messages can be handed to Channels. Laioutr's team looks after that connection, so while the check is open nothing is needed from you.
 
 ## What counts, and the monthly quota
 
