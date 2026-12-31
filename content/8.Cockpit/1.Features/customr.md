@@ -5,12 +5,12 @@ seo:
   title: Customr | Cockpit
 sitemap:
   loc: /cockpit/features/customr
-  lastmod: 2026-12-29
+  lastmod: 2026-12-31
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-27
-  commit: f652de90f1d3
+  verified: 2026-12-31
+  commit: aa9ae6b3fa7e
   sources:
     - apps/cockpit/src/plugins/customr/README.md
     - apps/cockpit/src/plugins/customr/manifest.json
@@ -21,6 +21,7 @@ docsSync:
     - packages/customr-contract/src/segmentStarts.ts
     - packages/customr-contract/src/segmentSettings.ts
     - packages/customr-contract/src/contract.json
+    - packages/customr-contract/src/traits.ts
   entries:
     - customr@2026-12-17#larry-and-your-own-mcp-client-reach-every-customr-page-they
     - customr@2026-12-07#the-cdp-is-listed-in-the-marketplace-where-adding-it-instal
@@ -38,6 +39,7 @@ docsSync:
     - customr@2026-12-24#larry-can-draft-a-segment-from-a-description-on-the-segments
     - customr@2026-12-24#each-project-can-set-on-rules-and-privacy-how-many-days-its-
     - drift@2026-12-27
+    - customr@2026-12-30#a-customers-value-on-profiles-is-now-what-their-orders-throu
 ---
 
 ## Customr
@@ -103,8 +105,9 @@ Where the project uses Checkoutr, **Traits** also shows what the buyer ordered t
 - **Recent orders**: how many orders the profile placed in the last 150 days.
 - **Last order**: when the newest of them was placed.
 - **Checkout without order**: when the buyer last started a checkout in the last 7 days that no order followed for at least 60 minutes. An order placed after it clears the trait.
+- **Order value without tax**: what the orders of the last 150 days came to, each order's total less its tax. It counts the orders as they were placed, before cancellations or refunds, and in the currency most of them were paid in. The **Profiles** list shows it in its **Order value** column.
 
-Customr calculates traits once a day, and these three only once it has received an event from the project's Checkoutr. An order or a checkout of a buyer who gave no consent to analytics is not kept, so it does not count. A buyer who ticks the checkout's box to keep the order in their customer profile gives that consent for the order, which is then kept (see [Consent boxes in the checkout](/checkout/storefront#consent-boxes-in-the-checkout)). You change the days and minutes under [Traits and segments](#traits-and-segments).
+Customr calculates traits once a day, and these four only once it has received an event from the project's Checkoutr. An order or a checkout of a buyer who gave no consent to analytics is not kept, so it does not count. A buyer who ticks the checkout's box to keep the order in their customer profile gives that consent for the order, which is then kept (see [Consent boxes in the checkout](/checkout/storefront#consent-boxes-in-the-checkout)). You change the days and minutes under [Traits and segments](#traits-and-segments).
 
 ### A person's data request and erasure
 
@@ -194,7 +197,7 @@ A visitor who has given the consent to analytics but has not signed in yet, and 
 
 ## Clean-up
 
-**Rules and privacy → Clean-up** counts the profiles without activity and without a consent in force for the months the project chose. **Show profiles** lists them. **Delete** removes them for good once you type their number; the deletion runs in the background, can be stopped, and never touches a locked profile. **What data may be used for** shows, read only, which data marketing and advertising may use.
+**Rules and privacy → Clean-up** counts the profiles without activity and without a consent in force for the months the project chose. **Show profiles** lists them. **Delete** removes them for good once you type their number; the deletion runs in the background, can be stopped, and never touches a locked profile. **What data may be used for** shows, read only, what each purpose may use profile and contact data, orders and website behaviour for: the service always, marketing and advertising only with the person's consent to that purpose.
 
 ## Larry and MCP clients
 
