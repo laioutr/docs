@@ -21,6 +21,8 @@ docsSync:
     - apps/channels-api/README.md
     - apps/cockpit/src/plugins/channel-push/README.md
     - apps/cockpit/src/plugins/channels/ui/logDetails.ts
+    - apps/notifyr-api/src/plugins/campaigns/README.md
+    - apps/notifyr-api/src/plugins/overview/README.md
   entries:
     - cockpit@2026-11-09#when-an-own-mailbox-refuses-the-login-the-message-now-names
     - cockpit@2026-12-08#the-ai-tools-you-connect-over-mcp-no-longer-see-email-addres
@@ -31,6 +33,7 @@ docsSync:
     - notifyr@2026-12-29#your-app-now-sends-a-firebase-app-check-token-whenever-it-re
     - checkoutr@2026-12-30#buyers-on-a-french-storefront-receive-their-order-emails-in
     - channels@2026-12-31#the-delivery-log-shows-a-waiting-forms-emails-and-that-it-is
+    - notifyr@2026-12-31#a-campaign-can-no-longer-be-sent-where-the-environment-has-n
 ---
 
 ## Channels
@@ -237,6 +240,8 @@ The answer is `{ "registered": true, "subscribe": [...], "unsubscribe": [...] }`
 - A device is also removed when the push service reports it gone, or after 270 days without a registration (the card shows the number in force). Register again when the token, the permission, the consent or the chosen values change.
 
 The full description is served as OpenAPI 3.1 at `https://api.laioutr.cloud/notifyr/v1/devices/openapi.json`.
+
+An environment without the Notifyr app has no app key, so no new device registers there. If no device was registered there before either, a campaign of that environment would reach nobody: Notifyr refuses to schedule it, test it or send it now, and says why. Notifyr's **Overview** says the same, and counts the devices a campaign of the environment reaches.
 
 ## What counts, and the monthly quota
 
