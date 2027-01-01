@@ -6,13 +6,26 @@ seo:
   description: Changelog for Customr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/customr-changelog
-  lastmod: 2026-12-24
+  lastmod: 2026-12-31
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Customr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-31]
+
+### Added
+
+- A customer's value on Profiles is now what their orders through Checkoutr came to without tax, and Rules and privacy lists orders among the data and what each purpose may use them for.
+- The Overview counts the customers you may reach with marketing, and Profiles has a filter that lists exactly them.
+- Data sources shows Checkoutr once its carts, checkouts and orders reach Customr, with the time of its last event.
+- Segments can ask whether a customer's email address is known, updated once a day, and Larry names a segment's fields as its page does, such as Customer since or Marketing by email.
+
+### Changed
+
+- The hosted sign-in page and its sign-in code email now appear in German for German storefronts, and in English otherwise.
 
 ## [2026-12-24]
 

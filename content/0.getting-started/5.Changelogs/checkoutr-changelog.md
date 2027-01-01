@@ -6,13 +6,23 @@ seo:
   description: Changelog for Checkoutr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/checkoutr-changelog
-  lastmod: 2026-12-30
+  lastmod: 2026-12-31
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Checkoutr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-31]
+
+### Added
+
+- The Orders list filters by fulfilled orders, and an environment without Checkoutr shows only how to connect it on the Overview.
+
+### Fixed
+
+- The Overview of an environment without Checkoutr now says that this environment is not connected yet, rather than that none is.
 
 ## [2026-12-30]
 

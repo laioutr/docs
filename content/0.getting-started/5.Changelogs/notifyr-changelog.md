@@ -6,13 +6,20 @@ seo:
   description: Changelog for Notifyr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/notifyr-changelog
-  lastmod: 2026-12-29
+  lastmod: 2026-12-31
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Notifyr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-31]
+
+### Fixed
+
+- A campaign can no longer be sent where the environment has no Notifyr app and no devices, and the Overview shows whether Channels are reachable and how many devices are kept.
+- The Overview says what an open Channels check means and that nothing is needed from you.
 
 ## [2026-12-29]
 

@@ -6,13 +6,20 @@ seo:
   description: Changelog for Productr, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/productr-changelog
-  lastmod: 2026-12-29
+  lastmod: 2026-12-31
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Productr** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-31]
+
+### Fixed
+
+- Links that lead to another page, such as a linked product's name, are drawn in the link colour, and keys appear beside names only while you search.
+- The variant list of the API and MCP now names each variant's connector record ids, including variants past a product's first 20.
 
 ## [2026-12-29]
 

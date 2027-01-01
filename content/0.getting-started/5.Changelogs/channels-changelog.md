@@ -6,13 +6,19 @@ seo:
   description: Changelog for Channels, following Keep a Changelog.
 sitemap:
   loc: /getting-started/changelogs/channels-changelog
-  lastmod: 2026-12-18
+  lastmod: 2026-12-31
   changefreq: weekly
   priority: 1.0
 
 ---
 
 All notable changes to **Channels** are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [2026-12-31]
+
+### Fixed
+
+- The delivery log shows a waiting form's emails and that it is tried again, counts each status within the chosen filters, shows details under readable names, and Add Notifyr opens Notifyr itself in the Marketplace.
 
 ## [2026-12-18]
 
