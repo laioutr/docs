@@ -5,12 +5,12 @@ seo:
   title: Configuration | Cockpit
 sitemap:
   loc: /cockpit/features/configuration
-  lastmod: 2026-12-09
+  lastmod: 2027-01-02
   changefreq: monthly
   priority: 0.8
 docsSync:
-  verified: 2026-12-09
-  commit: 5b6c72624fff
+  verified: 2027-01-02
+  commit: 8bcf70129d0a
   sources:
     - apps/cockpit/src/plugins/appsettings/README.md
     - apps/cockpit/src/plugins/appsettings/ui/SettingsField.tsx
@@ -18,13 +18,14 @@ docsSync:
     - apps/cockpit/src/plugins/environments/ui/AppConfigDrawer.tsx
     - apps/cockpit/src/plugins/environments/ui/EnvironmentAppsCard.tsx
     - apps/cockpit/src/plugins/environments/manifest.json
-    - apps/cockpit/src/lib/app/manifest.json
+    - apps/cockpit/src/lib/app/business/installer.ts
     - apps/cockpit/messages/en.json
   entries:
     - cockpit@2026-11-26#an-apps-settings-open-in-one-place-the-configure-panel-in
     - cockpit@2026-11-26#deploying-warns-you-when-an-apps-required-settings-are-stil
     - cockpit@2026-11-17#grouped-app-settings-show-each-value-as-its-own-field-only
     - cockpit@2026-11-03#an-apps-configuration-can-be-edited-as-json-when-its-versio
+    - drift@2027-01-02
 ---
 
 ## Configuration
@@ -85,11 +86,19 @@ The Cockpit refuses to save while a required setting is empty, and says which on
 
 When you deploy while an app's required settings are still empty, the deploy confirmation names each such app and its empty settings, with **Configure** to open its panel. It does not stop the deploy: an app may still read the value from its host's environment. Unless the host provides the value, the storefront fails where it needs it.
 
-### Settings not released
+### When the panel offers no settings
 
-**Package Management** (in the environment's **Settings**) lists the apps the environment installs. When the installed version of an app declares settings the Cockpit has not received yet, the app shows a **Settings not released** badge, and the **Configure** panel has no form for that version.
+The **Configure** panel reads an app's settings from the `laioutr.manifest.json` of the version the environment's next deployment installs. A version in the Laioutr registry brings that file when it is published, and the app does not have to be listed in the catalog. A version on npmjs.org brings it when its publisher runs `laioutr app release`.
 
-The app's publisher fixes this by releasing that version to the Cockpit with `laioutr app release`. For an app you publish yourself, see [Releasing an App](/apps/app-development/releasing-an-app). For Laioutr's own apps, the form arrives with the next catalogue sync.
+When the panel can offer neither a form nor the JSON editor, it says why:
+
+| What the panel says | What helps |
+| --- | --- |
+| The version declares settings that do not validate. The app's row in **Package Management** then also shows a **Settings invalid** badge. | The app's publisher fixes the manifest and publishes a new version. For an app on npmjs.org, they also run `laioutr app release` for it. |
+| The version is not released to the Cockpit yet. This concerns an app on npmjs.org that follows its major or a tag and has earlier versions released. | The app's publisher runs `laioutr app release` for that version. |
+| The registry cannot say which version a followed tag points to, or which release of its major the app installs next. | The tag may be gone, no release of the major may fit the environment's Laioutr Core version, or the registry did not answer. Open the panel again later, or choose another version in [Package Management](/cockpit/features/package-management#change-an-apps-version). |
+
+For an app you publish yourself, see [Releasing an App](/apps/app-development/releasing-an-app).
 
 ## For app developers
 
